@@ -1,0 +1,153 @@
+import 'dart:async';
+
+import 'package:mindmate/constants/constants.dart';
+import 'package:mindmate/services/custom_colors.dart';
+import 'package:mindmate/services/size_config.dart';
+import 'package:mindmate/utils/rounded_button.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+
+class EmailVerify extends StatefulWidget {
+  const EmailVerify({super.key});
+
+  @override
+  State<EmailVerify> createState() => _EmailVerifyState();
+}
+
+class _EmailVerifyState extends State<EmailVerify> {
+  bool isEmailVerified = false;
+  bool canResendEmail = false;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+
+    isEmailVerified = FirebaseAuth.instance.currentUser!.emailVerified;
+
+    if (!isEmailVerified) {
+      sendVerificationEmail();
+
+      timer = Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => checkEmailVerified(),
+      );
+    }
+  }
+
+  Future sendVerificationEmail() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser!;
+      await user.sendEmailVerification();
+
+      setState(() => canResendEmail = false);
+      await Future.delayed(const Duration(seconds: 5));
+      setState(() => canResendEmail = true);
+    } catch (e) {
+      Get.snackbar('Verification Error', e.toString());
+    }
+  }
+
+  Future checkEmailVerified() async {
+    await FirebaseAuth.instance.currentUser!.reload();
+    final user = FirebaseAuth.instance.currentUser!;
+    if (user.emailVerified) {
+      timer?.cancel();
+      setState(() => isEmailVerified = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    SizeConfig().init(context);
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                Image.asset('assets/memphis.png', fit: BoxFit.contain),
+                Center(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: SizeConfig.safeVertical! * 0.2,
+                    ),
+                    child: SvgPicture.asset(
+                      'assets/elements/ThumbsUp.svg',
+                      fit: BoxFit.contain,
+                      height: SizeConfig.safeVertical! * 0.25,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: SizeConfig.safeVertical! * 0.05),
+            Text(
+              'Check your email',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: Colors.black,
+                fontFamily: 'JekoBold',
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: SizeConfig.safeVertical! * 0.02),
+            Text(
+              emailSubtitle,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: CustomColors.appLightGrey,
+                fontFamily: 'JekoBold',
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: SizeConfig.safeVertical! * 0.03),
+            TextButton.icon(
+              onPressed: checkEmailVerified,
+              icon: const Icon(Icons.refresh, color: Colors.black),
+              label: const Text(
+                'Refresh status',
+                style: TextStyle(color: Colors.black),
+              ),
+            ),
+            const Spacer(),
+            isEmailVerified
+                ? RoundedButton(
+                  text: 'Continue',
+                  bgColor: CustomColors.appGreen,
+                  onClicked: () {
+                    timer?.cancel();
+                    Get.offAllNamed("/onboarding");
+                  },
+                )
+                : canResendEmail
+                ? RoundedButton(
+                  text: 'Resend email',
+                  bgColor: CustomColors.appGreen,
+                  onClicked: () => sendVerificationEmail(),
+                )
+                : RoundedButton(
+                  text: 'Resend email',
+                  bgColor: Color.fromRGBO(0, 200, 83, 0.25),
+                  onClicked: () {
+                    Get.snackbar(
+                      "Hold on!",
+                      "You can resend the email shortly.",
+                    );
+                  },
+                ),
+            SizedBox(height: SizeConfig.safeVertical! * 0.05),
+          ],
+        ),
+      ),
+    );
+  }
+}
