@@ -6,7 +6,9 @@ class QuotesApiService {
   static var client = http.Client();
 
   static Future<List<QuotesModel>> fetchQuotes() async {
-    var response = await client.get(Uri.parse('https://type.fit/api/quotes'));
+    var response = await client.get(
+      Uri.parse('https://zenquotes.io/api/quotes'),
+    );
     if (response.statusCode != 200) {
       Get.snackbar(
         'Error Loading Data!',

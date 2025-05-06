@@ -1,4 +1,4 @@
-import 'package:mindmate/constants/constants.dart';
+/* import 'package:mindmate/constants/constants.dart';
 import 'package:mindmate/controllers/specialist_controller.dart';
 import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/size_config.dart';
@@ -235,3 +235,4 @@ class SpecialistPage extends GetView<SpecialistController> {
     },
   );
 }
+ */

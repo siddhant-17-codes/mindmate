@@ -1,4 +1,4 @@
-import 'dart:convert';
+/* import 'dart:convert';
 
 List<SpecialistModel> specialistFromJson(String str) =>
     List<SpecialistModel>.from(
@@ -83,3 +83,4 @@ class SpecialistModel {
     "longitude": longitude,
   };
 }
+ */

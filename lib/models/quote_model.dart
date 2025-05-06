@@ -12,18 +12,17 @@ class QuotesModel {
 
   String? text;
   String? author;
-  String?
-  category; // Added category to classify quotes (e.g., motivation, mindfulness)
+  String? category; // Optional: ZenQuotes does not provide category
 
   factory QuotesModel.fromJson(Map<String, dynamic> json) => QuotesModel(
-    text: json["text"],
-    author: json["author"],
-    category: json["category"],
+    text: json["q"],
+    author: json["a"],
+    category: "inspiration", // You can hardcode or skip this if not needed
   );
 
   Map<String, dynamic> toJson() => {
-    "text": text,
-    "author": author,
+    "q": text,
+    "a": author,
     "category": category,
   };
 }

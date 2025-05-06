@@ -1,4 +1,6 @@
 import 'package:mindmate/screens/onboarding/anonymous.dart';
+import 'package:mindmate/screens/main/home_page.dart';
+//import 'package:mindmate/screens/main/main_screen.dart';
 import 'package:mindmate/screens/onboarding/onboarding.dart';
 import 'package:mindmate/screens/onboarding/personal_details.dart';
 import 'package:mindmate/screens/onboarding/priority_task.dart';
@@ -9,77 +11,157 @@ import 'package:mindmate/screens/welcome/login.dart';
 import 'package:mindmate/screens/welcome/reset_password.dart';
 import 'package:mindmate/screens/welcome/signup.dart';
 import 'package:mindmate/screens/welcome/welcome_page.dart';
+
+// Add these imports at the top
+import 'package:mindmate/screens/main/profile_page.dart';
+import 'package:mindmate/screens/main/balance_page.dart';
+import 'package:mindmate/screens/productivity/task_list.dart';
+import 'package:mindmate/screens/survey/survey_screen.dart';
+import 'package:mindmate/screens/survey/night_checkin_screen.dart';
+import 'package:mindmate/screens/survey/night_checkin_intro_screen.dart';
+import 'package:mindmate/screens/survey/survey_intro_screen.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:get/get.dart';
 
 class AppRoutes {
   AppRoutes._(); // Prevent instantiation
 
   static final routes = [
-    // GetPage(
-    //   name: '/auth',
-    //   page: () => AuthPage(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
+    GetPage(
+      name: '/auth',
+      page: () => AuthPage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
     GetPage(
       name: '/',
       page: () => const WelcomePage(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
-    // GetPage(
-    //   name: '/sign-up',
-    //   page: () => const SignupPage(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/log-in',
-    //   page: () => const LoginPage(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/forgot-password',
-    //   page: () => const ForgotPassword(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/email-verify',
-    //   page: () => const EmailVerify(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/reset-password',
-    //   page: () => const ResetPassword(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/onboarding',
-    //   page: () => const OnBoarding(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/personal-details',
-    //   page: () => PersonalDetails(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/anonymous',
-    //   page: () => const Anonymous(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
-    // GetPage(
-    //   name: '/priority-task',
-    //   page: () => const PriorityTaskPage(),
-    //   transition: Transition.fadeIn,
-    //   transitionDuration: const Duration(milliseconds: 500),
-    // ),
+    GetPage(
+      name: '/sign-up',
+      page: () => const SignupPage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/log-in',
+      page: () => const LoginPage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+
+    GetPage(
+      name: '/home-page',
+      page: () => const HomePage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    /*  GetPage(
+      name: '/main-screen',
+      page: () => MainScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ), */
+
+    /*  GetPage(
+      name: '/profile',
+      page: () => const ProfilePage(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ), */
+    GetPage(
+      name: '/profile',
+      page: () {
+        final user = Get.arguments as User?;
+        return ProfilePage(user: user);
+      },
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+
+    GetPage(
+      name: '/balance',
+      page: () => const BalancePage(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/tasks',
+      page: () => const TaskList(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ),
+
+    GetPage(
+      name: '/survey-intro',
+      page: () => const SurveyIntroScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/survey',
+      page: () => const SurveyScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/night-checkin',
+      page: () => const NightCheckInScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/night-checkin-intro',
+      page: () => const NightCheckinIntroScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ),
+
+    GetPage(
+      name: '/forgot-password',
+      page: () => const ForgotPassword(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/email-verify',
+      page: () => const EmailVerify(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/reset-password',
+      page: () => const ResetPassword(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/onboarding',
+      page: () => const OnBoarding(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/personal-details',
+      page: () => PersonalDetails(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/anonymous',
+      page: () => const Anonymous(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/priority-task',
+      page: () => const PriorityTaskPage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
   ];
 }

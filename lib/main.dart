@@ -5,23 +5,25 @@ import 'package:mindmate/bindings/main_screen_binding.dart';
 import 'package:mindmate/bindings/onboarding_binding.dart';
 import 'package:mindmate/bindings/profile_binding.dart';
 import 'package:mindmate/bindings/sign_up_binding.dart';
-import 'package:mindmate/bindings/specialist_binding.dart';
+//import 'package:mindmate/bindings/specialist_binding.dart';
 import 'package:mindmate/bindings/survey_binding.dart';
+
 import 'package:mindmate/bindings/task_binding.dart';
 import 'package:mindmate/constants/routes.dart';
 import 'package:mindmate/constants/themes.dart';
 import 'package:firebase_core/firebase_core.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mindmate/screens/welcome/welcome_page.dart';
+//import 'package:mindmate/screens/welcome/welcome_page.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  //await Firebase.initializeApp();
+  await Firebase.initializeApp();
   await loadServices();
-  //loadDependencies();
+  loadDependencies();
   await GetStorage.init();
   runApp(const MyApp());
   SystemChrome.setSystemUIOverlayStyle(
@@ -32,15 +34,15 @@ Future<void> main() async {
 Future<void> loadServices() async {}
 
 void loadDependencies() {
-  //AuthBinding().dependencies();
-  //OnboardingBinding().dependencies();
+  AuthBinding().dependencies();
+  OnboardingBinding().dependencies();
   SurveyBinding().dependencies();
   MainScreenBinding().dependencies();
-  //SignUpBinding().dependencies();
-  //LoginBinding().dependencies();
+  SignUpBinding().dependencies();
+  LoginBinding().dependencies();
   HomeBinding().dependencies();
   TaskListBinding().dependencies();
-  SpecialistBinding().dependencies();
+  //SpecialistBinding().dependencies();
   ProfileBinding().dependencies();
 }
 

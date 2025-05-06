@@ -46,7 +46,7 @@ class NightCheckinIntroScreen extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Nightly Check-In',
+                  'Daily Check-In',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: Colors.black,
                     fontFamily: 'JekoBold',

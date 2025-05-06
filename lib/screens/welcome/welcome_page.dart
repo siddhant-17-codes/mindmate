@@ -27,10 +27,10 @@ class WelcomePage extends StatelessWidget {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: SvgPicture.asset(
+                        /* child: SvgPicture.asset(
                           'assets/logo.svg',
                           height: SizeConfig.safeVertical! * 0.14,
-                        ),
+                        ), */
                       ),
                       SizedBox(height: SizeConfig.safeVertical! * 0.02),
                       Align(
@@ -38,7 +38,7 @@ class WelcomePage extends StatelessWidget {
                         child: SvgPicture.asset(
                           'assets/text/hero.svg',
                           fit: BoxFit.contain,
-                          height: SizeConfig.safeVertical! * 0.3,
+                          height: SizeConfig.safeVertical! * 0.7,
                         ),
                       ),
                     ],

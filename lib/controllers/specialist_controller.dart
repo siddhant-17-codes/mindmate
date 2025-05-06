@@ -1,4 +1,4 @@
-import 'package:mindmate/models/specialist_model.dart';
+/* import 'package:mindmate/models/specialist_model.dart';
 import 'package:mindmate/services/api/specialist_api_service.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -69,3 +69,4 @@ class SpecialistController extends GetxController {
     }
   }
 }
+ */

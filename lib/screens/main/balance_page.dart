@@ -3,6 +3,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/shadow_box.dart';
 
+import 'package:mindmate/screens/balance/breathing_exercise_page.dart';
+import 'package:mindmate/screens/balance/yoga_page.dart';
+import 'package:mindmate/screens/balance/self_care_page.dart';
+import 'package:mindmate/screens/balance/music_podcast_page.dart';
+import 'package:mindmate/screens/balance/journaling_page.dart';
+import 'package:mindmate/screens/balance/meditation_page.dart';
+
 class BalancePage extends StatelessWidget {
   const BalancePage({super.key});
 
@@ -16,13 +23,13 @@ class BalancePage extends StatelessWidget {
         preferredSize: Size.fromHeight(SizeConfig.safeVertical! * 0.17),
         child: AppBar(
           backgroundColor: Colors.transparent,
-          automaticallyImplyLeading: false,
+          //automaticallyImplyLeading: false,
           elevation: 0,
           flexibleSpace: Stack(
             alignment: Alignment.center,
             children: [
               Image.asset(
-                'assets/images/memphis.png',
+                'assets/memphis.png',
                 fit: BoxFit.cover,
                 width: double.infinity,
               ),
@@ -54,6 +61,12 @@ class BalancePage extends StatelessWidget {
               'assets/elements/yoga.svg',
               "Yoga",
             ),
+            /* SizedBox(height: SizeConfig.safeVertical! * 0.03),
+            _buildSingleFeatureCard(
+              context,
+              'assets/elements/lotus.svg',
+              "Self-Care",
+            ), */
             SizedBox(height: SizeConfig.safeVertical! * 0.03),
             _buildFeatureRow(
               context,
@@ -92,6 +105,14 @@ class BalancePage extends StatelessWidget {
     );
   }
 
+  /* Widget _buildSingleFeatureCard(
+    BuildContext context,
+    String asset,
+    String label,
+  ) {
+    return Center(child: _buildFeatureCard(context, asset, label));
+  } */
+
   Widget _buildFeatureCard(BuildContext context, String asset, String label) {
     return ShadowBox(
       ht: SizeConfig.safeVertical! * 0.18,
@@ -116,7 +137,41 @@ class BalancePage extends StatelessWidget {
           ],
         ),
       ),
-      onClicked: () {},
+      onClicked: () {
+        if (label == "Breathing\nExercise") {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const BreathingExercisePage(),
+            ),
+          );
+        } else if (label == "Yoga") {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const YogaPage()),
+          );
+        } else if (label == "Self-Care") {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const SelfCarePage()),
+          );
+        } else if (label == "Music &\nPodcasts") {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const MusicPodcastPage()),
+          );
+        } else if (label == "Journaling") {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const JournalingPage()),
+          );
+        } else if (label == "Meditation") {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const MeditationPage()),
+          );
+        }
+      },
     );
   }
 }

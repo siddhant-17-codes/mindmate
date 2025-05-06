@@ -1,4 +1,4 @@
-import 'package:mindmate/models/specialist_model.dart';
+/* import 'package:mindmate/models/specialist_model.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
@@ -22,3 +22,4 @@ class SpecialistApiService {
     return specialistFromJson(response.body);
   }
 }
+ */

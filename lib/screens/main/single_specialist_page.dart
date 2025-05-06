@@ -1,4 +1,4 @@
-import 'package:mindmate/controllers/specialist_controller.dart';
+/* import 'package:mindmate/controllers/specialist_controller.dart';
 import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:flutter/material.dart';
@@ -235,3 +235,4 @@ class SingleSpecialist extends GetView<SpecialistController> {
     );
   }
 }
+ */

@@ -1,4 +1,4 @@
-import 'package:mindmate/controllers/specialist_controller.dart';
+/* import 'package:mindmate/controllers/specialist_controller.dart';
 import 'package:get/get.dart';
 
 class SpecialistBinding extends Bindings {
@@ -7,3 +7,4 @@ class SpecialistBinding extends Bindings {
     Get.put<SpecialistController>(SpecialistController());
   }
 }
+ */
