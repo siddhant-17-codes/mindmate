@@ -60,10 +60,7 @@ class SurveyController extends GetxController {
         isCard2Selected ||
         isCard3Selected) {
       if (progressNum == 9) {
-        //Get.offAllNamed('/priority-task')?.then((_) {
-        Get.offAllNamed('/night-checkin-intro')?.then((_) {
-          Get.toNamed('/night-checkin');
-        });
+        Get.offAllNamed('/survey', arguments: {'showThankYou': true});
       } else {
         progressNum += 1;
         turnOffAllSelections();
@@ -78,9 +75,7 @@ class SurveyController extends GetxController {
         isCard3Selected) {
       if (nightProgressNum == 6) {
         //Get.offAllNamed('/priority-task', arguments: auth.currentUser);
-        Get.offAllNamed('/priority-task')?.then((_) {
-          Get.toNamed('/home-page', arguments: auth.currentUser);
-        });
+        Get.offAllNamed('/survey', arguments: {'showThankYou': true});
       } else {
         nightProgressNum += 1;
         turnOffAllSelections();

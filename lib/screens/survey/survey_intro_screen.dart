@@ -86,7 +86,7 @@ class SurveyIntroScreen extends StatelessWidget {
               text: 'Continue',
               bgColor: CustomColors.appGreen,
               onClicked: () {
-                Get.toNamed('/survey');
+                Get.toNamed('/survey-screen');
               },
             ),
             SizedBox(height: SizeConfig.safeVertical! * 0.05),

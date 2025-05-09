@@ -20,6 +20,10 @@ import 'package:mindmate/screens/survey/survey_screen.dart';
 import 'package:mindmate/screens/survey/night_checkin_screen.dart';
 import 'package:mindmate/screens/survey/night_checkin_intro_screen.dart';
 import 'package:mindmate/screens/survey/survey_intro_screen.dart';
+import 'package:mindmate/screens/survey/survey_options_screen.dart';
+import 'package:mindmate/screens/survey/mood_assessment_options_page.dart';
+import 'package:mindmate/screens/survey/mood_assessment_screen.dart';
+import 'package:mindmate/screens/survey/mood_assessment_result_screen.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -60,19 +64,7 @@ class AppRoutes {
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
-    /*  GetPage(
-      name: '/main-screen',
-      page: () => MainScreen(),
-      transition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 500),
-    ), */
 
-    /*  GetPage(
-      name: '/profile',
-      page: () => const ProfilePage(),
-      transition: Transition.fadeIn,
-      transitionDuration: Duration(milliseconds: 500),
-    ), */
     GetPage(
       name: '/profile',
       page: () {
@@ -96,6 +88,18 @@ class AppRoutes {
       transitionDuration: Duration(milliseconds: 500),
     ),
 
+    /* GetPage(
+      name: '/survey',
+      page: () => const SurveyScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ), */
+    GetPage(
+      name: '/survey',
+      page: () => const SurveyOptionsScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ),
     GetPage(
       name: '/survey-intro',
       page: () => const SurveyIntroScreen(),
@@ -103,22 +107,59 @@ class AppRoutes {
       transitionDuration: Duration(milliseconds: 500),
     ),
     GetPage(
-      name: '/survey',
-      page: () => const SurveyScreen(),
-      transition: Transition.fadeIn,
-      transitionDuration: Duration(milliseconds: 500),
+      name: '/survey-screen',
+      page: () => const SurveyScreen(), // already implemented
+      transition: Transition.rightToLeft,
     ),
-    GetPage(
-      name: '/night-checkin',
-      page: () => const NightCheckInScreen(),
-      transition: Transition.fadeIn,
-      transitionDuration: Duration(milliseconds: 500),
-    ),
+
     GetPage(
       name: '/night-checkin-intro',
       page: () => const NightCheckinIntroScreen(),
       transition: Transition.fadeIn,
       transitionDuration: Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/night-checkin',
+      page: () => const NightCheckInScreen(), // already implemented
+      transition: Transition.rightToLeft,
+    ),
+
+    /* GetPage(
+      name: '/night-checkin',
+      page: () => const NightCheckInScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: Duration(milliseconds: 500),
+    ), */
+    GetPage(
+      name: '/mood-assessment-options',
+      page: () => const MoodAssessmentOptionsPage(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 400),
+    ),
+    GetPage(
+      name: '/mood-assessment',
+      page: () => const MoodAssessmentScreen(),
+      transition: Transition.rightToLeftWithFade,
+      transitionDuration: const Duration(milliseconds: 400),
+    ),
+
+    /*  GetPage(
+      name: '/mood-assessment-result',
+      page: () => const MoodAssessmentResultScreen(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 400),
+    ), */
+    GetPage(
+      name: '/mood-assessment-result',
+      page: () {
+        final args = Get.arguments as Map<String, dynamic>;
+        return MoodAssessmentResultScreen(
+          moodType: args['moodType'] as String,
+          subdomainScores: args['subdomainScores'] as Map<String, int>,
+        );
+      },
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 400),
     ),
 
     GetPage(

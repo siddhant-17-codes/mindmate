@@ -691,7 +691,7 @@ class HomePage extends GetView<HomeController> {
                         context,
                         title: "Survey",
                         assetPath: "assets/elements/survey3.svg",
-                        routeName: "/survey-intro",
+                        routeName: "/survey",
                       ),
                     ],
                   ),
