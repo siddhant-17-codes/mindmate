@@ -1,0 +1,39 @@
+# Flutter & Dart
+*.dart       text eol=lf
+
+# C/C++ and headers (used in plugins and platform code)
+*.cc         text eol=lf
+*.cpp        text eol=lf
+*.h          text eol=lf
+
+# Swift (macOS/iOS)
+*.swift      text eol=lf
+
+# CMake files (Linux/Windows platform code)
+*.cmake      text eol=lf
+
+# Shell and batch scripts
+*.sh         text eol=lf
+*.bat        text eol=crlf
+
+# JSON, YAML and config files
+*.json       text eol=lf
+*.yaml       text eol=lf
+*.yml        text eol=lf
+*.lock       text eol=lf
+
+# Markdown and text files
+*.md         text eol=lf
+*.txt        text eol=lf
+
+# Images - treat as binary
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.gif        binary
+*.ico        binary
+
+# Flutter auto-generated files (optional)
+linux/flutter/*               text eol=lf
+windows/flutter/*             text eol=lf
+macos/Flutter/*               text eol=lf

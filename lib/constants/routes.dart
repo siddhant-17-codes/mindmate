@@ -21,9 +21,11 @@ import 'package:mindmate/screens/survey/night_checkin_screen.dart';
 import 'package:mindmate/screens/survey/night_checkin_intro_screen.dart';
 import 'package:mindmate/screens/survey/survey_intro_screen.dart';
 import 'package:mindmate/screens/survey/survey_options_screen.dart';
+
 import 'package:mindmate/screens/survey/mood_assessment_options_page.dart';
 import 'package:mindmate/screens/survey/mood_assessment_screen.dart';
 import 'package:mindmate/screens/survey/mood_assessment_result_screen.dart';
+import 'package:mindmate/screens/survey/mood_suggestion_screen.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -87,13 +89,6 @@ class AppRoutes {
       transition: Transition.fadeIn,
       transitionDuration: Duration(milliseconds: 500),
     ),
-
-    /* GetPage(
-      name: '/survey',
-      page: () => const SurveyScreen(),
-      transition: Transition.fadeIn,
-      transitionDuration: Duration(milliseconds: 500),
-    ), */
     GetPage(
       name: '/survey',
       page: () => const SurveyOptionsScreen(),
@@ -120,45 +115,54 @@ class AppRoutes {
     ),
     GetPage(
       name: '/night-checkin',
-      page: () => const NightCheckInScreen(), // already implemented
+      page: () => const NightCheckInScreen(),
       transition: Transition.rightToLeft,
     ),
 
-    /* GetPage(
-      name: '/night-checkin',
-      page: () => const NightCheckInScreen(),
-      transition: Transition.fadeIn,
-      transitionDuration: Duration(milliseconds: 500),
-    ), */
     GetPage(
       name: '/mood-assessment-options',
       page: () => const MoodAssessmentOptionsPage(),
       transition: Transition.rightToLeft,
       transitionDuration: const Duration(milliseconds: 400),
     ),
-    GetPage(
+    // Mood Assessment Screen Route
+    /* GetPage(
       name: '/mood-assessment',
       page: () => const MoodAssessmentScreen(),
       transition: Transition.rightToLeftWithFade,
       transitionDuration: const Duration(milliseconds: 400),
-    ),
-
-    /*  GetPage(
-      name: '/mood-assessment-result',
-      page: () => const MoodAssessmentResultScreen(),
-      transition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 400),
     ), */
     GetPage(
-      name: '/mood-assessment-result',
+      name: '/mood-assessment',
       page: () {
-        final args = Get.arguments as Map<String, dynamic>;
-        return MoodAssessmentResultScreen(
-          moodType: args['moodType'] as String,
-          subdomainScores: args['subdomainScores'] as Map<String, int>,
-        );
+        final moodType = Get.arguments as String;
+        return MoodAssessmentScreen(moodType: moodType);
       },
+      transition: Transition.rightToLeftWithFade,
+      transitionDuration: const Duration(milliseconds: 400),
+    ),
+
+    // Mood Assessment Result Screen Route
+    GetPage(
+      name: '/mood-assessment-result',
+      page:
+          () => MoodAssessmentResultScreen(
+            moodType: Get.arguments['moodType'],
+            score: Get.arguments['score'],
+          ),
       transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 400),
+    ),
+
+    // Mood Suggestion Screen Route
+    GetPage(
+      name: '/mood-suggestion',
+      page:
+          () => MoodSuggestionScreen(
+            moodType: Get.arguments['moodType'],
+            score: Get.arguments['score'],
+          ),
+      transition: Transition.rightToLeft,
       transitionDuration: const Duration(milliseconds: 400),
     ),
 
@@ -168,36 +172,42 @@ class AppRoutes {
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
+
     GetPage(
       name: '/email-verify',
       page: () => const EmailVerify(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
+
     GetPage(
       name: '/reset-password',
       page: () => const ResetPassword(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
+
     GetPage(
       name: '/onboarding',
       page: () => const OnBoarding(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
+
     GetPage(
       name: '/personal-details',
       page: () => PersonalDetails(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
+
     GetPage(
       name: '/anonymous',
       page: () => const Anonymous(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
+
     GetPage(
       name: '/priority-task',
       page: () => const PriorityTaskPage(),

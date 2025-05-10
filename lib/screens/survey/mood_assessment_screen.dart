@@ -1,103 +1,103 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import '../../data/mood_question_bank.dart'; // Adjust path as needed
+import '../../models/question_model.dart';
+import '../../data/mood_question_bank.dart';
+import 'mood_assessment_result_screen.dart';
 
 class MoodAssessmentScreen extends StatefulWidget {
-  const MoodAssessmentScreen({super.key});
+  final String moodType;
+
+  const MoodAssessmentScreen({super.key, required this.moodType});
 
   @override
-  State<MoodAssessmentScreen> createState() => _MoodAssessmentScreenState();
+  MoodAssessmentScreenState createState() => MoodAssessmentScreenState();
 }
 
-class _MoodAssessmentScreenState extends State<MoodAssessmentScreen> {
-  late String mood;
-  int currentQuestionIndex = 0;
-  List<int> selectedOptions = List.filled(
-    9,
-    -1,
-  ); // Track selected options (0–3)
-  late List<Map<String, dynamic>> questions;
+class MoodAssessmentScreenState extends State<MoodAssessmentScreen> {
+  late List<QuestionModel> questions;
+  List<int?> selectedAnswers = List.filled(9, null);
 
   @override
   void initState() {
     super.initState();
-    mood = Get.arguments ?? 'Mood';
-    questions =
-        moodQuestionBank[mood] ??
-        List.generate(
-          9,
-          (index) => {
-            'question': 'Sample question ${index + 1} for $mood?',
-            'options': ['Option A', 'Option B', 'Option C', 'Option D'],
-          },
-        );
+    questions = moodQuestionBank[widget.moodType]!;
   }
 
-  void _nextQuestion() {
-    if (selectedOptions[currentQuestionIndex] == -1) return;
-
-    if (currentQuestionIndex < 8) {
-      setState(() {
-        currentQuestionIndex++;
-      });
-    } else {
-      _submitAssessment();
+  int calculateScore() {
+    int score = 0;
+    for (var answerIndex in selectedAnswers) {
+      if (answerIndex != null) {
+        score += 3 - answerIndex; // 0th option = 3 pts, 1st = 2, etc.
+      }
     }
+    return score;
   }
 
-  void _submitAssessment() {
-    int totalScore = selectedOptions.fold(0, (sum, value) => sum + value);
-    String suggestion;
-
-    if (totalScore <= 9) {
-      suggestion = 'You seem to be doing well. Keep it up!';
-    } else if (totalScore <= 18) {
-      suggestion = 'Mild symptoms detected. Try relaxation techniques.';
-    } else {
-      suggestion = 'You may benefit from talking to a Specialist.';
+  void handleSubmit() {
+    if (selectedAnswers.contains(null)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Please answer all questions.')));
+      return;
     }
 
-    Get.offNamed(
-      '/mood-assessment-result',
-      arguments: {'mood': mood, 'score': totalScore, 'suggestion': suggestion},
+    int finalScore = calculateScore();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => MoodAssessmentResultScreen(
+              moodType: widget.moodType,
+              score: finalScore,
+            ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final question = questions[currentQuestionIndex];
-
     return Scaffold(
-      appBar: AppBar(title: Text('$mood Assessment')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            Text(
-              'Question ${currentQuestionIndex + 1} of 9',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      appBar: AppBar(title: Text('${widget.moodType} Assessment')),
+      body: ListView.builder(
+        itemCount: questions.length,
+        itemBuilder: (context, index) {
+          final question = questions[index];
+
+          return Card(
+            margin: const EdgeInsets.all(8),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Q${index + 1}: ${question.question}',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  ...List.generate(4, (optionIndex) {
+                    return RadioListTile<int>(
+                      title: Text(question.options[optionIndex]),
+                      value: optionIndex,
+                      groupValue: selectedAnswers[index],
+                      onChanged: (value) {
+                        setState(() {
+                          selectedAnswers[index] = value!;
+                        });
+                      },
+                    );
+                  }),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-            Text(question['question'], style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 20),
-            ...List.generate(4, (index) {
-              return RadioListTile<int>(
-                value: index,
-                groupValue: selectedOptions[currentQuestionIndex],
-                title: Text(question['options'][index]),
-                onChanged: (value) {
-                  setState(() {
-                    selectedOptions[currentQuestionIndex] = value!;
-                  });
-                },
-              );
-            }),
-            const Spacer(),
-            ElevatedButton(
-              onPressed: _nextQuestion,
-              child: Text(currentQuestionIndex == 8 ? 'Submit' : 'Next'),
-            ),
-          ],
+          );
+        },
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: ElevatedButton(
+          onPressed: handleSubmit,
+          child: const Text('Submit Assessment'),
         ),
       ),
     );

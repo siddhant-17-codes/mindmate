@@ -1,180 +1,43 @@
-/* /* /* import 'package:flutter/material.dart';
-import 'package:mindmate/screens/survey/mood_suggestion_screen.dart';
-import 'package:mindmate/utils/radar_chart_widget.dart';
+/* // mood_assessment_result_screen.dart
+import 'package:flutter/material.dart';
+import '../../../utils/animated_score_display.dart';
+import 'mood_suggestion_screen.dart';
+import '../../utils/animated_page_route.dart';
 
 class MoodAssessmentResultScreen extends StatelessWidget {
-  final Map<String, int> moodScores;
+  final int totalScore;
+  final String moodType;
 
-  const MoodAssessmentResultScreen({super.key, required this.moodScores});
-
+  const MoodAssessmentResultScreen({
+    super.key,
+    required this.totalScore,
+    required this.moodType,
+  });
   @override
   Widget build(BuildContext context) {
-    final highestMood =
-        moodScores.entries.reduce((a, b) => a.value > b.value ? a : b).key;
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Assessment Result')),
+      appBar: AppBar(title: Text('$moodType Result')),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
-            const Text(
-              'Your Mood Radar',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Expanded(child: RadarChartWidget(moodScores: moodScores)),
-            const SizedBox(height: 16),
+            AnimatedScoreDisplay(score: totalScore),
+            const SizedBox(height: 30),
             ElevatedButton.icon(
-              icon: const Icon(Icons.tips_and_updates),
-              label: const Text('View Suggestions'),
+              icon: Icon(Icons.arrow_forward),
+              label: Text("See Suggestions"),
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => MoodSuggestionScreen(mood: mood, score: score),
+                  AnimatedPageRoute(
+                    page: MoodSuggestionScreen(
+                      moodType: moodType,
+                      score: totalScore,
+                    ),
                   ),
                 );
               },
             ),
-          ],
-        ),
-      ),
-    );
-  }
-} */
-
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:mindmate/utils/radar_chart_widget.dart';
-import 'mood_suggestion_screen.dart';
-
-class MoodAssessmentResultScreen extends StatelessWidget {
-  const MoodAssessmentResultScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final Map<String, dynamic> args = Get.arguments;
-    final String mood = args['mood'] ?? 'Mood';
-    final int score = args['score'] ?? 0;
-    final String suggestion = args['suggestion'] ?? 'No suggestion available';
-
-    final moodScores = {mood: score};
-
-    return Scaffold(
-      appBar: AppBar(title: Text('$mood Result')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            const Text(
-              'Assessment Summary',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            RadarChartWidget(moodScores: moodScores),
-            const SizedBox(height: 20),
-            Text('Your Score: $score', style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 10),
-            Text(
-              suggestion,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16),
-            ),
-            const Spacer(),
-            ElevatedButton(
-              onPressed: () {
-                Get.to(() => MoodSuggestionScreen(mood: mood, score: score));
-              },
-              child: const Text('See Detailed Suggestions'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
- */
-
-import 'dart:typed_data';
-import 'package:flutter/material.dart';
-import 'package:screenshot/screenshot.dart';
-import 'package:mindmate/utils/radar_chart_widget.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-
-class MoodAssessmentResultScreen extends StatefulWidget {
-  final String moodType;
-  final Map<String, int> subdomainScores;
-
-  const MoodAssessmentResultScreen({
-    Key? key,
-    required this.moodType,
-    required this.subdomainScores,
-  }) : super(key: key);
-
-  @override
-  State<MoodAssessmentResultScreen> createState() =>
-      _MoodAssessmentResultScreenState();
-}
-
-class _MoodAssessmentResultScreenState
-    extends State<MoodAssessmentResultScreen> {
-  final ScreenshotController screenshotController = ScreenshotController();
-
-  Future<void> _saveChart() async {
-    final Uint8List? imageBytes = await screenshotController.capture();
-    if (imageBytes != null) {
-      final result = await ImageGallerySaver.saveImage(
-        imageBytes,
-        quality: 100,
-        name: "${widget.moodType}_radar_chart",
-      );
-      if (result['isSuccess']) {
-        Fluttertoast.showToast(msg: 'Chart saved to gallery');
-      } else {
-        Fluttertoast.showToast(msg: 'Failed to save chart');
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final moodName = widget.moodType;
-    final scores = widget.subdomainScores;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('$moodName Assessment Result'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.download),
-            onPressed: _saveChart,
-            tooltip: 'Download Radar Chart',
-          ),
-        ],
-      ),
-      body: Center(
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            Screenshot(
-              controller: screenshotController,
-              child: RadarChartWidget(subdomainScores: scores),
-            ),
-            const SizedBox(height: 30),
-            const Text(
-              'Focus Areas',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            ...scores.entries.map((entry) {
-              return ListTile(
-                leading: const Icon(Icons.circle, size: 12),
-                title: Text('${entry.key}'),
-                trailing: Text('${entry.value} / 10'),
-              );
-            }).toList(),
-            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -185,109 +48,145 @@ class _MoodAssessmentResultScreenState
 
 // mood_assessment_result_screen.dart
 /* import 'package:flutter/material.dart';
-import 'package:mindmate/utils/radar_chart_widget.dart';
-import 'mood_suggestion_screen.dart';
+import 'package:get/get.dart';
 
 class MoodAssessmentResultScreen extends StatelessWidget {
-  final String moodType;
-  final Map<String, int> subdomainScores;
-
-  const MoodAssessmentResultScreen({
-    super.key,
-    required this.moodType,
-    required this.subdomainScores,
-  });
+  const MoodAssessmentResultScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Fetch arguments
+    final args = Get.arguments;
+    final int totalScore = args['totalScore'] ?? 0;
+    final String moodType = args['moodType'] ?? '';
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text('$moodType Assessment Result'),
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      appBar: AppBar(title: Text('$moodType Assessment Result')),
+      body: Center(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: 10),
-            Text(
-              "Your Focus Areas in $moodType",
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            RadarChartWidget(subdomainScores: subdomainScores),
-            const SizedBox(height: 30),
+            Text('Your Score: $totalScore', style: TextStyle(fontSize: 24)),
+            SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (context) => MoodSuggestionScreen(
-                          moodType: moodType,
-                          scores: subdomainScores,
-                        ),
-                  ),
+                Get.toNamed(
+                  '/mood-suggestion',
+                  arguments: {'moodType': moodType, 'totalScore': totalScore},
                 );
               },
-              child: const Text("Get Suggestions"),
+              child: const Text('View Suggestions'),
             ),
           ],
         ),
       ),
     );
   }
-}
- */
+} */
 
 import 'package:flutter/material.dart';
-import 'package:mindmate/utils/radar_chart_widget.dart';
+import 'package:flutter/scheduler.dart';
+//import '../../models/question_model.dart';
+//import '../../data/mood_question_bank.dart';
 import 'mood_suggestion_screen.dart';
 
-class MoodAssessmentResultScreen extends StatelessWidget {
+class MoodAssessmentResultScreen extends StatefulWidget {
   final String moodType;
-  final Map<String, int> subdomainScores;
+  final int score;
 
   const MoodAssessmentResultScreen({
     super.key,
     required this.moodType,
-    required this.subdomainScores,
+    required this.score,
   });
+
+  @override
+  MoodAssessmentResultScreenState createState() =>
+      MoodAssessmentResultScreenState();
+}
+
+class MoodAssessmentResultScreenState
+    extends State<MoodAssessmentResultScreen> {
+  late double _animatedScore;
+  late String _moodDescription;
+
+  @override
+  void initState() {
+    super.initState();
+    _animatedScore = 0.0;
+    _moodDescription = _getMoodDescription(widget.score);
+
+    // Smooth score animation
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _animateScore();
+    });
+  }
+
+  void _animateScore() {
+    setState(() {
+      _animatedScore = widget.score.toDouble();
+    });
+  }
+
+  String _getMoodDescription(int score) {
+    if (score >= 24) {
+      return 'Your mood shows strong resilience!';
+    } else if (score >= 18) {
+      return 'You are managing well, but some areas need attention.';
+    } else if (score >= 12) {
+      return 'Consider focusing on certain aspects to improve well-being.';
+    } else {
+      return 'Your mood indicates a need for focused attention on mental health.';
+    }
+  }
+
+  void _navigateToSuggestions() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => MoodSuggestionScreen(
+              moodType: widget.moodType,
+              score: widget.score,
+            ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('$moodType Assessment Result'),
-        backgroundColor: Colors.blueAccent,
-      ),
+      appBar: AppBar(title: Text('${widget.moodType} Assessment Result')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              'Here’s how you did on various subdomains:',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              'Your ${widget.moodType} Score:',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 16),
-            RadarChartWidget(moodScores: subdomainScores),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.lightbulb),
-              label: const Text('View Suggestions'),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (_) => MoodSuggestionScreen(
-                          moodType: moodType,
-                          scores: subdomainScores,
-                        ),
-                  ),
-                );
-              },
+            const SizedBox(height: 20),
+            AnimatedDefaultTextStyle(
+              style: TextStyle(
+                fontSize: 50,
+                fontWeight: FontWeight.bold,
+                color: Colors.blueAccent,
+              ),
+              duration: const Duration(seconds: 1),
+              child: Text(_animatedScore.toStringAsFixed(0)),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              _moodDescription,
+              style: const TextStyle(fontSize: 18, fontStyle: FontStyle.italic),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 40),
+            ElevatedButton(
+              onPressed: _navigateToSuggestions,
+              child: const Text('Get Suggestions'),
             ),
           ],
         ),
