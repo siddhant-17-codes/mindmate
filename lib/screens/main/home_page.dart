@@ -693,6 +693,12 @@ class HomePage extends GetView<HomeController> {
                         assetPath: "assets/elements/survey3.svg",
                         routeName: "/survey",
                       ),
+                      _buildFeatureCard(
+                        context,
+                        title: "Chat",
+                        assetPath: "assets/elements/chat.svg",
+                        routeName: "/chat",
+                      ),
                     ],
                   ),
                 ),

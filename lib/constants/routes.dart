@@ -1,3 +1,4 @@
+import 'package:mindmate/bindings/chat_binding.dart';
 import 'package:mindmate/screens/onboarding/anonymous.dart';
 import 'package:mindmate/screens/main/home_page.dart';
 //import 'package:mindmate/screens/main/main_screen.dart';
@@ -26,6 +27,7 @@ import 'package:mindmate/screens/survey/mood_assessment_options_page.dart';
 import 'package:mindmate/screens/survey/mood_assessment_screen.dart';
 import 'package:mindmate/screens/survey/mood_assessment_result_screen.dart';
 import 'package:mindmate/screens/survey/mood_suggestion_screen.dart';
+import 'package:mindmate/screens/chat/chat_screen.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -211,6 +213,13 @@ class AppRoutes {
     GetPage(
       name: '/priority-task',
       page: () => const PriorityTaskPage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: '/chat',
+      page: () => ChatScreen(),
+      binding: ChatBinding(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
