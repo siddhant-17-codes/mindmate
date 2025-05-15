@@ -45,6 +45,8 @@ class ChatScreen extends StatelessWidget {
                                 : Colors.grey[300],
                         borderRadius: BorderRadius.circular(12),
                       ),
+                      padding: const EdgeInsets.all(12),
+                      child: Text(msg['content'] ?? ''),
                     ),
                   );
                 },
