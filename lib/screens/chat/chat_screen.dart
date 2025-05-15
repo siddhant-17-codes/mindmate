@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:mindmate/controllers/chat_controller.dart';
 
 class ChatScreen extends StatelessWidget {
-   ChatScreen({super.key});
+  ChatScreen({super.key});
 
   final ChatController controller = Get.put(ChatController());
   final TextEditingController textController = TextEditingController();
@@ -36,7 +36,10 @@ class ChatScreen extends StatelessWidget {
                     ),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isUser ? Colors.blue[100] : Colors.grey[300],
+                        color:
+                            isUser
+                                ? const Color.fromARGB(255, 187, 251, 251)
+                                : Colors.grey[300],
                         borderRadius: BorderRadius.circular(12),
                       ),
                       padding: const EdgeInsets.all(12),
@@ -72,4 +75,5 @@ class ChatScreen extends StatelessWidget {
     );
   }
 }
+
 //This is chat screen

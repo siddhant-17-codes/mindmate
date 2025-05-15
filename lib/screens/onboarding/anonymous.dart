@@ -51,14 +51,14 @@ class Anonymous extends GetView<OnboardingController> {
               ),
             ),
             SizedBox(height: SizeConfig.safeVertical! * 0.01),
-            Text(
+            /* Text(
               "Select your username",
               style: Theme.of(context).textTheme.titleMedium!.copyWith(
                 color: const Color.fromARGB(255, 204, 204, 204),
                 fontFamily: 'JekoBold',
               ),
               textAlign: TextAlign.center,
-            ),
+            ), */
             SizedBox(height: SizeConfig.safeVertical! * 0.03),
             Padding(
               padding: EdgeInsets.symmetric(

@@ -74,7 +74,7 @@ class OnboardingController extends GetxController {
   void onSubmitPriorityTask() {
     if (priorityTask.text.isNotEmpty) {
       GetStorage().write("taskText", priorityTask.text);
-      Get.offAllNamed('/main-screen', arguments: auth.currentUser);
+      Get.offAllNamed('/home-page', arguments: auth.currentUser);
       priorityTask.clear();
     } else {
       Get.snackbar(
@@ -90,6 +90,8 @@ class OnboardingController extends GetxController {
       _functions.storeAnonymousName(anonymousName.text).then((value) {
         anonymousName.clear();
         FocusManager.instance.primaryFocus?.unfocus();
+        Get.back(); // Close the loading indicator if it's using a dialog
+        Get.offAllNamed('/survey'); // Navigate to the Survey Page
       });
     } else {
       Get.snackbar("Can't continue!", "Please select a name for yourself");

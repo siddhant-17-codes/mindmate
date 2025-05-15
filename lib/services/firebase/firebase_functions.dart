@@ -241,26 +241,26 @@ class FirebaseFunctions {
     }
   }
 
-  // Future<bool> checkIfUserDetailsExist() async {
-  //   try {
-  //     final user = _auth.currentUser;
-  //     if (user == null) return false;
+  /* Future<bool> checkIfUserDetailsExist() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return false;
 
-  //     final userDoc =
-  //         await _firebaseFirestore.collection('users').doc(user.uid).get();
-  //     final data = userDoc.data();
-  //     bool exists = userDoc.exists && data != null && data.containsKey('phone');
+      final userDoc =
+          await _firebaseFirestore.collection('users').doc(user.uid).get();
+      final data = userDoc.data();
+      bool exists = userDoc.exists && data != null && data.containsKey('phone');
 
-  //     exists
-  //         ? _logger.i("User details exist in Firestore.")
-  //         : _logger.w("No user details found in Firestore.");
+      exists
+          ? _logger.i("User details exist in Firestore.")
+          : _logger.w("No user details found in Firestore.");
 
-  //     return exists;
-  //   } catch (e) {
-  //     _logger.e("Error checking user details:", error: e);
-  //     return false;
-  //   }
-  // }
+      return exists;
+    } catch (e) {
+      _logger.e("Error checking user details:", error: e);
+      return false;
+    }
+  } */
 
   Future<bool> checkIfUserDetailsExist() async {
     try {
@@ -288,6 +288,44 @@ class FirebaseFunctions {
       return false;
     }
   }
+
+  /*   Future<bool> checkIfUserDetailsExist() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) {
+        _logger.w("No authenticated user found.");
+        return false;
+      }
+
+      _logger.i("🧩 Authenticated UID: ${user.uid}");
+
+      final docRef = _firebaseFirestore.collection('users').doc(user.uid);
+      _logger.i("📄 Trying to read document path: users/${user.uid}");
+
+      final userDoc = await docRef.get();
+
+      if (!userDoc.exists) {
+        _logger.w("❌ User document does not exist at: users/${user.uid}");
+        return false;
+      }
+
+      final data = userDoc.data();
+      if (data == null || !data.containsKey('phone')) {
+        _logger.w("⚠️ User document exists but 'phone' field is missing.");
+        return false;
+      }
+
+      _logger.i("✅ User details exist in Firestore.");
+      return true;
+    } catch (e, stackTrace) {
+      _logger.e(
+        "🔥 Error checking user details:",
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  } */
 
   Future<void> storePersonalDetails(
     String name,

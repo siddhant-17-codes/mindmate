@@ -19,7 +19,14 @@ class OnBoarding extends GetView<OnboardingController> {
         preferredSize: Size.fromHeight(SizeConfig.safeVertical! * 0.17),
         child: AppBar(
           backgroundColor: Colors.transparent,
-          leading: const BackButton(color: Colors.black),
+          //leading: const BackButton(color: Colors.black),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            onPressed: () {
+              Get.offAllNamed('/main-page');
+            },
+          ),
+
           elevation: 0,
           centerTitle: true,
           flexibleSpace: Stack(
@@ -81,7 +88,7 @@ class OnBoarding extends GetView<OnboardingController> {
                                       .copyWith(fontFamily: 'JekoBlack'),
                                 ),
                                 SizedBox(
-                                  height: SizeConfig.safeVertical! * .005,
+                                  height: SizeConfig.safeVertical! * .001,
                                 ),
                                 Text(
                                   shareSubtitle,

@@ -127,13 +127,6 @@ class AppRoutes {
       transition: Transition.rightToLeft,
       transitionDuration: const Duration(milliseconds: 400),
     ),
-    // Mood Assessment Screen Route
-    /* GetPage(
-      name: '/mood-assessment',
-      page: () => const MoodAssessmentScreen(),
-      transition: Transition.rightToLeftWithFade,
-      transitionDuration: const Duration(milliseconds: 400),
-    ), */
     GetPage(
       name: '/mood-assessment',
       page: () {
