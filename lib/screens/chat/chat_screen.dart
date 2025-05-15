@@ -5,6 +5,7 @@ import 'package:mindmate/controllers/chat_controller.dart';
 class ChatScreen extends StatelessWidget {
   ChatScreen({super.key});
 
+
   final ChatController controller = Get.put(ChatController());
   final TextEditingController textController = TextEditingController();
 
@@ -17,24 +18,26 @@ class ChatScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("MindMate Chatbot")),
+      appBar: AppBar(
+        title: const Text("MindMate Chatbot"),
+        backgroundColor: Colors.deepPurple,
+      ),
       body: Column(
         children: [
           Expanded(
             child: Obx(
               () => ListView.builder(
+                padding: const EdgeInsets.all(12),
                 itemCount: controller.chat.length,
                 itemBuilder: (context, index) {
                   final msg = controller.chat[index];
                   final isUser = msg['role'] == 'user';
-                  return Container(
+                  return Align(
                     alignment:
                         isUser ? Alignment.centerRight : Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
                     child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color:
                             isUser
@@ -42,8 +45,6 @@ class ChatScreen extends StatelessWidget {
                                 : Colors.grey[300],
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      padding: const EdgeInsets.all(12),
-                      child: Text(msg['content'] ?? ''),
                     ),
                   );
                 },
@@ -52,7 +53,7 @@ class ChatScreen extends StatelessWidget {
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
             child: Row(
               children: [
                 Expanded(
@@ -60,12 +61,14 @@ class ChatScreen extends StatelessWidget {
                     controller: textController,
                     decoration: const InputDecoration(
                       hintText: "Type a message...",
+                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.send),
                   onPressed: _sendMessage,
+                  color: Colors.deepPurple,
                 ),
               ],
             ),

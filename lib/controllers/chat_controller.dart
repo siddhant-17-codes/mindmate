@@ -1,16 +1,13 @@
 import 'package:get/get.dart';
-import 'package:mindmate/services/api/chatbot_api_service.dart';
+import '../services/api/chatbot_api_service.dart';
 
 class ChatController extends GetxController {
-  var chat = <Map<String, String>>[].obs;
-  final ApiService apiService = ApiService();
+  final chat = <Map<String, String>>[].obs;
+  final ApiService _api = ApiService();
 
   Future<void> sendMessage(String message) async {
     chat.add({'role': 'user', 'content': message});
-
-    String botReply = await apiService.getBotResponse(message);
-
-    chat.add({'role': 'bot', 'content': botReply});
+    final response = await _api.getBotResponse(message);
+    chat.add({'role': 'bot', 'content': response});
   }
 }
-//This is ChatController

@@ -1,51 +1,26 @@
 {
   "project_info": {
-    "project_number": "851858746438",
-    "project_id": "mindmate-application",
-    "storage_bucket": "mindmate-application.firebasestorage.app"
+    "project_number": "1047049304088",
+    "project_id": "mindmate-app-8f9fe",
+    "storage_bucket": "mindmate-app-8f9fe.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:851858746438:android:c5e700bd5943cf4a59ee47",
+        "mobilesdk_app_id": "1:1047049304088:android:86c97577f579782ca7ab6d",
         "android_client_info": {
           "package_name": "com.example.mindmate"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "851858746438-gsi9a65cvq5m3uh6lvbf7201cnibdaj8.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.mindmate",
-            "certificate_hash": "69fb52d87993060cce64966f0d63f9bc7dfac91e"
-          }
-        },
-        {
-          "client_id": "851858746438-pm0kvr2k2s1nckev94pan0m2i5muagmh.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyANFYRCNooz5aKBJhPrY9atMdkrGGFLbpw"
+          "current_key": "AIzaSyAx6J2_AyI4KKj9lLvspZf0Ge9kkq2Fb3U"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "851858746438-pm0kvr2k2s1nckev94pan0m2i5muagmh.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "851858746438-lf4nh8kgktm633o79cb7roqnfdc1m6el.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.mindmate"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
