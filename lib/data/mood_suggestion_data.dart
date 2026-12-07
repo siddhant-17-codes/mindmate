@@ -14,7 +14,7 @@ final Map<String, List<Map<String, String>>> moodSuggestions = {
           'You may be slightly anxious. Try guided meditations and yoga from Balance.',
     },
     {
-      'range': '21-30',
+      'range': '21-27',
       'suggestion':
           'High anxiety signs. Use journaling and breathing daily, talk to AI chatbot.',
     },
@@ -29,7 +29,7 @@ final Map<String, List<Map<String, String>>> moodSuggestions = {
       'suggestion': 'Mild symptoms. Try music/podcast therapy and journaling.',
     },
     {
-      'range': '21-30',
+      'range': '21-27',
       'suggestion':
           'You need support. Use AI Chatbot and daily check-ins to monitor mood.',
     },

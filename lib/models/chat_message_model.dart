@@ -1,4 +1,4 @@
-class ChatMessage {
+/*class ChatMessage {
   final String sender;
   final String message;
   final DateTime timestamp;
@@ -24,4 +24,4 @@ class ChatMessage {
       timestamp: DateTime.parse(map['timestamp']),
     );
   }
-}
+}*/

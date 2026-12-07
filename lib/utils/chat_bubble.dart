@@ -1,3 +1,6 @@
+// Chat history UI from the 9 June 2025 commit. Switched off with the rest of chat
+// history (see chat_history_service.dart) until the chatbot is rebuilt.
+/*
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/chat_message_model.dart';
@@ -42,3 +45,4 @@ class ChatBubble extends StatelessWidget {
     );
   }
 }
+*/

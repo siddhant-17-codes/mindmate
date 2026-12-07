@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+/*import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class ChatHistoryService {
@@ -21,8 +21,11 @@ class ChatHistoryService {
     return _chatCollection
         .orderBy('timestamp')
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => doc.data() as Map<String, dynamic>)
-            .toList());
+        .map(
+          (snapshot) =>
+              snapshot.docs
+                  .map((doc) => doc.data() as Map<String, dynamic>)
+                  .toList(),
+        );
   }
-}
+}*/

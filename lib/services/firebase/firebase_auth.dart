@@ -10,12 +10,32 @@ final Logger _logger = Logger();
 class FirebaseAuthentication {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  Future<void> createAccount(String email, String password) async {
+  /*Future<void> createAccount(String email, String password) async {
     try {
       await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
+      _logger.i("User account created successfully: $email");
+    } catch (e) {
+      _logger.e("Error creating user account: ", error: e);
+      Get.snackbar("Error", e.toString());
+    }
+  }*/
+
+  Future<void> createAccount(String email, String password) async {
+    try {
+      UserCredential userCredential = await _auth
+          .createUserWithEmailAndPassword(email: email, password: password);
+
+      User? user = userCredential.user;
+
+      if (user != null && !user.emailVerified) {
+        await user.sendEmailVerification();
+        _logger.i("Verification email sent to: $email");
+        Get.snackbar("Verify Email", "Verification link sent to $email");
+      }
+
       _logger.i("User account created successfully: $email");
     } catch (e) {
       _logger.e("Error creating user account: ", error: e);
