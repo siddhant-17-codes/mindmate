@@ -5,7 +5,7 @@ import 'package:mindmate/screens/main/home_page.dart';
 import 'package:mindmate/screens/onboarding/onboarding.dart';
 import 'package:mindmate/screens/onboarding/personal_details.dart';
 import 'package:mindmate/screens/onboarding/priority_task.dart';
-import 'package:mindmate/screens/welcome/auth_page.dart';
+
 import 'package:mindmate/screens/welcome/verify_email.dart';
 import 'package:mindmate/screens/welcome/forgot_password.dart';
 import 'package:mindmate/screens/welcome/login.dart';
@@ -37,12 +37,6 @@ class AppRoutes {
   AppRoutes._(); // Prevent instantiation
 
   static final routes = [
-    GetPage(
-      name: '/auth',
-      page: () => AuthPage(),
-      transition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 500),
-    ),
     GetPage(
       name: '/',
       page: () => const WelcomePage(),

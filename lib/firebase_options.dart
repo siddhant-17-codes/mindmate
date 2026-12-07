@@ -67,6 +67,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '851858746438',
     projectId: 'mindmate-application',
     storageBucket: 'mindmate-application.firebasestorage.app',
+    androidClientId: '851858746438-gsi9a65cvq5m3uh6lvbf7201cnibdaj8.apps.googleusercontent.com',
+    iosClientId: '851858746438-lf4nh8kgktm633o79cb7roqnfdc1m6el.apps.googleusercontent.com',
     iosBundleId: 'com.example.mindmate',
   );
 
@@ -79,4 +81,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'mindmate-application.firebasestorage.app',
     measurementId: 'G-Q9PSEJCYSL',
   );
+
 }

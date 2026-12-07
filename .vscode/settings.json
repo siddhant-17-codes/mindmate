@@ -2,5 +2,6 @@
     "cmake.sourceDirectory": "D:/mindmate/linux",
     "files.associations": {
         "string": "cpp"
-    }
+    },
+    "java.configuration.updateBuildConfiguration": "interactive"
 }
