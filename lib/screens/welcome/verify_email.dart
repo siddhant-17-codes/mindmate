@@ -39,11 +39,15 @@ class _EmailVerifyState extends State<EmailVerify> {
 
   Future sendVerificationEmail() async {
     try {
-      final user = FirebaseAuth.instance.currentUser!;
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return; // Signed out meanwhile.
       await user.sendEmailVerification();
 
+      if (!mounted) return;
       setState(() => canResendEmail = false);
       await Future.delayed(const Duration(seconds: 5));
+      // The person may have left this screen during the wait.
+      if (!mounted) return;
       setState(() => canResendEmail = true);
     } catch (e) {
       Get.snackbar('Verification Error', e.toString());
@@ -51,8 +55,11 @@ class _EmailVerifyState extends State<EmailVerify> {
   }
 
   Future checkEmailVerified() async {
-    await FirebaseAuth.instance.currentUser!.reload();
-    final user = FirebaseAuth.instance.currentUser!;
+    // Runs every 3 s from a timer: the user can sign out or leave the
+    // screen while reload() is in flight.
+    await FirebaseAuth.instance.currentUser?.reload();
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || !mounted) return;
     if (user.emailVerified) {
       timer?.cancel();
       setState(() => isEmailVerified = true);

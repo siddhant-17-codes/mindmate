@@ -184,6 +184,8 @@ class _MusicPodcastPageState extends State<MusicPodcastPage>
 }
  */
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mindmate/screens/balance/music_tab.dart';
@@ -204,19 +206,23 @@ class _MusicPodcastPageState extends State<MusicPodcastPage>
   late TabController _tabController;
   final AudioPlayer _audioPlayer = AudioPlayer();
   String? _currentlyPlaying;
+  StreamSubscription<PlayerState>? _playerState;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
 
-    _audioPlayer.playerStateStream.listen((state) {
-      setState(() {});
+    // Cancelled in dispose: the player can still emit while it shuts
+    // down, and setState on a closed screen throws.
+    _playerState = _audioPlayer.playerStateStream.listen((state) {
+      if (mounted) setState(() {});
     });
   }
 
   @override
   void dispose() {
+    _playerState?.cancel();
     _audioPlayer.dispose();
     _tabController.dispose();
     super.dispose();
