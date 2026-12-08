@@ -48,9 +48,7 @@ class FirebaseAuthentication {
       await _auth.signInWithEmailAndPassword(email: email, password: password);
       _logger.i("User logged in: ${_auth.currentUser?.email}");
       Indicator.closeLoading();
-      //Get.offAllNamed('/main-screen', arguments: _auth.currentUser);
-      //MaterialPageRoute(builder: (context) => PersonalDetails());
-      Get.offAllNamed('/home-page', arguments: _auth.currentUser);
+      // Navigation happens in AuthController when the auth state changes.
     } catch (e) {
       _logger.e("Login error: ", error: e);
       Indicator.closeLoading();
@@ -60,10 +58,9 @@ class FirebaseAuthentication {
 
   Future<void> logOut() async {
     try {
-      await _auth.signOut().then((value) {
-        _logger.i("User logged out");
-        Get.toNamed("/");
-      });
+      await _auth.signOut();
+      _logger.i("User logged out");
+      // AuthController sends the user to the welcome page.
     } catch (e) {
       _logger.e("Logout error: ", error: e);
       Get.snackbar("Error", e.toString());

@@ -12,6 +12,7 @@ import 'package:mindmate/screens/welcome/login.dart';
 import 'package:mindmate/screens/welcome/reset_password.dart';
 import 'package:mindmate/screens/welcome/signup.dart';
 import 'package:mindmate/screens/welcome/welcome_page.dart';
+import 'package:mindmate/screens/welcome/splash_page.dart';
 
 // Add these imports at the top
 import 'package:mindmate/screens/main/profile_page.dart';
@@ -37,6 +38,11 @@ class AppRoutes {
   AppRoutes._(); // Prevent instantiation
 
   static final routes = [
+    GetPage(
+      name: '/auth',
+      page: () => const SplashPage(),
+      transition: Transition.noTransition,
+    ),
     GetPage(
       name: '/',
       page: () => const WelcomePage(),

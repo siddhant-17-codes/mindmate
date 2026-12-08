@@ -23,8 +23,11 @@ class HomeController extends GetxController {
       for (var text in data) {
         quoteList.add(QuotesModel(text: text as String));
       }
-      var randomIndex = random.nextInt(quoteList.length);
-      quoteText = quoteList[randomIndex].text!;
+      if (quoteList.isNotEmpty) {
+        quoteText = quoteList[random.nextInt(quoteList.length)].text!;
+      }
+    } catch (_) {
+      // Quotes are decoration; a network failure must not break home.
     } finally {
       isLoading(false);
     }

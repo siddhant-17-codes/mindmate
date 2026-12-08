@@ -69,10 +69,8 @@ class SignUpController extends GetxController {
         authController.auth.currentUser!.displayName!,
       );
       Indicator.closeLoading();
-      final flag = await _functions.checkIfUserDetailsExist();
-      if (!flag) {
-        Get.offAllNamed("/onboarding");
-      }
+      // Profile now exists; route again so a new user lands on onboarding.
+      await authController.routeSignedInUser();
     }
   }
 
