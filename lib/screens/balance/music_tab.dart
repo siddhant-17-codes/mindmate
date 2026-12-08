@@ -65,6 +65,7 @@ class MusicTab extends StatelessWidget {
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindmate/utils/sized_image.dart';
 
 class MusicTab extends StatelessWidget {
   final Function(String) onPlayPause;
@@ -160,8 +161,8 @@ class MusicTab extends StatelessWidget {
         return Column(
           children: [
             ListTile(
-              leading: Image.asset(
-                music['thumbnail']!,
+              leading: Image(
+                image: sizedAsset(context, music['thumbnail']!, 60),
                 width: 60,
                 height: 60,
                 fit: BoxFit.cover,
