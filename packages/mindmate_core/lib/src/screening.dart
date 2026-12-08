@@ -60,28 +60,29 @@ extension InstrumentInfo on Instrument {
   }
 
   static Instrument fromId(String id) => switch (id) {
-        'PHQ9' => Instrument.phq9,
-        'GAD7' => Instrument.gad7,
-        _ => throw ArgumentError.value(id, 'id', 'unknown instrument'),
-      };
+    'PHQ9' => Instrument.phq9,
+    'GAD7' => Instrument.gad7,
+    _ => throw ArgumentError.value(id, 'id', 'unknown instrument'),
+  };
 }
 
 extension SeverityLabel on Severity {
   String get label => switch (this) {
-        Severity.minimal => 'minimal',
-        Severity.mild => 'mild',
-        Severity.moderate => 'moderate',
-        Severity.moderatelySevere => 'moderately severe',
-        Severity.severe => 'severe',
-      };
+    Severity.minimal => 'minimal',
+    Severity.mild => 'mild',
+    Severity.moderate => 'moderate',
+    Severity.moderatelySevere => 'moderately severe',
+    Severity.severe => 'severe',
+  };
 }
 
 class ScreeningResult {
   ScreeningResult(this.instrument, List<int> answers)
-      : answers = List.unmodifiable(answers) {
+    : answers = List.unmodifiable(answers) {
     if (answers.length != instrument.items.length) {
       throw ArgumentError(
-          '${instrument.title} needs ${instrument.items.length} answers, got ${answers.length}');
+        '${instrument.title} needs ${instrument.items.length} answers, got ${answers.length}',
+      );
     }
     for (final a in answers) {
       if (a < 0 || a > 3) {
@@ -99,8 +100,7 @@ class ScreeningResult {
 
   /// PHQ-9 item 9 asks about thoughts of death or self-harm. Any answer other
   /// than "Not at all" must open the safety path, whatever the total score.
-  bool get needsSafetyCheck =>
-      instrument == Instrument.phq9 && answers[8] > 0;
+  bool get needsSafetyCheck => instrument == Instrument.phq9 && answers[8] > 0;
 
   /// A change of 5 or more points is the usual threshold for a clinically
   /// meaningful change on both instruments.
@@ -113,9 +113,9 @@ class ScreeningResult {
   /// Document shape for users/{uid}/screenings (takenAt added by the caller
   /// as a server timestamp).
   Map<String, Object> toFirestore() => {
-        'instrument': instrument.id,
-        'answers': answers,
-        'score': score,
-        'severity': severity.label,
-      };
+    'instrument': instrument.id,
+    'answers': answers,
+    'score': score,
+    'severity': severity.label,
+  };
 }

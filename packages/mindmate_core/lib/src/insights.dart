@@ -88,7 +88,8 @@ class Insights {
             e.key,
             e.value.length,
             _mean(e.value),
-            e.value.fold<int>(0, (a, b) => a + b) / (e.value.length + shrinkage),
+            e.value.fold<int>(0, (a, b) => a + b) /
+                (e.value.length + shrinkage),
           ),
     ];
     out.sort((a, b) {
@@ -115,11 +116,18 @@ class Insights {
     }
     if (sxx == 0 || syy == 0) return null;
     final r = sxy / math.sqrt(sxx * syy);
-    final short = [for (final p in pts) if (p.$1 < 6) p.$2];
-    final enough = [for (final p in pts) if (p.$1 >= 6) p.$2];
-    final diff = short.length >= 5 && enough.length >= 5
-        ? _mean(short) - _mean(enough)
-        : null;
+    final short = [
+      for (final p in pts)
+        if (p.$1 < 6) p.$2,
+    ];
+    final enough = [
+      for (final p in pts)
+        if (p.$1 >= 6) p.$2,
+    ];
+    final diff =
+        short.length >= 5 && enough.length >= 5
+            ? _mean(short) - _mean(enough)
+            : null;
     return SleepInsight(pts.length, r, diff);
   }
 
@@ -128,11 +136,23 @@ class Insights {
     final tags = {for (final c in checkins) ...c.tags};
     final out = <TagEffect>[];
     for (final tag in tags) {
-      final withT = [for (final c in checkins) if (c.tags.contains(tag)) c.mood];
-      final without = [for (final c in checkins) if (!c.tags.contains(tag)) c.mood];
+      final withT = [
+        for (final c in checkins)
+          if (c.tags.contains(tag)) c.mood,
+      ];
+      final without = [
+        for (final c in checkins)
+          if (!c.tags.contains(tag)) c.mood,
+      ];
       if (withT.length < minEach || without.length < minEach) continue;
-      out.add(TagEffect(tag, withT.length, without.length,
-          _mean(withT) - _mean(without)));
+      out.add(
+        TagEffect(
+          tag,
+          withT.length,
+          without.length,
+          _mean(withT) - _mean(without),
+        ),
+      );
     }
     out.sort((a, b) {
       final c = b.difference.abs().compareTo(a.difference.abs());

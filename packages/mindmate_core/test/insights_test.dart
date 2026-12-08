@@ -7,7 +7,8 @@ void main() {
   group('what works for you', () {
     test('ranks tools by shrunk average improvement, needs 3+ sessions', () {
       final sessions = [
-        for (var i = 0; i < 4; i++) const ToolSession('breathing', 2, 4), // +2 x4
+        for (var i = 0; i < 4; i++)
+          const ToolSession('breathing', 2, 4), // +2 x4
         for (var i = 0; i < 3; i++) const ToolSession('journal', 3, 4), // +1 x3
         const ToolSession('walk', 1, 5), // one lucky session: ignored
       ];
@@ -21,7 +22,9 @@ void main() {
 
   group('sleep', () {
     test('needs 14 days', () {
-      final pts = [for (var i = 0; i < 13; i++) CheckinPoint(mood: 3, sleepHours: 7)];
+      final pts = [
+        for (var i = 0; i < 13; i++) CheckinPoint(mood: 3, sleepHours: 7),
+      ];
       expect(insights.sleep(pts), isNull);
     });
 
@@ -37,21 +40,29 @@ void main() {
     });
 
     test('no variation means no insight', () {
-      final pts = [for (var i = 0; i < 20; i++) const CheckinPoint(mood: 3, sleepHours: 7)];
+      final pts = [
+        for (var i = 0; i < 20; i++) const CheckinPoint(mood: 3, sleepHours: 7),
+      ];
       expect(insights.sleep(pts), isNull);
     });
   });
 
   group('tags', () {
-    test('reports tags with enough days on both sides, biggest effect first', () {
-      final pts = [
-        for (var i = 0; i < 5; i++) const CheckinPoint(mood: 2, tags: ['exams']),
-        for (var i = 0; i < 5; i++) const CheckinPoint(mood: 4, tags: ['family']),
-        for (var i = 0; i < 2; i++) const CheckinPoint(mood: 5, tags: ['rare']),
-      ];
-      final r = insights.tagEffects(pts);
-      expect(r.map((e) => e.tag), ['exams', 'family']);
-      expect(r.first.difference, closeTo(2 - (5 * 4 + 2 * 5) / 7, 1e-12));
-    });
+    test(
+      'reports tags with enough days on both sides, biggest effect first',
+      () {
+        final pts = [
+          for (var i = 0; i < 5; i++)
+            const CheckinPoint(mood: 2, tags: ['exams']),
+          for (var i = 0; i < 5; i++)
+            const CheckinPoint(mood: 4, tags: ['family']),
+          for (var i = 0; i < 2; i++)
+            const CheckinPoint(mood: 5, tags: ['rare']),
+        ];
+        final r = insights.tagEffects(pts);
+        expect(r.map((e) => e.tag), ['exams', 'family']);
+        expect(r.first.difference, closeTo(2 - (5 * 4 + 2 * 5) / 7, 1e-12));
+      },
+    );
   });
 }

@@ -34,16 +34,15 @@ enum SignalLevel { gentle, suggestCircle }
 extension SignalKindId on SignalKind {
   /// Firestore value, matching firestore.rules.
   String get id => switch (this) {
-        SignalKind.drift => 'drift',
-        SignalKind.drop => 'drop',
-        SignalKind.missed => 'missed',
-        SignalKind.screeningRise => 'screening_rise',
-      };
+    SignalKind.drift => 'drift',
+    SignalKind.drop => 'drop',
+    SignalKind.missed => 'missed',
+    SignalKind.screeningRise => 'screening_rise',
+  };
 }
 
 extension SignalLevelId on SignalLevel {
-  String get id =>
-      this == SignalLevel.gentle ? 'gentle' : 'suggest_circle';
+  String get id => this == SignalLevel.gentle ? 'gentle' : 'suggest_circle';
 }
 
 class Signal {
@@ -64,10 +63,10 @@ class Signal {
 
 class SignalReport {
   const SignalReport.learning(this.baselineCheckins)
-      : ready = false,
-        median = null,
-        spread = null,
-        signals = const [];
+    : ready = false,
+      median = null,
+      spread = null,
+      signals = const [];
 
   const SignalReport.ready({
     required this.median,
@@ -105,9 +104,11 @@ class EarlySignal {
   }) {
     final c = config;
     final base = <double>[
-      for (var d = today - c.recentDays - c.baselineDays + 1;
-          d <= today - c.recentDays;
-          d++)
+      for (
+        var d = today - c.recentDays - c.baselineDays + 1;
+        d <= today - c.recentDays;
+        d++
+      )
         if (moodByDay.containsKey(d)) moodByDay[d]!.toDouble(),
     ];
     final recent = <double>[
@@ -132,13 +133,15 @@ class EarlySignal {
       }
       final ez = (e! - med) / spread;
       if (low >= c.driftLowDays && ez <= c.driftEwmaZ) {
-        signals.add(Signal(
-          SignalKind.drift,
-          low >= 6 ? SignalLevel.suggestCircle : SignalLevel.gentle,
-          'Your mood has been below your usual on $low of your last '
-          '${recent.length} check-ins.',
-          numbers: {'lowDays': low, 'checkins': recent.length, 'usual': med},
-        ));
+        signals.add(
+          Signal(
+            SignalKind.drift,
+            low >= 6 ? SignalLevel.suggestCircle : SignalLevel.gentle,
+            'Your mood has been below your usual on $low of your last '
+            '${recent.length} check-ins.',
+            numbers: {'lowDays': low, 'checkins': recent.length, 'usual': med},
+          ),
+        );
       }
     }
 
@@ -150,12 +153,14 @@ class EarlySignal {
     if (last3.length == 3) {
       final mean = (last3[0] + last3[1] + last3[2]) / 3;
       if ((mean - med) / spread <= c.dropZ) {
-        signals.add(Signal(
-          SignalKind.drop,
-          SignalLevel.gentle,
-          'The last three days have been much lower than your usual.',
-          numbers: {'recentAverage': mean, 'usual': med},
-        ));
+        signals.add(
+          Signal(
+            SignalKind.drop,
+            SignalLevel.gentle,
+            'The last three days have been much lower than your usual.',
+            numbers: {'recentAverage': mean, 'usual': med},
+          ),
+        );
       }
     }
 
@@ -167,12 +172,14 @@ class EarlySignal {
       run++;
     }
     if (habit >= c.missedHabit && run >= c.missedRun) {
-      signals.add(Signal(
-        SignalKind.missed,
-        SignalLevel.gentle,
-        'You usually check in most days, and it has been $run days.',
-        numbers: {'daysQuiet': run},
-      ));
+      signals.add(
+        Signal(
+          SignalKind.missed,
+          SignalLevel.gentle,
+          'You usually check in most days, and it has been $run days.',
+          numbers: {'daysQuiet': run},
+        ),
+      );
     }
 
     // Screening rise: PHQ-9 up by a clinically meaningful amount.
@@ -180,13 +187,15 @@ class EarlySignal {
     if (n >= 2 &&
         screeningScores[n - 1] - screeningScores[n - 2] >= c.risePoints) {
       final latest = screeningScores[n - 1];
-      signals.add(Signal(
-        SignalKind.screeningRise,
-        latest >= 15 ? SignalLevel.suggestCircle : SignalLevel.gentle,
-        'Your latest screening score rose from ${screeningScores[n - 2]} '
-        'to $latest.',
-        numbers: {'previous': screeningScores[n - 2], 'latest': latest},
-      ));
+      signals.add(
+        Signal(
+          SignalKind.screeningRise,
+          latest >= 15 ? SignalLevel.suggestCircle : SignalLevel.gentle,
+          'Your latest screening score rose from ${screeningScores[n - 2]} '
+          'to $latest.',
+          numbers: {'previous': screeningScores[n - 2], 'latest': latest},
+        ),
+      );
     }
 
     return SignalReport.ready(
@@ -204,11 +213,17 @@ class EarlySignal {
   }
 
   /// Drift fires only if it also held on the previous day(s).
-  bool driftConfirmed(Map<int, int> moodByDay, int today,
-      {List<int> screeningScores = const []}) {
+  bool driftConfirmed(
+    Map<int, int> moodByDay,
+    int today, {
+    List<int> screeningScores = const [],
+  }) {
     for (var back = 0; back < config.confirmDays; back++) {
-      final r = evaluate(moodByDay, today - back,
-          screeningScores: screeningScores);
+      final r = evaluate(
+        moodByDay,
+        today - back,
+        screeningScores: screeningScores,
+      );
       if (!r.signals.any((s) => s.kind == SignalKind.drift)) return false;
     }
     return true;
@@ -222,13 +237,15 @@ class EarlySignal {
     List<int> screeningScores = const [],
     Map<SignalKind, int> lastShown = const {},
   }) {
-    final report =
-        evaluate(moodByDay, today, screeningScores: screeningScores);
+    final report = evaluate(moodByDay, today, screeningScores: screeningScores);
     return [
       for (final s in report.signals)
         if (!(s.kind == SignalKind.drift &&
-                !driftConfirmed(moodByDay, today,
-                    screeningScores: screeningScores)) &&
+                !driftConfirmed(
+                  moodByDay,
+                  today,
+                  screeningScores: screeningScores,
+                )) &&
             today - (lastShown[s.kind] ?? -999) >= config.cooldownDays)
           s,
     ];

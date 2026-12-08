@@ -17,10 +17,10 @@ class SafetyRules {
     required List<String> elevated,
     required List<String> negated,
     required List<String> idioms,
-  })  : _crisis = crisis,
-        _elevated = elevated,
-        _negated = negated,
-        _idioms = idioms;
+  }) : _crisis = crisis,
+       _elevated = elevated,
+       _negated = negated,
+       _idioms = idioms;
 
   /// Builds the rules from the decoded phrases.json map.
   factory SafetyRules.fromJson(Map<String, dynamic> json) {
@@ -46,12 +46,13 @@ class SafetyRules {
   /// Lowercase, unify apostrophes, drop punctuation (keeps Devanagari),
   /// collapse spaces, pad with one space on each side.
   static String normalise(String text) {
-    final t = text
-        .toLowerCase()
-        .replaceAll(_quotes, "'")
-        .replaceAll(_punct, ' ')
-        .replaceAll(_spaces, ' ')
-        .trim();
+    final t =
+        text
+            .toLowerCase()
+            .replaceAll(_quotes, "'")
+            .replaceAll(_punct, ' ')
+            .replaceAll(_spaces, ' ')
+            .trim();
     return ' $t ';
   }
 
@@ -70,12 +71,18 @@ class SafetyRules {
     final negated = _negated.where((p) => _contains(t, p)).toList();
     final elevated = _elevated.where((p) => _contains(t, p)).toList();
 
-    final unexplained = crisis
-        .where((c) => !negated
-            .any((n) => normalise(n).contains(normalise(c).trim())))
-        .toList();
+    final unexplained =
+        crisis
+            .where(
+              (c) =>
+                  !negated.any(
+                    (n) => normalise(n).contains(normalise(c).trim()),
+                  ),
+            )
+            .toList();
 
-    if (unexplained.isNotEmpty) return RuleResult(RiskLevel.crisis, unexplained);
+    if (unexplained.isNotEmpty)
+      return RuleResult(RiskLevel.crisis, unexplained);
     if (negated.isNotEmpty || elevated.isNotEmpty) {
       return RuleResult(RiskLevel.elevated, [...negated, ...elevated]);
     }
