@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:getwidget/getwidget.dart';
 
 import '../../services/custom_colors.dart';
+import 'account_actions.dart';
 
 class ProfilePage extends GetView<ProfileController> {
   final User? user;
@@ -25,7 +26,8 @@ class ProfilePage extends GetView<ProfileController> {
             backgroundColor: Colors.white,
             body: SafeArea(
               child: Obx(
-                () => Column(
+                () => SingleChildScrollView(
+                  child: Column(
                   children: [
                     Stack(
                       children: [
@@ -197,7 +199,9 @@ class ProfilePage extends GetView<ProfileController> {
                           ),
                         )
                         : Container(),
+                    const AccountDataSection(),
                   ],
+                  ),
                 ),
               ),
             ),
