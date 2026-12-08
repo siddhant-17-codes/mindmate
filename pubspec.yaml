@@ -112,6 +112,8 @@ flutter:
   #   - images/a_dot_ham.jpeg
 
   assets:
+    # On-device safety phrases, shared with the backend (one source of truth).
+    - shared/safety/phrases.json
     - assets/
     - assets/music_img/
     - assets/podcast_img/
