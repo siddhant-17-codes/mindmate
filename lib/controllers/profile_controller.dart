@@ -36,12 +36,11 @@ class ProfileController extends GetxController {
   set surname(value) => _surname.value = value;
 
   Future<void> fetchUserDetails() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return; // Not signed in: nothing to read.
     try {
       var snapshot =
-          await _firebaseFirestore
-              .collection('users')
-              .doc(_auth.currentUser?.uid)
-              .get();
+          await _firebaseFirestore.collection('users').doc(uid).get();
 
       if (snapshot.exists) {
         Map<String, dynamic> data = snapshot.data()!;

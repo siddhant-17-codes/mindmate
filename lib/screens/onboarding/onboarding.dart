@@ -23,7 +23,7 @@ class OnBoarding extends GetView<OnboardingController> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.black),
             onPressed: () {
-              Get.offAllNamed('/main-page');
+              Get.offAllNamed('/home-page');
             },
           ),
 
