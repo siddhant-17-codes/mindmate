@@ -568,6 +568,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.16.0"
+  mindmate_core:
+    dependency: "direct main"
+    description:
+      path: "packages/mindmate_core"
+      relative: true
+    source: path
+    version: "0.1.0"
   path:
     dependency: transitive
     description:
