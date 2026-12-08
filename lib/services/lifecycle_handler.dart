@@ -8,14 +8,11 @@ class LifecycleEventHandler extends WidgetsBindingObserver {
 
   @override
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
-    switch (state) {
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.paused:
-      case AppLifecycleState.detached:
-      case AppLifecycleState.hidden: // Added hidden case
-      case AppLifecycleState.resumed:
-        await resumeCallBack();
-        break;
+    // Only a return to the foreground. Inactive (notification shade, a
+    // permission dialog), paused, hidden and detached used to run this
+    // callback too, so the app could navigate while in the background.
+    if (state == AppLifecycleState.resumed) {
+      await resumeCallBack();
     }
   }
 }
