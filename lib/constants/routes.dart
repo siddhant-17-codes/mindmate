@@ -1,4 +1,3 @@
-import 'package:mindmate/bindings/chat_binding.dart';
 import 'package:mindmate/screens/onboarding/anonymous.dart';
 import 'package:mindmate/screens/main/home_page.dart';
 //import 'package:mindmate/screens/main/main_screen.dart';
@@ -211,8 +210,8 @@ class AppRoutes {
     ),
     GetPage(
       name: '/chat',
-      page: () => ChatScreen(),
-      binding: ChatBinding(),
+      // ChatScreen owns its controller: a fresh conversation per visit.
+      page: () => const ChatScreen(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 500),
     ),
