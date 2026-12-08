@@ -1,0 +1,184 @@
+rules_version = '2';
+
+// MindMate Firestore security rules.
+//
+// Model: every piece of personal data lives under users/{uid}. Only that
+// signed-in user can read or write it. Server-only collections (share links)
+// are written by the backend with a service account, which bypasses rules.
+// Anything not matched below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function data() {
+      return request.resource.data;
+    }
+    function onlyKeys(keys) {
+      return data().keys().hasOnly(keys);
+    }
+    function hasKeys(keys) {
+      return data().keys().hasAll(keys);
+    }
+    function intIn(v, lo, hi) {
+      return v is int && v >= lo && v <= hi;
+    }
+    function shortText(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function optShortText(field, max) {
+      return !(field in data()) || shortText(data()[field], max);
+    }
+    function stringList(v, maxItems, maxLen) {
+      return v is list && v.size() <= maxItems
+        && (v.size() == 0 || (v[0] is string && v[0].size() <= maxLen));
+    }
+    function createdNow() {
+      return data().createdAt == request.time;
+    }
+    function answers0to3(a) {
+      return a.size() >= 7 && a.size() <= 9
+        && intIn(a[0], 0, 3) && intIn(a[1], 0, 3) && intIn(a[2], 0, 3)
+        && intIn(a[3], 0, 3) && intIn(a[4], 0, 3) && intIn(a[5], 0, 3)
+        && intIn(a[6], 0, 3)
+        && (a.size() < 8 || intIn(a[7], 0, 3))
+        && (a.size() < 9 || intIn(a[8], 0, 3));
+    }
+    function sumAnswers(a) {
+      return a[0] + a[1] + a[2] + a[3] + a[4] + a[5] + a[6]
+        + (a.size() > 7 ? a[7] : 0) + (a.size() > 8 ? a[8] : 0);
+    }
+
+    // ---------- user profile ----------
+    // Kept flexible because the current app writes several profile fields;
+    // the document is still owner-only and size-limited.
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && data().size() <= 40;
+
+      // Daily check-in, one per calendar day: id is YYYY-MM-DD.
+      match /checkins/{day} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && hasKeys(['mood', 'createdAt', 'source'])
+          && onlyKeys(['mood', 'energy', 'sleepHours', 'tags', 'note',
+                       'source', 'createdAt', 'updatedAt'])
+          && intIn(data().mood, 1, 5)
+          && (!('energy' in data()) || intIn(data().energy, 1, 5))
+          && (!('sleepHours' in data())
+              || (data().sleepHours is number
+                  && data().sleepHours >= 0 && data().sleepHours <= 24))
+          && (!('tags' in data()) || stringList(data().tags, 12, 32))
+          && optShortText('note', 2000)
+          && data().source in ['tap', 'voice']
+          && data().createdAt is timestamp;
+      }
+
+      // Screening results are a record: written once, never edited.
+      // The stored score must equal the sum of the answers.
+      match /screenings/{id} {
+        allow read, delete: if isOwner(uid);
+        allow update: if false;
+        allow create: if isOwner(uid)
+          && onlyKeys(['instrument', 'answers', 'score', 'severity', 'takenAt'])
+          && hasKeys(['instrument', 'answers', 'score', 'severity', 'takenAt'])
+          && ((data().instrument == 'PHQ9' && data().answers.size() == 9)
+              || (data().instrument == 'GAD7' && data().answers.size() == 7))
+          && answers0to3(data().answers)
+          && data().score == sumAnswers(data().answers)
+          && shortText(data().severity, 32)
+          && data().takenAt == request.time;
+      }
+
+      // Early Signal events and the user's response to them.
+      match /signals/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && onlyKeys(['kind', 'reason', 'level', 'response', 'createdAt'])
+          && data().kind in ['drift', 'drop', 'missed', 'screening_rise']
+          && data().level in ['gentle', 'suggest_circle', 'crisis']
+          && shortText(data().reason, 500)
+          && createdNow();
+        allow update: if isOwner(uid)
+          && data().diff(resource.data).affectedKeys().hasOnly(['response'])
+          && data().response in ['dismissed', 'helpful', 'not_helpful', 'messaged_circle'];
+      }
+
+      // Trusted Circle: at most a name and a channel. No health data.
+      match /circle/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && onlyKeys(['name', 'channel', 'phone', 'message', 'createdAt'])
+          && shortText(data().name, 60)
+          && data().channel in ['whatsapp', 'sms']
+          && optShortText('phone', 20)
+          && optShortText('message', 280);
+      }
+
+      // Small steps (behavioural activation).
+      match /steps/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && onlyKeys(['title', 'day', 'done', 'moodBefore', 'moodAfter',
+                       'createdAt', 'updatedAt'])
+          && shortText(data().title, 120)
+          && (!('done' in data()) || data().done is bool)
+          && (!('moodBefore' in data()) || intIn(data().moodBefore, 1, 5))
+          && (!('moodAfter' in data()) || intIn(data().moodAfter, 1, 5));
+      }
+
+      // Tool sessions (breathing, journaling...) with mood before/after:
+      // the data behind "What works for you".
+      match /sessions/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && onlyKeys(['tool', 'seconds', 'moodBefore', 'moodAfter', 'createdAt'])
+          && shortText(data().tool, 40)
+          && (!('seconds' in data()) || intIn(data().seconds, 0, 7200))
+          && (!('moodBefore' in data()) || intIn(data().moodBefore, 1, 5))
+          && (!('moodAfter' in data()) || intIn(data().moodAfter, 1, 5))
+          && createdNow();
+      }
+
+      match /journal/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && onlyKeys(['text', 'day', 'createdAt', 'updatedAt'])
+          && shortText(data().text, 10000);
+      }
+
+      match /safety/{doc} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && doc == 'plan'
+          && data().size() <= 12;
+      }
+
+      // Companion conversations. Messages are append-only.
+      match /chats/{session} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && data().size() <= 6;
+
+        match /messages/{msg} {
+          allow read, delete: if isOwner(uid);
+          allow update: if false;
+          allow create: if isOwner(uid)
+            && onlyKeys(['role', 'text', 'risk', 'createdAt'])
+            && data().role in ['user', 'assistant']
+            && shortText(data().text, 8000)
+            && createdNow();
+        }
+      }
+    }
+
+    // Care Report links: created, read and revoked only by the backend.
+    match /shareLinks/{tokenHash} {
+      allow read, write: if false;
+    }
+  }
+}

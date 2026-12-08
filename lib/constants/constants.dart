@@ -1,6 +1,4 @@
 // email-verification
-const youtubeApiKey =
-    'REMOVED-YOUTUBE-KEY'; // Replace with your actual API key
 
 const nightIntroText =
     'Take a moment to reflect on your day. Your mental well-being is important, and we’re here to help you stay on track with healthy habits to nurture your mind and body.\n\nLet’s take a look at your progress and see how you’ve been feeling lately.';

@@ -1,0 +1,4 @@
+{
+  "recommendations": ["Dart-Code.dart-code", "Dart-Code.flutter"],
+  "unwantedRecommendations": ["ms-vscode.cmake-tools", "ms-vscode.cpptools"]
+}

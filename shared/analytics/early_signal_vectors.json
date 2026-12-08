@@ -1,0 +1,367 @@
+[
+{
+"kind": "stable",
+"seed": 0,
+"day": 20,
+"state": "ready",
+"median": 5,
+"spread": 0.8,
+"signals": [
+"drift",
+"drop"
+]
+},
+{
+"kind": "stable",
+"seed": 0,
+"day": 45,
+"state": "ready",
+"median": 4.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 0,
+"day": 75,
+"state": "ready",
+"median": 4,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 0,
+"day": 100,
+"state": "ready",
+"median": 4,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 0,
+"day": 119,
+"state": "ready",
+"median": 4,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 25,
+"day": 20,
+"state": "ready",
+"median": 4.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 25,
+"day": 45,
+"state": "ready",
+"median": 3.5,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 25,
+"day": 75,
+"state": "ready",
+"median": 3,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 25,
+"day": 100,
+"state": "ready",
+"median": 3.5,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "stable",
+"seed": 25,
+"day": 119,
+"state": "ready",
+"median": 3.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 10,
+"day": 20,
+"state": "ready",
+"median": 4.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 10,
+"day": 45,
+"state": "ready",
+"median": 3.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 10,
+"day": 75,
+"state": "ready",
+"median": 4.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 10,
+"day": 100,
+"state": "ready",
+"median": 4.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 10,
+"day": 119,
+"state": "ready",
+"median": 3,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 35,
+"day": 20,
+"state": "ready",
+"median": 3,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 35,
+"day": 45,
+"state": "ready",
+"median": 3.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 35,
+"day": 75,
+"state": "ready",
+"median": 4,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 35,
+"day": 100,
+"state": "ready",
+"median": 4.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "weekly",
+"seed": 35,
+"day": 119,
+"state": "ready",
+"median": 3.5,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "irregular",
+"seed": 20,
+"day": 20,
+"state": "learning",
+"median": null,
+"spread": null,
+"signals": []
+},
+{
+"kind": "irregular",
+"seed": 20,
+"day": 45,
+"state": "ready",
+"median": 4.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "irregular",
+"seed": 20,
+"day": 75,
+"state": "ready",
+"median": 5.0,
+"spread": 0.8,
+"signals": [
+"drift"
+]
+},
+{
+"kind": "irregular",
+"seed": 20,
+"day": 100,
+"state": "ready",
+"median": 4.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "irregular",
+"seed": 20,
+"day": 119,
+"state": "ready",
+"median": 4,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1005,
+"day": 20,
+"state": "ready",
+"median": 3.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1005,
+"day": 45,
+"state": "ready",
+"median": 4.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1005,
+"day": 75,
+"state": "ready",
+"median": 3.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1005,
+"day": 100,
+"state": "ready",
+"median": 2,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1005,
+"day": 119,
+"state": "ready",
+"median": 2.0,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1030,
+"day": 20,
+"state": "ready",
+"median": 4,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1030,
+"day": 45,
+"state": "ready",
+"median": 4,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1030,
+"day": 75,
+"state": "ready",
+"median": 4.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1030,
+"day": 100,
+"state": "ready",
+"median": 3,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "decline",
+"seed": 1030,
+"day": 119,
+"state": "ready",
+"median": 3.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "drop",
+"seed": 1015,
+"day": 20,
+"state": "ready",
+"median": 3.0,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "drop",
+"seed": 1015,
+"day": 45,
+"state": "ready",
+"median": 3,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "drop",
+"seed": 1015,
+"day": 75,
+"state": "ready",
+"median": 3,
+"spread": 1.4826,
+"signals": []
+},
+{
+"kind": "drop",
+"seed": 1015,
+"day": 100,
+"state": "ready",
+"median": 1,
+"spread": 0.8,
+"signals": []
+},
+{
+"kind": "drop",
+"seed": 1015,
+"day": 119,
+"state": "ready",
+"median": 2.0,
+"spread": 0.8,
+"signals": []
+}
+]

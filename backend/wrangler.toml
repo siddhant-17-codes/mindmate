@@ -1,0 +1,26 @@
+name = "mindmate-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "QuotaCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaCounter"]
+
+[vars]
+FIREBASE_PROJECT_ID = "mindmate-application"
+# Tried in order; a model that is rate-limited, down or retired is skipped.
+# Confirm current model IDs in Google AI Studio before deploying.
+GEMINI_MODELS = "gemini-3.1-flash-lite,gemini-2.5-flash-lite"
+DAILY_CHAT_LIMIT = "40"
+DAILY_SAFETY_LIMIT = "200"
+
+[observability]
+enabled = true

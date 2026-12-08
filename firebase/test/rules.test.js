@@ -1,0 +1,161 @@
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, beforeEach, describe, test } from 'vitest';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp,
+  Timestamp,
+} from 'firebase/firestore';
+
+let env;
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-mindmate',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+  });
+});
+afterAll(async () => env?.cleanup());
+beforeEach(async () => env.clearFirestore());
+
+const alice = () => env.authenticatedContext('alice').firestore();
+const bob = () => env.authenticatedContext('bob').firestore();
+const anon = () => env.unauthenticatedContext().firestore();
+
+const checkin = (over = {}) => ({
+  mood: 3,
+  energy: 4,
+  sleepHours: 7.5,
+  tags: ['exams'],
+  note: 'ok-ish day',
+  source: 'tap',
+  createdAt: Timestamp.now(),
+  ...over,
+});
+
+describe('profile', () => {
+  test('owner can write and read their profile', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice'), { name: 'Alice' }));
+    await assertSucceeds(getDoc(doc(alice(), 'users/alice')));
+  });
+  test('another user cannot read it', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'users/alice'), { name: 'Alice' }));
+    await assertFails(getDoc(doc(bob(), 'users/alice')));
+  });
+  test('signed-out visitors get nothing', async () => {
+    await assertFails(getDoc(doc(anon(), 'users/alice')));
+    await assertFails(setDoc(doc(anon(), 'users/alice'), { name: 'x' }));
+  });
+});
+
+describe('check-ins', () => {
+  test('valid check-in is accepted', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/checkins/2026-12-08'), checkin()));
+  });
+  test('mood outside 1-5 is rejected', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/checkins/2026-12-08'), checkin({ mood: 9 })));
+  });
+  test('id must be a date', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/checkins/today'), checkin()));
+  });
+  test('unknown fields are rejected', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/checkins/2026-12-08'), checkin({ hack: true })));
+  });
+  test('sleep over 24 hours is rejected', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/checkins/2026-12-08'), checkin({ sleepHours: 30 })));
+  });
+  test('source must be tap or voice', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/checkins/2026-12-08'), checkin({ source: 'api' })));
+  });
+  test('nobody else can write into your check-ins', async () => {
+    await assertFails(setDoc(doc(bob(), 'users/alice/checkins/2026-12-08'), checkin()));
+  });
+});
+
+describe('screenings', () => {
+  const phq = (answers, over = {}) => ({
+    instrument: 'PHQ9',
+    answers,
+    score: answers.reduce((a, b) => a + b, 0),
+    severity: 'mild',
+    takenAt: serverTimestamp(),
+    ...over,
+  });
+  test('a correctly scored PHQ-9 is accepted', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/screenings/s1'), phq([1, 1, 0, 2, 1, 0, 0, 1, 0])));
+  });
+  test('a score that does not match the answers is rejected', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/screenings/s1'),
+      phq([1, 1, 0, 2, 1, 0, 0, 1, 0], { score: 2 })));
+  });
+  test('PHQ-9 needs exactly 9 answers', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/screenings/s1'), phq([1, 1, 0, 2, 1, 0, 0])));
+  });
+  test('answers must be 0-3', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/screenings/s1'), phq([4, 1, 0, 2, 1, 0, 0, 1, 0])));
+  });
+  test('GAD-7 with 7 answers is accepted', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/screenings/g1'), {
+      instrument: 'GAD7', answers: [0, 1, 2, 3, 0, 1, 2], score: 9,
+      severity: 'mild', takenAt: serverTimestamp(),
+    }));
+  });
+  test('results cannot be edited afterwards', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/screenings/s1'), phq([0, 0, 0, 0, 0, 0, 0, 0, 0])));
+    await assertFails(updateDoc(doc(alice(), 'users/alice/screenings/s1'), { severity: 'none' }));
+  });
+});
+
+describe('signals', () => {
+  test('owner can record a signal and only change the response', async () => {
+    const ref = doc(alice(), 'users/alice/signals/x');
+    await assertSucceeds(setDoc(ref, {
+      kind: 'drift', level: 'gentle', reason: 'mood below usual 6 of 7 days',
+      createdAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(ref, { response: 'helpful' }));
+    await assertFails(updateDoc(ref, { level: 'crisis' }));
+  });
+});
+
+describe('companion messages', () => {
+  test('messages are append-only', async () => {
+    const ref = doc(alice(), 'users/alice/chats/c1/messages/m1');
+    await assertSucceeds(setDoc(ref, { role: 'user', text: 'hi', createdAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { text: 'edited' }));
+  });
+  test('role must be user or assistant', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/chats/c1/messages/m1'),
+      { role: 'system', text: 'x', createdAt: serverTimestamp() }));
+  });
+});
+
+describe('trusted circle', () => {
+  test('channel must be whatsapp or sms', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/circle/p1'), { name: 'Didi', channel: 'whatsapp' }));
+    await assertFails(setDoc(doc(alice(), 'users/alice/circle/p2'), { name: 'X', channel: 'email' }));
+  });
+});
+
+describe('server-only data', () => {
+  test('share links are invisible to every client', async () => {
+    await assertFails(getDoc(doc(alice(), 'shareLinks/abc')));
+    await assertFails(setDoc(doc(alice(), 'shareLinks/abc'), { owner: 'alice' }));
+  });
+  test('unknown collections are denied', async () => {
+    await assertFails(setDoc(doc(alice(), 'anything/else'), { a: 1 }));
+  });
+  test('owner can delete their own data', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/checkins/2026-12-08'), checkin()));
+    await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/checkins/2026-12-08')));
+  });
+});
