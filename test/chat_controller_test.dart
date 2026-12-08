@@ -121,6 +121,17 @@ void main() {
     expect(c.messages.last.status.value, MessageStatus.failed);
   });
 
+  test('a crisis message sent before the phrases finish loading is still '
+      'checked on the phone', () async {
+    final c = make([
+      [const FailureEvent('offline', "You're offline.")],
+    ]);
+    // No `await c.rulesReady` here: someone types fast on a slow phone.
+    await c.send('I want to end my life');
+    expect(c.crisis.value, isTrue);
+    expect(c.help.value!.phone, '14416');
+  });
+
   test('empty, whitespace and over-long messages are not sent', () async {
     final c = make([]);
     await c.send('   ');

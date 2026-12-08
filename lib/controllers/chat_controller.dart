@@ -90,7 +90,10 @@ class ChatController extends GetxController {
     }
 
     // On-device check first: if the phone is offline or the server fails,
-    // a crisis message still shows the helpline immediately.
+    // a crisis message still shows the helpline immediately. The phrases
+    // load asynchronously when the screen opens; a message typed before
+    // they finish must wait for them rather than skip the check.
+    if (_rules == null) await rulesReady;
     final local = _rules?.check(text).level ?? RiskLevel.none;
     if (local == RiskLevel.crisis) _raiseCrisis(HelpLine.teleManas);
 
