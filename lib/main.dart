@@ -11,6 +11,7 @@ import 'package:mindmate/bindings/survey_binding.dart';
 import 'package:mindmate/bindings/task_binding.dart';
 import 'package:mindmate/constants/routes.dart';
 import 'package:mindmate/constants/themes.dart';
+import 'package:mindmate/services/size_config.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'package:flutter/material.dart';
@@ -60,6 +61,13 @@ class MyApp extends StatelessWidget {
       transitionDuration: const Duration(milliseconds: 500),
       themeMode: ThemeMode.light,
       theme: AppThemes.lightTheme,
+      // Fill SizeConfig for every screen before it builds. Screens used to
+      // rely on welcome/login having done it, so opening straight on home
+      // after a restored session crashed with a null check.
+      builder: (context, child) {
+        SizeConfig().init(context);
+        return child ?? const SizedBox.shrink();
+      },
     );
   }
 }
