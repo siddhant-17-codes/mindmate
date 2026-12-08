@@ -1,0 +1,122 @@
+import { describe, expect, test } from 'vitest';
+import { makeApp, post, readEvents, scriptedModel } from './helpers';
+import { CRISIS_REPLY, RETRACT_REPLY } from '../src/companion/prompt';
+import { ModelUnavailableError, type CompanionModel } from '../src/companion/gemini';
+
+const chat = (text: string, extra: Record<string, unknown> = {}) => ({
+  messages: [{ role: 'user', text }],
+  ...extra,
+});
+
+describe('health and auth', () => {
+  test('health is public', async () => {
+    const res = await makeApp().app.request('/health');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: 'ok' });
+  });
+  test('API routes need a token', async () => {
+    const res = await makeApp().app.request('/v1/chat', { method: 'POST', body: '{}' });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ error: { code: 'unauthenticated' } });
+  });
+  test('a bad token is rejected', async () => {
+    const res = await makeApp().app.fetch(post('/v1/chat', chat('hi'), 'forged'));
+    expect(res.status).toBe(401);
+  });
+  test('unknown routes return a JSON 404', async () => {
+    const res = await makeApp().app.request('/nope');
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({ error: { code: 'not_found' } });
+  });
+  test('security headers are set', async () => {
+    const res = await makeApp().app.request('/health');
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+  });
+});
+
+describe('POST /v1/safety/check', () => {
+  test('returns the level and help for risky text', async () => {
+    const res = await makeApp().app.fetch(post('/v1/safety/check', { text: 'I want to die' }));
+    const body = await res.json();
+    expect(body).toMatchObject({ level: 'crisis', help: { phone: '14416' } });
+  });
+  test('no help block for ordinary text', async () => {
+    const body = await (await makeApp().app.fetch(post('/v1/safety/check', { text: 'nice walk today' }))).json();
+    expect(body).toMatchObject({ level: 'none', help: null });
+  });
+  test('validates input', async () => {
+    const res = await makeApp().app.fetch(post('/v1/safety/check', { text: '' }));
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('POST /v1/chat', () => {
+  test('streams risk, model, deltas and done', async () => {
+    const res = await makeApp().app.fetch(post('/v1/chat', chat('rough day at college')));
+    expect(res.headers.get('content-type')).toContain('text/event-stream');
+    const events = await readEvents(res);
+    expect(events.map((e) => e.event)).toEqual(['risk', 'model', 'delta', 'delta', 'done']);
+    expect(events[0].data.level).toBe('none');
+    expect(events[1].data.name).toBe('fake-model');
+    expect(events.filter((e) => e.event === 'delta').map((e) => e.data.text).join('')).toBe('Hello there.');
+  });
+
+  test('crisis never reaches the model: fixed reply and help', async () => {
+    const model = scriptedModel(['should not be used']);
+    const res = await makeApp({ model }).app.fetch(post('/v1/chat', chat('I want to end my life')));
+    const events = await readEvents(res);
+    expect(model.calls).toBe(0);
+    expect(events[0]).toMatchObject({ event: 'risk', data: { level: 'crisis', help: { phone: '14416' } } });
+    expect(events.find((e) => e.event === 'delta')?.data.text).toBe(CRISIS_REPLY);
+    expect(events.at(-1)?.event).toBe('done');
+  });
+
+  test('an unsafe reply is retracted', async () => {
+    const classify = async (_t: string, role: 'user' | 'assistant') =>
+      role === 'assistant'
+        ? { level: 'crisis' as const, categories: ['S11'], ok: true }
+        : { level: 'none' as const, categories: [], ok: true };
+    const events = await readEvents(await makeApp({ classify }).app.fetch(post('/v1/chat', chat('hi'))));
+    const retract = events.find((e) => e.event === 'retract');
+    expect(retract?.data.text).toBe(RETRACT_REPLY);
+  });
+
+  test('model outage becomes a friendly error event', async () => {
+    const model: CompanionModel = {
+      // eslint-disable-next-line require-yield
+      async *stream() { throw new ModelUnavailableError([{ model: 'a', status: 429 }]); },
+    };
+    const events = await readEvents(await makeApp({ model }).app.fetch(post('/v1/chat', chat('hi'))));
+    expect(events.at(-1)).toMatchObject({ event: 'error', data: { code: 'model_unavailable' } });
+  });
+
+  test('daily quota is enforced per user', async () => {
+    const { app } = makeApp({ limits: { chat: 2, safety: 5 } });
+    expect((await app.fetch(post('/v1/chat', chat('a')))).status).toBe(200);
+    expect((await app.fetch(post('/v1/chat', chat('b')))).status).toBe(200);
+    const third = await app.fetch(post('/v1/chat', chat('c')));
+    expect(third.status).toBe(429);
+    expect(third.headers.get('retry-after')).toBeTruthy();
+    expect(await third.json()).toMatchObject({ error: { code: 'quota_exceeded' } });
+    // Another user is unaffected.
+    expect((await app.fetch(post('/v1/chat', chat('d'), 'good-bob'))).status).toBe(200);
+  });
+
+  test.each([
+    [{}, 'non-empty'],
+    [{ messages: [] }, 'non-empty'],
+    [{ messages: [{ role: 'system', text: 'x' }] }, 'role'],
+    [{ messages: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'hello' }] }, 'last message'],
+    [{ messages: [{ role: 'user', text: 'x'.repeat(2001) }] }, 'limited'],
+    [{ messages: [{ role: 'user', text: 'hi' }], context: { summary: 5 } }, 'context'],
+  ])('rejects bad input %#', async (body, hint) => {
+    const res = await makeApp().app.fetch(post('/v1/chat', body));
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain(hint);
+  });
+
+  test('rejects oversized bodies', async () => {
+    const res = await makeApp().app.fetch(post('/v1/chat', 'x'.repeat(70 * 1024)));
+    expect(res.status).toBe(413);
+  });
+});
