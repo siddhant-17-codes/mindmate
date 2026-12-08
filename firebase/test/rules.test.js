@@ -11,6 +11,9 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  collection,
+  getDocs,
+  writeBatch,
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
@@ -203,5 +206,59 @@ describe('current app writes', () => {
   test('leftover top-level collections are closed', async () => {
     await assertFails(getDoc(doc(alice(), 'journalEntries/any')));
     await assertFails(getDoc(doc(alice(), 'name/any')));
+  });
+});
+
+describe('export and delete account', () => {
+  const owned = [
+    'users/alice',
+    'users/alice/checkins/2026-12-01',
+    'users/alice/screenings/s1',
+    'users/alice/signals/g1',
+    'users/alice/circle/c1',
+    'users/alice/steps/t1',
+    'users/alice/sessions/z1',
+    'users/alice/journal/j1',
+    'users/alice/safety/plan',
+    'users/alice/chats/s1',
+    'users/alice/chats/s1/messages/m1',
+  ];
+  const collections = [
+    'users/alice/checkins', 'users/alice/screenings', 'users/alice/signals',
+    'users/alice/circle', 'users/alice/steps', 'users/alice/sessions',
+    'users/alice/journal', 'users/alice/safety', 'users/alice/chats',
+    'users/alice/chats/s1/messages',
+  ];
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      for (const path of owned) {
+        await setDoc(doc(ctx.firestore(), path), { seeded: true });
+      }
+    });
+  });
+
+  test('the owner can list every collection (export)', async () => {
+    for (const path of collections) {
+      await assertSucceeds(getDocs(collection(alice(), path)));
+    }
+  });
+
+  test('nobody else can list any of them', async () => {
+    for (const path of collections) {
+      await assertFails(getDocs(collection(bob(), path)));
+    }
+  });
+
+  test('the owner can delete everything in one batch (erase)', async () => {
+    const batch = writeBatch(alice());
+    for (const path of owned) batch.delete(doc(alice(), path));
+    await assertSucceeds(batch.commit());
+  });
+
+  test('nobody else can delete the owner\'s data', async () => {
+    for (const path of owned) {
+      await assertFails(deleteDoc(doc(bob(), path)));
+    }
   });
 });

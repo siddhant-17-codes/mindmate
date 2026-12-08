@@ -6,3 +6,4 @@ export 'src/early_signal.dart';
 export 'src/insights.dart';
 export 'src/safety_rules.dart';
 export 'src/companion_events.dart';
+export 'src/account_data.dart';
