@@ -251,8 +251,9 @@ describe('export and delete account', () => {
   });
 
   test('the owner can delete everything in one batch (erase)', async () => {
-    const batch = writeBatch(alice());
-    for (const path of owned) batch.delete(doc(alice(), path));
+    const db = alice();
+    const batch = writeBatch(db);
+    for (const path of owned) batch.delete(doc(db, path));
     await assertSucceeds(batch.commit());
   });
 
