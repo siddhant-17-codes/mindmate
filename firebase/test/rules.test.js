@@ -159,3 +159,49 @@ describe('server-only data', () => {
     await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/checkins/2026-12-08')));
   });
 });
+
+// Mirrors the writes the shipped app makes today (lib/services/firebase,
+// lib/controllers/chat_controller.dart). If these fail, deploying the rules
+// would break a working screen.
+describe('current app writes', () => {
+  test('sign-up and onboarding profile writes', async () => {
+    const ref = doc(alice(), 'users/alice');
+    await assertSucceeds(setDoc(ref, { uid: 'alice', email: 'a@x.in', timestamp: Timestamp.now() }));
+    await assertSucceeds(updateDoc(ref, {
+      name: 'A', surname: 'B', phone: '9000000000', gender: 'Male', dob: '1 May 2000',
+      timestamp: Timestamp.now(),
+    }));
+    await assertSucceeds(updateDoc(ref, { username: 'calm-river' }));
+    await assertSucceeds(getDoc(ref));
+  });
+
+  test('chat session and messages as the app writes them', async () => {
+    const session = doc(alice(), 'users/alice/chats/s1');
+    await assertSucceeds(setDoc(session, { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/chats/s1/messages/m1'), {
+      role: 'user', text: 'rough day', risk: 'none', createdAt: serverTimestamp(),
+    }));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/chats/s1/messages/m2'), {
+      role: 'assistant', text: 'I hear you.', risk: 'crisis', createdAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(session, { updatedAt: serverTimestamp() }));
+  });
+
+  test('nobody else can read or write that chat', async () => {
+    await assertFails(getDoc(doc(bob(), 'users/alice/chats/s1')));
+    await assertFails(setDoc(doc(bob(), 'users/alice/chats/s1/messages/m3'), {
+      role: 'user', text: 'x', risk: 'none', createdAt: serverTimestamp(),
+    }));
+  });
+
+  test('a client-chosen timestamp is rejected', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/chats/s1/messages/m4'), {
+      role: 'user', text: 'x', risk: 'none', createdAt: Timestamp.fromMillis(0),
+    }));
+  });
+
+  test('leftover top-level collections are closed', async () => {
+    await assertFails(getDoc(doc(alice(), 'journalEntries/any')));
+    await assertFails(getDoc(doc(alice(), 'name/any')));
+  });
+});

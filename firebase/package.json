@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "test:emulator": "firebase emulators:exec --only firestore --project demo-mindmate \"vitest run\""
+    "test:emulator": "firebase emulators:exec --only firestore --project demo-mindmate \"vitest run\"",
+    "deploy:rules": "firebase deploy --only firestore:rules --project mindmate-application",
+    "login": "firebase login"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
