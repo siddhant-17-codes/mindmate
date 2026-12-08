@@ -47,6 +47,23 @@ jobs:
       - run: npm ci
       - run: npm run test:emulator
 
+  core:
+    name: Dart engine (scores, Early Signal, insights, safety)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/mindmate_core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.7.2
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart analyze --fatal-infos
+      - run: dart test --reporter expanded
+
   build:
     name: Analyze, test, build APK
     runs-on: ubuntu-latest

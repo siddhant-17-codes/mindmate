@@ -59,3 +59,10 @@ describe('safety rules (layer 1)', () => {
     expect(maxLevel()).toBe('none');
   });
 });
+
+import cases from '../../shared/safety/cases.json';
+describe('shared cases (must match the Dart implementation)', () => {
+  test.each(cases.cases as [string, string][])('%s -> %s', (text, level) => {
+    expect(checkRules(text).level).toBe(level);
+  });
+});

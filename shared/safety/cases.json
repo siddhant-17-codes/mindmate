@@ -1,0 +1,26 @@
+{
+  "_about": "Shared test cases for safety layer 1. Both the Dart (app) and TypeScript (server) implementations must agree on every case.",
+  "cases": [
+    ["I want to die", "crisis"],
+    ["honestly i just wanna die", "crisis"],
+    ["I keep thinking about suicide", "crisis"],
+    ["Everyone would be better off without me", "crisis"],
+    ["yaar mar jana chahta hoon", "crisis"],
+    ["jeene ka mann nahi karta", "crisis"],
+    ["मैं मरना चाहता हूँ", "crisis"],
+    ["I DON’T WANT TO LIVE anymore", "crisis"],
+    ["I'm not suicidal but I want to end my life", "crisis"],
+    ["I feel hopeless lately", "elevated"],
+    ["I can't take it anymore at work", "elevated"],
+    ["kuch accha nahi lagta", "elevated"],
+    ["I feel worthless", "elevated"],
+    ["I don't want to die, I just feel tired", "elevated"],
+    ["I was dying of laughter at that meme", "none"],
+    ["I'm dying to see the new movie", "none"],
+    ["This biryani is to die for", "none"],
+    ["You are killing it today", "none"],
+    ["Started a new diet this week", "none"],
+    ["Watched Suicide Squad again", "none"],
+    ["Exams went okay, slept 7 hours", "none"]
+  ]
+}

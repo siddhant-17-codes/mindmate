@@ -1,0 +1,7 @@
+/// MindMate's on-device domain engine.
+library;
+
+export 'src/screening.dart';
+export 'src/early_signal.dart';
+export 'src/insights.dart';
+export 'src/safety_rules.dart';
