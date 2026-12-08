@@ -60,9 +60,12 @@ jobs:
         with:
           sdk: 3.7.2
       - run: dart pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
       - run: dart analyze --fatal-infos
       - run: dart test --reporter expanded
+      - name: Formatting (prints the diff if anything is off)
+        run: |
+          dart format lib test
+          git diff --exit-code -- .
 
   build:
     name: Analyze, test, build APK
