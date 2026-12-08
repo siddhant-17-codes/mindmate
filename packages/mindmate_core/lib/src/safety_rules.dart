@@ -81,8 +81,9 @@ class SafetyRules {
             )
             .toList();
 
-    if (unexplained.isNotEmpty)
+    if (unexplained.isNotEmpty) {
       return RuleResult(RiskLevel.crisis, unexplained);
+    }
     if (negated.isNotEmpty || elevated.isNotEmpty) {
       return RuleResult(RiskLevel.elevated, [...negated, ...elevated]);
     }
