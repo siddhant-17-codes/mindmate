@@ -1,7 +1,14 @@
 {
-    "cmake.sourceDirectory": "D:/mindmate/linux",
-    "files.associations": {
-        "string": "cpp"
-    },
-    "java.configuration.updateBuildConfiguration": "interactive"
+  "cmake.configureOnOpen": false,
+  "cmake.automaticReconfigure": false,
+  "cmake.ignoreCMakeListsMissing": true,
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "dart.flutterRunAdditionalArgs": [],
+  "dart.debugExternalPackageLibraries": false,
+  "dart.debugSdkLibraries": false,
+  "editor.formatOnSave": true,
+  "[dart]": {
+    "editor.rulers": [80],
+    "editor.tabSize": 2
+  }
 }
