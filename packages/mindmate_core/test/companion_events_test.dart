@@ -27,7 +27,9 @@ void main() {
 
     test('handles CRLF, comments and multi-line data', () {
       final p = SseParser();
-      final frames = p.add(': keep-alive\r\nevent: x\r\ndata: a\r\ndata: b\r\n\r\n');
+      final frames = p.add(
+        ': keep-alive\r\nevent: x\r\ndata: a\r\ndata: b\r\n\r\n',
+      );
       expect(frames, hasLength(1));
       expect(frames.single.event, 'x');
       expect(frames.single.data, 'a\nb');
@@ -59,7 +61,9 @@ void main() {
     });
 
     test('risk with no help line and crisis level', () {
-      final e = parseAll(['event: risk\ndata: {"level":"crisis","help":null}\n\n']);
+      final e = parseAll([
+        'event: risk\ndata: {"level":"crisis","help":null}\n\n',
+      ]);
       expect((e.single as RiskEvent).level, RiskLevel.crisis);
       expect((e.single as RiskEvent).help, isNull);
     });
