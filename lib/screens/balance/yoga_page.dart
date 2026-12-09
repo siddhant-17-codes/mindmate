@@ -85,6 +85,7 @@ class YogaPage extends StatelessWidget {
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindmate/utils/sized_image.dart';
 import 'yoga_detail_page.dart'; // You'll create this file next
 
 class YogaPage extends StatelessWidget {
@@ -223,8 +224,8 @@ class YogaPage extends StatelessWidget {
             elevation: 4,
             margin: const EdgeInsets.symmetric(vertical: 10),
             child: ListTile(
-              leading: Image.asset(
-                pose["image"]!,
+              leading: Image(
+                image: sizedAsset(context, pose["image"]!, 60),
                 width: 60,
                 height: 60,
                 fit: BoxFit.cover,

@@ -65,6 +65,7 @@ class PodcastTab extends StatelessWidget {
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindmate/utils/sized_image.dart';
 
 class PodcastTab extends StatelessWidget {
   final Function(String) onPlayPause;
@@ -177,8 +178,8 @@ class PodcastTab extends StatelessWidget {
         return Column(
           children: [
             ListTile(
-              leading: Image.asset(
-                podcast['thumbnail']!,
+              leading: Image(
+                image: sizedAsset(context, podcast['thumbnail']!, 60),
                 width: 60,
                 height: 60,
                 fit: BoxFit.cover,

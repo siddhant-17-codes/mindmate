@@ -18,7 +18,7 @@ class ProfilePage extends GetView<ProfileController> {
   Widget build(BuildContext context) {
     SizeConfig().init(context);
     return FutureBuilder(
-      future: controller.fetchUserDetails(),
+      future: controller.loaded,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
           return Scaffold(

@@ -58,9 +58,13 @@ class ProfileController extends GetxController {
     }
   }
 
+  /// The profile read for this visit. The page waits on this instead of
+  /// starting a new Firestore read every time it rebuilds.
+  late final Future<void> loaded;
+
   @override
   void onInit() {
     super.onInit();
-    fetchUserDetails();
+    loaded = fetchUserDetails();
   }
 }

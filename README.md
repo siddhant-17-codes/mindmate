@@ -1,16 +1,94 @@
-# mindmate
+# MindMate
 
-A new Flutter project.
+MindMate is a mental-health companion app for young people in India, built
+with Flutter for Android. A signed-in user can:
 
-## Getting Started
+- chat with an AI companion (Gemini, behind our own backend) that has a
+  fixed crisis response pointing to Tele-MANAS (14416)
+- answer mood surveys, night check-ins and mood assessments
+- use "Balance" tools: breathing, yoga, self-care, journaling, meditation,
+  music and podcasts
+- keep a daily priority task and a task list
+- export or delete all their data from the profile page
 
-This project is a starting point for a Flutter application.
+It is not a medical device and does not diagnose anything.
 
-A few resources to get you started if this is your first Flutter project:
+> Status: work in progress. The audit in
+> [`docs/audits/AUDIT-1.md`](docs/audits/AUDIT-1.md) lists the known problems
+> (app size, sign-up verification gap, release signing) before the planned
+> redesign.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## How it fits together
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+Flutter app (lib/, GetX)                 packages/mindmate_core (pure Dart)
+  ├─ Firebase Auth (email + Google)        screening scores, Early Signal,
+  ├─ Cloud Firestore (users/{uid}/...)     safety phrase rules, SSE parsing,
+  └─ HTTPS + SSE ──► backend/ (Cloudflare  export/erase engine (unit tested)
+                        Worker, Hono)
+                        ├─ verifies the Firebase ID token
+                        ├─ per-user daily quota (Durable Object)
+                        ├─ safety: phrase rules + Llama Guard (Workers AI)
+                        └─ Gemini streaming, with a model fallback chain
+```
+
+- `lib/` – the app. Routes are in `lib/constants/routes.dart`; the first
+  screen is a splash page, and `AuthController` decides where a user goes
+  after every sign-in or sign-out.
+- `packages/mindmate_core/` – logic with no Flutter or network, shared by
+  the app and its tests.
+- `shared/safety/phrases.json` – the crisis phrase list, one copy used by
+  both the app (on-device check, works offline) and the backend.
+  `shared/safety/cases.json` holds test cases both sides must agree on.
+- `backend/` – the Worker API. See [`backend/README.md`](backend/README.md)
+  for endpoints, the safety pipeline and deployment.
+- `firebase/` – Firestore security rules and their emulator tests.
+- `tools/early_signal_sim/` – Python reference for the Early Signal
+  detector, used to generate test fixtures.
+
+All personal data lives under `users/{uid}` in Firestore and only that
+user can read or write it (`firebase/firestore.rules`).
+
+## Run the app
+
+You need Flutter 3.29 (Dart 3.7), the Android SDK, and JDK 17 or 21 with
+`JAVA_HOME` pointing at the JDK folder itself (for example
+`C:\Program Files\Java\jdk-21`, not its `bin` folder).
+
+```
+flutter pub get
+flutter run                # debug, on a connected phone or emulator
+flutter run --profile      # use this to judge speed; debug is much slower
+```
+
+The app talks to the deployed backend by default. To use another one:
+
+```
+flutter run --dart-define=MINDMATE_API=https://your-worker.example.workers.dev
+```
+
+The Firebase project config (`android/app/google-services.json`,
+`lib/firebase_options.dart`) is committed; these are client identifiers,
+not secrets, but their API keys should be restricted in Google Cloud.
+
+Note: `assets/audio` holds about 567 MiB of MP3s that are bundled into the
+APK (a release APK is about 604 MiB), so builds are slow and need several GB
+of free disk.
+
+## Test
+
+```
+flutter analyze
+flutter test                                  # app tests (no Firebase needed)
+
+cd packages/mindmate_core
+dart analyze --fatal-infos && dart test       # domain logic
+dart format lib test                          # CI fails on unformatted code
+
+cd backend && npm ci && npm test              # Worker (vitest, fakes only)
+
+cd firebase && npm ci && npm run test:emulator   # rules, needs Java
+```
+
+CI (`.github/workflows/ci.yml`) runs all of the above and builds a debug
+APK on every pull request.
