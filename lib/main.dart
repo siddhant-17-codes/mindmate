@@ -24,11 +24,14 @@ import 'package:get_storage/get_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Phone storage must be ready before anything reads it. Controllers start
+  // reading as soon as they are created, and a read before this finishes
+  // sees an empty box (that lost the task list on every cold start).
+  await GetStorage.init();
+  await removeLegacyLocalKeys(DeviceValues());
   await Firebase.initializeApp();
   await loadServices();
   loadDependencies();
-  await GetStorage.init();
-  await removeLegacyLocalKeys(DeviceValues());
   runApp(const MyApp());
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),

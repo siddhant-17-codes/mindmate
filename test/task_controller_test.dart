@@ -9,12 +9,16 @@ import 'package:mindmate_core/mindmate_core.dart';
 
 class MemoryValues implements KeyValues {
   final map = <String, Object?>{};
+  int writes = 0;
 
   @override
   Object? read(String key) => map[key];
 
   @override
-  Future<void> write(String key, Object? value) async => map[key] = value;
+  Future<void> write(String key, Object? value) async {
+    writes++;
+    map[key] = value;
+  }
 
   @override
   Future<void> remove(String key) async => map.remove(key);
@@ -107,5 +111,16 @@ void main() {
     final saved = values.map['user.a.task'];
     expect(saved, isA<List<Object?>>());
     expect((saved as List).single, isA<Map<String, dynamic>>());
+  });
+
+  test('saved tasks are loaded after a restart and not written back', () async {
+    values.map['user.a.task'] = [
+      {'text': 'Task B', 'done': false, 'dueDate': null},
+    ];
+
+    await signIn('a');
+
+    expect(texts(), ['Task B']);
+    expect(values.writes, 0);
   });
 }

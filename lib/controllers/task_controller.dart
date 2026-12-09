@@ -33,6 +33,7 @@ class TaskListController extends GetxController {
   final UserLocalData? Function(String uid) _dataFor;
   StreamSubscription<String?>? _subscription;
   UserLocalData? _owner;
+  bool _loading = false;
 
   @override
   void onInit() {
@@ -57,10 +58,18 @@ class TaskListController extends GetxController {
         }
       }
     }
-    tasks.assignAll(loaded);
+    // Loading what is already stored must never write it back: if the read
+    // came up empty for any reason, writing would erase the saved tasks.
+    _loading = true;
+    try {
+      tasks.assignAll(loaded);
+    } finally {
+      _loading = false;
+    }
   }
 
   void _save() {
+    if (_loading) return;
     _owner?.write('task', [for (final t in tasks) t.toJson()]);
   }
 
