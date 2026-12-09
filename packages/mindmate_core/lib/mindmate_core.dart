@@ -9,3 +9,5 @@ export 'src/companion_events.dart';
 export 'src/account_data.dart';
 export 'src/auth_messages.dart';
 export 'src/access_gate.dart';
+export 'src/local_data.dart';
+export 'src/daily_priority.dart';

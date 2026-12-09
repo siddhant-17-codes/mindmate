@@ -11,7 +11,9 @@ import 'package:mindmate/bindings/survey_binding.dart';
 import 'package:mindmate/bindings/task_binding.dart';
 import 'package:mindmate/constants/routes.dart';
 import 'package:mindmate/constants/themes.dart';
+import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate/services/size_config.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'package:flutter/material.dart';
@@ -26,6 +28,7 @@ Future<void> main() async {
   await loadServices();
   loadDependencies();
   await GetStorage.init();
+  await removeLegacyLocalKeys(DeviceValues());
   runApp(const MyApp());
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:mindmate/controllers/auth_controller.dart';
+import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 /// Firestore values turned into plain JSON-friendly values.
@@ -120,6 +121,8 @@ class AccountService {
   Future<void> deleteAccount() async {
     final user = _user;
     await AccountEraser(_store).erase(user.uid);
+    // Tasks and the daily priority live on the phone: remove them too.
+    await UserLocalData(DeviceValues(), user.uid).eraseAll();
     await user.delete();
     try {
       await Get.find<AuthController>().googleSign.signOut();

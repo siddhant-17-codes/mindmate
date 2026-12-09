@@ -6,7 +6,7 @@ import 'package:mindmate/utils/indicator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:mindmate/services/local_data.dart';
 import 'package:intl/intl.dart';
 
 class OnboardingController extends GetxController {
@@ -73,7 +73,9 @@ class OnboardingController extends GetxController {
 
   void onSubmitPriorityTask() {
     if (priorityTask.text.isNotEmpty) {
-      GetStorage().write("taskText", priorityTask.text);
+      final mine = currentUserLocalData();
+      mine?.write('taskText', priorityTask.text);
+      markVisitedNow();
       Get.offAllNamed('/home-page', arguments: auth.currentUser);
       priorityTask.clear();
     } else {

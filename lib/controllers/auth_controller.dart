@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
 import 'package:mindmate/controllers/sign_up_controller.dart';
+import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 final Logger _logger = Logger();
@@ -119,6 +120,7 @@ class AuthController extends GetxController {
       emailVerificationPending: pending,
       profileComplete: complete,
     );
+    if (landing == Landing.home) await markVisitedNow();
     Get.offAllNamed(switch (landing) {
       Landing.verifyEmail => '/email-verify',
       Landing.onboarding => '/onboarding',

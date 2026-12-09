@@ -1,25 +1,41 @@
 import 'package:mindmate/services/lifecycle_handler.dart';
+import 'package:mindmate/services/local_data.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 
 class MainScreenController extends GetxController {
   static MainScreenController get to => Get.find();
 
+  late final LifecycleEventHandler _lifecycle;
+
   @override
   void onInit() {
     super.onInit();
-    WidgetsBinding.instance.addObserver(
-      LifecycleEventHandler(resumeCallBack: () async => refreshContent()),
+    _lifecycle = LifecycleEventHandler(
+      resumeCallBack: () async => refreshContent(),
     );
+    WidgetsBinding.instance.addObserver(_lifecycle);
   }
 
+  /// Back from the background: on a new day, ask for today's priority task.
+  /// Does nothing unless someone is signed in, so a signed-out person is
+  /// never sent into the app.
   void refreshContent() {
-    String date = GetStorage().read("prevDate") ?? "";
-    DateTime dateTime = DateTime.tryParse(date)?.toLocal() ?? DateTime.now();
-    var currentDay = DateTime.now().day;
-
-    if (dateTime.day != currentDay) {
+    final mine = currentUserLocalData();
+    final signedIn = mine != null;
+    final lastSeen = mine?.read('prevDate');
+    if (signedIn && lastSeen == null) {
+      // First visit for this account on this phone: start counting today.
+      markVisitedNow();
+      return;
+    }
+    final ask = shouldAskDailyPriority(
+      signedIn: signedIn,
+      lastSeenIso: lastSeen is String ? lastSeen : null,
+      now: DateTime.now(),
+    );
+    if (ask) {
       Get.offNamed('/priority-task');
     }
   }
@@ -31,7 +47,7 @@ class MainScreenController extends GetxController {
   @override
   void onReady() {
     super.onReady();
-    GetStorage().write("prevDate", DateTime.now().toUtc().toIso8601String());
+    markVisitedNow();
   }
 
   void changeTabIndex(int index) {
@@ -39,5 +55,8 @@ class MainScreenController extends GetxController {
   }
 
   @override
-  void onClose() {}
+  void onClose() {
+    WidgetsBinding.instance.removeObserver(_lifecycle);
+    super.onClose();
+  }
 }
