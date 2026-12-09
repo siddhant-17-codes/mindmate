@@ -6,8 +6,8 @@ with Flutter for Android. A signed-in user can:
 - chat with an AI companion (Gemini, behind our own backend) that has a
   fixed crisis response pointing to Tele-MANAS (14416)
 - answer mood surveys, night check-ins and mood assessments
-- use "Balance" tools: breathing, yoga, self-care, journaling, meditation,
-  music and podcasts
+- use "Balance" tools: breathing, yoga, self-care, journaling and meditation
+  (a sound library of owned or public-domain audio is planned)
 - keep a daily priority task and a task list
 - export or delete all their data from the profile page
 
@@ -71,9 +71,9 @@ The Firebase project config (`android/app/google-services.json`,
 `lib/firebase_options.dart`) is committed; these are client identifiers,
 not secrets, but their API keys should be restricted in Google Cloud.
 
-Note: `assets/audio` holds about 567 MiB of MP3s that are bundled into the
-APK (a release APK is about 604 MiB), so builds are slow and need several GB
-of free disk.
+Third-party music and podcast episodes used to be bundled in the app
+(567 MiB). They were removed because their licences did not allow
+redistribution; the app no longer ships any audio.
 
 ## Test
 

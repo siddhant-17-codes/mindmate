@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mindmate/screens/balance/podcast_tab.dart';
 import 'package:mindmate/screens/balance/yoga_page.dart';
 import 'package:mindmate/screens/welcome/splash_page.dart';
 import 'package:mindmate/utils/sized_image.dart';
@@ -60,31 +59,18 @@ void main() {
     expect(size.height, (88 * dpr).ceil());
   });
 
-  testWidgets('every podcast and yoga thumbnail is decoded at tile size', (
-    tester,
-  ) async {
-    for (final screen in <Widget>[
-      PodcastTab(
-        onPlayPause: (_) {},
-        isPlaying: (_) => false,
-        positionStream: const Stream.empty(),
-        durationStream: const Stream.empty(),
-        seekForward: () {},
-        seekBackward: () {},
-        currentlyPlaying: null,
-      ),
-      const YogaPage(),
-    ]) {
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: screen)));
-      final images = tester.widgetList<Image>(find.byType(Image)).toList();
-      expect(images, isNotEmpty);
-      for (final image in images) {
-        expect(image.image, isA<CoverResizeImage>());
-      }
+  testWidgets('every yoga thumbnail is decoded at tile size', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: YogaPage())),
+    );
+    final images = tester.widgetList<Image>(find.byType(Image)).toList();
+    expect(images, isNotEmpty);
+    for (final image in images) {
+      expect(image.image, isA<CoverResizeImage>());
     }
   });
 
-  testWidgets('a 3000x3000 podcast cover is decoded for a 60 dp tile', (
+  testWidgets('a 2400x1350 yoga photo is decoded for a 60 dp tile', (
     tester,
   ) async {
     late ImageProvider provider;
@@ -93,7 +79,7 @@ void main() {
         builder: (context) {
           provider = sizedAsset(
             context,
-            'assets/podcast_img/A way Forward.jpg',
+            'assets/elements/mountain_pose.jpg',
             60,
           );
           return const SizedBox();
@@ -101,7 +87,10 @@ void main() {
       ),
     );
     final size = await decodedSize(tester, provider);
-    final dpr = tester.view.devicePixelRatio;
-    expect(size, Size((60 * dpr).ceilToDouble(), (60 * dpr).ceilToDouble()));
+    final side = (60 * tester.view.devicePixelRatio).ceil();
+    final expected = coverDecodeSize(2400, 1350, side);
+    expect(size.height, expected.height!.toDouble());
+    expect(size.width, expected.width!.toDouble());
+    expect(size.width, lessThan(2400));
   });
 }
