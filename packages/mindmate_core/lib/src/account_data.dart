@@ -39,6 +39,7 @@ const accountCollections = <String>[
   'steps',
   'sessions',
   'journal',
+  'planner',
   'safety',
 ];
 

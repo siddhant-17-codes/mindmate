@@ -468,12 +468,12 @@ class HomePage extends GetView<HomeController> {
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mindmate/controllers/home_controller.dart';
+import 'package:mindmate/controllers/task_controller.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:mindmate/services/local_data.dart';
 
 import '../../services/custom_colors.dart';
 
@@ -638,16 +638,18 @@ class HomePage extends GetView<HomeController> {
                         ),
                         SizedBox(width: SizeConfig.safeHorizontal! * 0.01),
                         Expanded(
-                          child: Text(
-                            todaysPriorityText() ??
-                                'Achieve all your goals!',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium!.copyWith(
-                              fontFamily: 'JekoBold',
-                              color: Colors.black,
-                              fontSize: SizeConfig.safeVertical! * 0.02,
+                          child: Obx(
+                            () => Text(
+                              TaskListController.to.priority.value ??
+                                  'Achieve all your goals!',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium!.copyWith(
+                                fontFamily: 'JekoBold',
+                                color: Colors.black,
+                                fontSize: SizeConfig.safeVertical! * 0.02,
+                              ),
                             ),
                           ),
                         ),

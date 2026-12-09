@@ -1,10 +1,11 @@
 import 'package:mindmate/controllers/task_controller.dart';
-import 'package:mindmate/models/task_model.dart';
 import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 
 class TaskList extends GetView<TaskListController> {
   final int? index;
@@ -26,6 +27,9 @@ class TaskList extends GetView<TaskListController> {
           content: TextField(
             autofocus: true,
             controller: controller.task,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(plannerMaxTextChars),
+            ],
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontFamily: 'JekoBold',
               color: Colors.black,
@@ -57,8 +61,15 @@ class TaskList extends GetView<TaskListController> {
                 ),
               ),
               onPressed: () {
-                controller.tasks.add(Task(text: controller.task.text));
+                final added = controller.addTask(controller.task.text);
                 Get.back();
+                if (!added && controller.task.text.trim().isNotEmpty) {
+                  Get.snackbar(
+                    'List is full',
+                    'You can keep up to $plannerMaxTasks tasks. '
+                        'Delete one to add another.',
+                  );
+                }
                 controller.task.clear();
               },
             ),
@@ -87,6 +98,9 @@ class TaskList extends GetView<TaskListController> {
           content: TextField(
             autofocus: true,
             controller: textEditingController,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(plannerMaxTextChars),
+            ],
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontFamily: 'JekoBold',
               color: Colors.black,
@@ -118,9 +132,7 @@ class TaskList extends GetView<TaskListController> {
                 ),
               ),
               onPressed: () {
-                var editing = controller.tasks[index!];
-                editing.text = textEditingController.text;
-                controller.tasks[index!] = editing;
+                controller.renameTask(index!, textEditingController.text);
                 Get.back();
                 controller.task.clear();
               },
@@ -187,6 +199,18 @@ class TaskList extends GetView<TaskListController> {
             padding: EdgeInsets.only(top: SizeConfig.safeVertical! * 0.02),
             child: Column(
               children: <Widget>[
+                Obx(
+                  () =>
+                      controller.loadFailed.value
+                          ? _loadFailed(context)
+                          : controller.isLoading.value &&
+                              controller.tasks.isEmpty
+                          ? const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: CircularProgressIndicator(),
+                          )
+                          : const SizedBox.shrink(),
+                ),
                 Obx(
                   () => ListView.builder(
                     physics: const NeverScrollableScrollPhysics(),
@@ -255,12 +279,37 @@ class TaskList extends GetView<TaskListController> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          _showAddDialog(context: context);
-        },
-        backgroundColor: CustomColors.appGreen,
-        child: const Icon(Icons.add),
+      floatingActionButton: Obx(
+        () =>
+            controller.loadFailed.value
+                ? const SizedBox.shrink()
+                : FloatingActionButton(
+                  onPressed: () {
+                    _showAddDialog(context: context);
+                  },
+                  backgroundColor: CustomColors.appGreen,
+                  child: const Icon(Icons.add),
+                ),
+      ),
+    );
+  }
+
+  Widget _loadFailed(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Text(
+            "Couldn't load your tasks. Check your connection and try again.",
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+              fontFamily: 'JekoBold',
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextButton(onPressed: controller.retry, child: const Text('Retry')),
+        ],
       ),
     );
   }

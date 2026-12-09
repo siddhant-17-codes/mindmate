@@ -29,14 +29,6 @@ UserLocalData? currentUserLocalData() {
   return UserLocalData(DeviceValues(), uid);
 }
 
-/// Today's priority task for the signed-in person, trimmed, or null.
-String? todaysPriorityText() {
-  final text = currentUserLocalData()?.read('taskText');
-  if (text is! String) return null;
-  final trimmed = text.trim();
-  return trimmed.isEmpty ? null : trimmed;
-}
-
 /// Records that the signed-in person opened the app now.
 Future<void> markVisitedNow() async {
   await currentUserLocalData()?.write(

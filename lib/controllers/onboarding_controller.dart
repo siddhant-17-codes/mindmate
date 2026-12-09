@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:mindmate/controllers/task_controller.dart';
 import 'package:mindmate/screens/main/home_page.dart';
 import 'package:mindmate/services/firebase/firebase_functions.dart';
 import 'package:mindmate/utils/indicator.dart';
@@ -73,8 +74,7 @@ class OnboardingController extends GetxController {
 
   void onSubmitPriorityTask() {
     if (priorityTask.text.isNotEmpty) {
-      final mine = currentUserLocalData();
-      mine?.write('taskText', priorityTask.text);
+      TaskListController.to.setPriority(priorityTask.text);
       markVisitedNow();
       Get.offAllNamed('/home-page', arguments: auth.currentUser);
       priorityTask.clear();

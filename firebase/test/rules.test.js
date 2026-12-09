@@ -210,6 +210,69 @@ describe('journal', () => {
   });
 });
 
+describe('planner (tasks and daily priority)', () => {
+  const planner = (over = {}) => ({
+    items: [{ text: 'Read', done: false }],
+    priority: 'Finish the report',
+    ...over,
+  });
+  const path = 'users/alice/planner/tasks';
+
+  test('the owner can write, read, change and delete it', async () => {
+    const ref = doc(alice(), path);
+    await assertSucceeds(setDoc(ref, planner()));
+    await assertSucceeds(getDoc(ref));
+    await assertSucceeds(setDoc(ref, planner({ items: [] })));
+    await assertSucceeds(deleteDoc(ref));
+  });
+
+  test('the priority is optional', async () => {
+    await assertSucceeds(
+      setDoc(doc(alice(), path), { items: [{ text: 'Read', done: true }] }),
+    );
+  });
+
+  test('another user cannot read or write it', async () => {
+    await assertSucceeds(setDoc(doc(alice(), path), planner()));
+    await assertFails(getDoc(doc(bob(), path)));
+    await assertFails(setDoc(doc(bob(), path), planner()));
+  });
+
+  test('signed-out visitors are refused', async () => {
+    await assertFails(setDoc(doc(anon(), path), planner()));
+  });
+
+  test('only the one document named tasks is allowed', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/planner/other'), planner()));
+  });
+
+  test('unknown fields are rejected', async () => {
+    await assertFails(setDoc(doc(alice(), path), planner({ extra: 1 })));
+  });
+
+  test('items must be a list of at most 200 tasks', async () => {
+    const task = { text: 'x', done: false };
+    await assertSucceeds(
+      setDoc(doc(alice(), path), planner({ items: Array(200).fill(task) })),
+    );
+    await assertFails(
+      setDoc(doc(alice(), path), planner({ items: Array(201).fill(task) })),
+    );
+    await assertFails(setDoc(doc(alice(), path), planner({ items: 'nope' })));
+    await assertFails(setDoc(doc(alice(), path), planner({ items: ['text'] })));
+  });
+
+  test('the priority is limited to 200 characters', async () => {
+    await assertSucceeds(
+      setDoc(doc(alice(), path), planner({ priority: 'a'.repeat(200) })),
+    );
+    await assertFails(
+      setDoc(doc(alice(), path), planner({ priority: 'a'.repeat(201) })),
+    );
+    await assertFails(setDoc(doc(alice(), path), planner({ priority: 5 })));
+  });
+});
+
 describe('server-only data', () => {
   test('share links are invisible to every client', async () => {
     await assertFails(getDoc(doc(alice(), 'shareLinks/abc')));
@@ -280,6 +343,7 @@ describe('export and delete account', () => {
     'users/alice/steps/t1',
     'users/alice/sessions/z1',
     'users/alice/journal/j1',
+    'users/alice/planner/tasks',
     'users/alice/safety/plan',
     'users/alice/chats/s1',
     'users/alice/chats/s1/messages/m1',
@@ -287,7 +351,8 @@ describe('export and delete account', () => {
   const collections = [
     'users/alice/checkins', 'users/alice/screenings', 'users/alice/signals',
     'users/alice/circle', 'users/alice/steps', 'users/alice/sessions',
-    'users/alice/journal', 'users/alice/safety', 'users/alice/chats',
+    'users/alice/journal', 'users/alice/planner', 'users/alice/safety',
+    'users/alice/chats',
     'users/alice/chats/s1/messages',
   ];
 

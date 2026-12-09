@@ -153,6 +153,17 @@ service cloud.firestore {
           && shortText(data().text, 10000);
       }
 
+      // The task list and today's priority: one small document.
+      match /planner/{doc} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && doc == 'tasks'
+          && onlyKeys(['items', 'priority'])
+          && data().items is list
+          && data().items.size() <= 200
+          && (data().items.size() == 0 || data().items[0] is map)
+          && optShortText('priority', 200);
+      }
+
       match /safety/{doc} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && doc == 'plan'

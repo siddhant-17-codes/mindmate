@@ -14,9 +14,12 @@ class Task {
   Task({this.text, this.done = false, this.dueDate});
 
   factory Task.fromJson(Map<String, dynamic> json) => Task(
-    text: json['text'],
-    done: json['done'],
-    dueDate: json['dueDate'] != null ? DateTime.parse(json['dueDate']) : null,
+    text: json['text'] is String ? json['text'] as String : '',
+    done: json['done'] == true,
+    dueDate:
+        json['dueDate'] is String
+            ? DateTime.tryParse(json['dueDate'] as String)
+            : null,
   );
 
   Map<String, dynamic> toJson() => {

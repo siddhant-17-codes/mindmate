@@ -51,6 +51,7 @@ MemoryStore seeded() {
     'users/alice/checkins/2026-12-02': {'mood': 2, 'source': 'voice'},
     'users/alice/screenings/s1': {'instrument': 'PHQ9', 'score': 7},
     'users/alice/journal/j1': {'text': 'A quiet day.'},
+    'users/alice/planner/tasks': {'items': [], 'priority': 'Study'},
     'users/alice/safety/plan': {'steps': 'Call a friend'},
     'users/alice/chats/c1': {'title': 'First chat'},
     'users/alice/chats/c1/messages/m1': {'role': 'user', 'text': 'Hi'},
@@ -73,6 +74,7 @@ void main() {
       expect(out['checkins'] as List, hasLength(2));
       expect((out['screenings'] as List).single, containsPair('score', 7));
       expect((out['journal'] as List).single, containsPair('id', 'j1'));
+      expect((out['planner'] as List).single, containsPair('id', 'tasks'));
       expect((out['safety'] as List).single, containsPair('id', 'plan'));
 
       final chats = out['chats'] as List;
@@ -128,7 +130,7 @@ void main() {
       final store = seeded();
       final deleted = await AccountEraser(store).erase('alice');
 
-      expect(deleted, 9);
+      expect(deleted, 10);
       expect(store.pathsOf('alice'), isEmpty);
       expect(store.docs, contains('users/bob'));
       expect(store.docs, contains('users/bob/chats/c9/messages/m1'));
