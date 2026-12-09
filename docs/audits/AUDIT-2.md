@@ -61,7 +61,7 @@ SUSPECTED = inferred from code but not observed running.
 | N-07 | Low | Code health | 8 files with no live code: `specialist_binding.dart`, `specialist_controller.dart`, `specialist_model.dart`, `specialist_api_service.dart`, `specialist_page.dart`, `single_specialist_page.dart`, `night_checkin_controller.dart`, and `lib/screens/controllers/chat_controller.dart` (one line: `// TODO Implement this library.`) | VERIFIED | Confusing for anyone reading the repo | Delete them (part of G-03) | S |
 | N-08 | Low | Release | The main `AndroidManifest.xml` does not declare `INTERNET`; only the debug and profile manifests do. Firebase libraries normally merge it in | SUSPECTED | If no library adds it, a release build has no network | Declare it explicitly in `src/main` | S |
 | N-09 | Low | UX | The quotes request at launch shows a raw "Server responded: 429: Too Many Requests" snackbar on failure (`quote_api_service.dart:12-16`), and runs for signed-out users too (Audit 1's A-07) | VERIFIED | A confusing error on Home when the free quotes API rate-limits | Fail silently; load lazily | S |
-| N-10 | Low | CI | The new public repo has the workflow file, but Actions may need enabling once (it's a new repo). Analyze still allows warnings, and only a debug APK is built (F-05) | SUSPECTED (Actions state not visible from here) | PRs on the new repo might run no checks | Owner opens the Actions tab once; later make warnings fatal and add a release build | S |
+| N-10 | Low | CI | Actions runs on the new public repo (all 4 jobs started on this PR). Analyze still allows warnings, and only a debug APK is built (F-05) | VERIFIED | Release-only breakage isn't caught | Make warnings fatal and add a release build | S |
 
 ## Audit 1 items: status now
 
@@ -155,15 +155,13 @@ The full navigation redesign waits for the new UI. Routing bugs found now:
 5. **Release:** F-01, F-02, signed APK on GitHub Releases, then CV and
    portfolio.
 
-Items for the owner, any time: enable Actions on the new repo (N-10), delete
+Items for the owner, any time: delete
 the old YouTube key, restrict the Firebase keys (D-03), check for legacy
 collections (D-07), and delete `D:\mindmate` after a restart.
 
 ## Could not verify
 
 - Release-build behaviour, including N-08: no release build was made.
-- Whether GitHub Actions runs on the new repo (the Actions API isn't
-  reachable from the audit machine).
 - Google Cloud / Firebase console state (D-03, D-07, the old key).
 - Real chat latency numbers after the timing work: the phone test said
   replies felt normal, but no `MM_TIMING` lines were collected.
