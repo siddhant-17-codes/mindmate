@@ -148,6 +148,30 @@ void main() {
     expect(events.last, isA<DoneEvent>());
   });
 
+  test('403 refreshes the token once, then succeeds', () async {
+    final user = _FakeUser();
+    final h = _Harness([
+      _sse(403, ['{"error":{"code":"email_not_verified","message":"x"}}']),
+      _sse(200, [
+        _frame('delta', {'text': 'ok'}),
+        _frame('done', {}),
+      ]),
+    ], user: user);
+
+    final events = await h.chat();
+
+    expect(user.forced, [false, true]);
+    expect(events.last, isA<DoneEvent>());
+  });
+
+  test('a 403 that stays 403 reaches the UI with its code', () async {
+    final body = '{"error":{"code":"email_not_verified","message":"Verify."}}';
+    final h = _Harness([_sse(403, [body]), _sse(403, [body])]);
+    final failure = (await h.chat()).single as FailureEvent;
+    expect(failure.code, 'email_not_verified');
+    expect(failure.message, 'Verify.');
+  });
+
   test(
     'server error JSON becomes a FailureEvent with its code and message',
     () async {

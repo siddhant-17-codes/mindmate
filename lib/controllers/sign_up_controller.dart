@@ -1,6 +1,7 @@
 import 'package:mindmate/controllers/auth_controller.dart';
 import 'package:mindmate/services/firebase/firebase_auth.dart';
 import 'package:mindmate/services/firebase/firebase_functions.dart';
+import 'package:mindmate/utils/error_text.dart';
 import 'package:mindmate/utils/indicator.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -33,17 +34,21 @@ class SignUpController extends GetxController {
       } else {
         Indicator.showLoading();
         isLoggedInThroughEmail.value = true;
-        await _authentication
-            .createAccount(email.text, password.text)
-            .then((value) {
-              _functions.createUserCredential(email.text);
-            })
-            .then((value) {
-              email.clear();
-              password.clear();
-              confirmPass.clear();
-              FocusManager.instance.primaryFocus?.unfocus();
-            });
+        final created = await _authentication.createAccount(
+          email.text,
+          password.text,
+        );
+        if (!created) {
+          // Failed (for example: email already used). Stay on this screen.
+          Indicator.closeLoading();
+          isLoggedInThroughEmail.value = false;
+          return;
+        }
+        await _functions.createUserCredential(email.text);
+        email.clear();
+        password.clear();
+        confirmPass.clear();
+        FocusManager.instance.primaryFocus?.unfocus();
       }
     } else {
       Get.snackbar("Error", "All Fields are required");
@@ -52,11 +57,10 @@ class SignUpController extends GetxController {
 
   void signUpWithGoogle() async {
     Indicator.showLoading();
-    GoogleSignInAccount? googleSignInAccount =
-        await authController.googleSign.signIn();
-    if (googleSignInAccount == null) {
-      Indicator.closeLoading();
-    } else {
+    try {
+      GoogleSignInAccount? googleSignInAccount =
+          await authController.googleSign.signIn();
+      if (googleSignInAccount == null) return; // The person backed out.
       GoogleSignInAuthentication googleSignInAuthentication =
           await googleSignInAccount.authentication;
       OAuthCredential oAuthCredential = GoogleAuthProvider.credential(
@@ -64,17 +68,24 @@ class SignUpController extends GetxController {
         idToken: googleSignInAuthentication.idToken,
       );
       await authController.auth.signInWithCredential(oAuthCredential);
+      final user = authController.auth.currentUser;
+      final mail = user?.email ?? googleSignInAccount.email;
+      final shown = user?.displayName;
+      final name = (shown == null || shown.trim().isEmpty) ? null : shown;
       await _functions.createUserCredentialForGoogleSignUp(
-        authController.auth.currentUser!.email!,
-        authController.auth.currentUser!.displayName!,
+        mail,
+        name ?? mail.split('@').first,
       );
-      Indicator.closeLoading();
       // Profile now exists; route again so a new user lands on onboarding.
       await authController.routeSignedInUser();
+    } catch (e) {
+      Get.snackbar("Couldn't sign in with Google", friendlyError(e));
+    } finally {
+      Indicator.closeLoading();
     }
   }
 
   void signOutWithGoogle() async {
-    await authController.auth.signOut();
+    await _authentication.logOut();
   }
 }

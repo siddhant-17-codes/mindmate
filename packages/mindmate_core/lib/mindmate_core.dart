@@ -7,3 +7,5 @@ export 'src/insights.dart';
 export 'src/safety_rules.dart';
 export 'src/companion_events.dart';
 export 'src/account_data.dart';
+export 'src/auth_messages.dart';
+export 'src/access_gate.dart';

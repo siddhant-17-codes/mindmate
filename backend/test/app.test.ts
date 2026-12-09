@@ -9,6 +9,33 @@ const chat = (text: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+describe('email verification', () => {
+  test('an unverified email account is refused on every API route', async () => {
+    const { app } = makeApp();
+    for (const [path, body] of [
+      ['/v1/chat', chat('hi')],
+      ['/v1/safety/check', { text: 'hi' }],
+    ] as const) {
+      const res = await app.fetch(post(path, body, 'unverified-carol'));
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: { code: 'email_not_verified' } });
+    }
+  });
+
+  test('a refused account does not use quota or reach the model', async () => {
+    const model = scriptedModel(['nope']);
+    const { app, deps } = makeApp({ model });
+    await app.fetch(post('/v1/chat', chat('hi'), 'unverified-carol'));
+    expect(model.calls).toBe(0);
+    expect((await deps.quota.consume('carol', 'chat', 5)).used).toBe(1);
+  });
+
+  test('a verified account is unaffected', async () => {
+    const res = await makeApp().app.fetch(post('/v1/chat', chat('hi')));
+    expect(res.status).toBe(200);
+  });
+});
+
 describe('health and auth', () => {
   test('health is public', async () => {
     const res = await makeApp().app.request('/health');

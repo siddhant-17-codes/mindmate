@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:mindmate/utils/error_text.dart';
 
 class ProfileController extends GetxController {
   static ProfileController get to => Get.find();
@@ -54,7 +55,7 @@ class ProfileController extends GetxController {
       }
       update();
     } catch (e) {
-      Get.snackbar('Something went wrong', e.toString());
+      Get.snackbar('Something went wrong', friendlyError(e));
     }
   }
 

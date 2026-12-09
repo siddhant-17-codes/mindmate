@@ -53,8 +53,10 @@ class CompanionApi {
     http.StreamedResponse? res;
     try {
       res = await _send(await user.getIdToken(), body);
-      if (res.statusCode == 401) {
-        // Token may have expired between refreshes: force one and retry once.
+      if (res.statusCode == 401 || res.statusCode == 403) {
+        // The token may have expired, or may predate the email being
+        // verified (the server reads that from the token): force a fresh
+        // one and retry once.
         await res.stream.drain<void>();
         res = await _send(await user.getIdToken(true), body);
       }

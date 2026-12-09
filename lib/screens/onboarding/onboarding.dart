@@ -19,14 +19,7 @@ class OnBoarding extends GetView<OnboardingController> {
         preferredSize: Size.fromHeight(SizeConfig.safeVertical! * 0.17),
         child: AppBar(
           backgroundColor: Colors.transparent,
-          //leading: const BackButton(color: Colors.black),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
-            onPressed: () {
-              Get.offAllNamed('/home-page');
-            },
-          ),
-
+          automaticallyImplyLeading: false,
           elevation: 0,
           centerTitle: true,
           flexibleSpace: Stack(

@@ -175,6 +175,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
+import 'package:mindmate/utils/error_text.dart';
 //import 'package:mindmate/utils/indicator.dart';
 
 final Logger _logger = Logger();
@@ -209,7 +210,7 @@ class FirebaseFunctions {
     } catch (e) {
       //await Indicator.closeLoading();
       _logger.e("Error creating user credential:", error: e);
-      Get.snackbar('Something went wrong', e.toString());
+      Get.snackbar('Something went wrong', friendlyError(e));
     }
   }
 
@@ -237,7 +238,7 @@ class FirebaseFunctions {
     } catch (e) {
       //await Indicator.closeLoading();
       _logger.e("Error during Google Sign-Up credential creation:", error: e);
-      Get.snackbar('Something went wrong', e.toString());
+      Get.snackbar('Something went wrong', friendlyError(e));
     }
   }
 
@@ -362,7 +363,7 @@ class FirebaseFunctions {
     } catch (e) {
       //await Indicator.closeLoading();
       _logger.e("Error storing personal details:", error: e);
-      Get.snackbar('Something went wrong', e.toString());
+      Get.snackbar('Something went wrong', friendlyError(e));
     }
   }
 
@@ -391,7 +392,7 @@ class FirebaseFunctions {
     } catch (e) {
       //await Indicator.closeLoading();
       _logger.e("Error storing anonymous name:", error: e);
-      Get.snackbar('Something went wrong', e.toString());
+      Get.snackbar('Something went wrong', friendlyError(e));
     }
   }
 }

@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:mindmate/constants/constants.dart';
+import 'package:mindmate/controllers/auth_controller.dart';
+import 'package:mindmate/services/firebase/firebase_auth.dart';
+import 'package:mindmate/utils/error_text.dart';
 import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/rounded_button.dart';
@@ -25,10 +28,11 @@ class _EmailVerifyState extends State<EmailVerify> {
   void initState() {
     super.initState();
 
-    isEmailVerified = FirebaseAuth.instance.currentUser!.emailVerified;
+    isEmailVerified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
 
     if (!isEmailVerified) {
-      sendVerificationEmail();
+      // Sign-up already sent the first email; "Resend email" sends another.
+      canResendEmail = true;
 
       timer = Timer.periodic(
         const Duration(seconds: 3),
@@ -50,7 +54,7 @@ class _EmailVerifyState extends State<EmailVerify> {
       if (!mounted) return;
       setState(() => canResendEmail = true);
     } catch (e) {
-      Get.snackbar('Verification Error', e.toString());
+      Get.snackbar('Verification Error', friendlyError(e));
     }
   }
 
@@ -62,6 +66,11 @@ class _EmailVerifyState extends State<EmailVerify> {
     if (user == null || !mounted) return;
     if (user.emailVerified) {
       timer?.cancel();
+      try {
+        // The server reads this from the sign-in token: refresh it now.
+        await user.getIdToken(true);
+      } catch (_) {}
+      if (!mounted) return;
       setState(() => isEmailVerified = true);
     }
   }
@@ -132,7 +141,7 @@ class _EmailVerifyState extends State<EmailVerify> {
                   bgColor: CustomColors.appGreen,
                   onClicked: () {
                     timer?.cancel();
-                    Get.offAllNamed("/onboarding");
+                    AuthController.to.routeSignedInUser();
                   },
                 )
                 : canResendEmail
@@ -151,7 +160,17 @@ class _EmailVerifyState extends State<EmailVerify> {
                     );
                   },
                 ),
-            SizedBox(height: SizeConfig.safeVertical! * 0.05),
+            TextButton(
+              onPressed: () {
+                timer?.cancel();
+                FirebaseAuthentication().logOut();
+              },
+              child: const Text(
+                'Wrong email? Sign out',
+                style: TextStyle(color: Colors.black),
+              ),
+            ),
+            SizedBox(height: SizeConfig.safeVertical! * 0.03),
           ],
         ),
       ),

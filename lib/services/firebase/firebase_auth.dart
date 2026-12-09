@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 //import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 //import 'package:mindmate/screens/onboarding/personal_details.dart';
+import 'package:mindmate/utils/error_text.dart';
 import 'package:mindmate/utils/indicator.dart';
 import 'package:logger/logger.dart';
 
@@ -23,7 +25,9 @@ class FirebaseAuthentication {
     }
   }*/
 
-  Future<void> createAccount(String email, String password) async {
+  /// Creates the account and sends the verification email. Returns false
+  /// (after telling the person why) if anything failed.
+  Future<bool> createAccount(String email, String password) async {
     try {
       UserCredential userCredential = await _auth
           .createUserWithEmailAndPassword(email: email, password: password);
@@ -37,9 +41,11 @@ class FirebaseAuthentication {
       }
 
       _logger.i("User account created successfully: $email");
+      return true;
     } catch (e) {
       _logger.e("Error creating user account: ", error: e);
-      Get.snackbar("Error", e.toString());
+      Get.snackbar("Error", friendlyError(e));
+      return false;
     }
   }
 
@@ -52,18 +58,25 @@ class FirebaseAuthentication {
     } catch (e) {
       _logger.e("Login error: ", error: e);
       Indicator.closeLoading();
-      Get.snackbar("Something went wrong", e.toString());
+      Get.snackbar("Something went wrong", friendlyError(e));
     }
   }
 
+  /// Signs out of Firebase and of Google, so the next person on this phone
+  /// can choose a different Google account.
   Future<void> logOut() async {
     try {
+      try {
+        await GoogleSignIn().signOut();
+      } catch (e) {
+        _logger.w("Google sign-out skipped", error: e);
+      }
       await _auth.signOut();
       _logger.i("User logged out");
       // AuthController sends the user to the welcome page.
     } catch (e) {
       _logger.e("Logout error: ", error: e);
-      Get.snackbar("Error", e.toString());
+      Get.snackbar("Error", friendlyError(e));
     }
   }
 }

@@ -68,6 +68,9 @@ export function createApp(deps: Deps) {
       if (e instanceof AuthError) return c.json(errorBody('unauthenticated', 'Your session expired. Sign in again.'), 401);
       throw e;
     }
+    if (!c.get('user').emailVerified) {
+      return c.json(errorBody('email_not_verified', 'Verify your email to use MindMate, then try again.'), 403);
+    }
     c.get('timer').mark('auth');
     await next();
   });

@@ -7,6 +7,7 @@ import type { CompanionModel } from '../src/companion/gemini';
 export const verifyToken: VerifyToken = async (t) => {
   if (t === 'good-alice') return { uid: 'alice', emailVerified: true };
   if (t === 'good-bob') return { uid: 'bob', emailVerified: true };
+  if (t === 'unverified-carol') return { uid: 'carol', emailVerified: false };
   throw new AuthError('bad');
 };
 

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
 import 'package:mindmate/controllers/sign_up_controller.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 
 final Logger _logger = Logger();
 
@@ -55,14 +56,6 @@ class AuthController extends GetxController {
       return;
     }
 
-    final signingUpByEmail =
-        Get.isRegistered<SignUpController>() &&
-        SignUpController.to.isLoggedInThroughEmail.value;
-    if (signingUpByEmail) {
-      Get.offAllNamed('/email-verify');
-      return;
-    }
-
     await routeSignedInUser();
   }
 
@@ -74,31 +67,62 @@ class AuthController extends GetxController {
     }
   }
 
-  /// Home if the profile is complete, onboarding otherwise.
-  /// A profile is complete once onboarding saved either personal details
-  /// (phone) or an anonymous name (username).
+  /// True while [user] signs in with a password and has not verified the
+  /// email yet.
+  static bool unverified(User user) {
+    return needsEmailVerification(
+      providerIds: user.providerData.map((p) => p.providerId),
+      emailVerified: user.emailVerified,
+    );
+  }
+
+  /// Verify screen if the email is unconfirmed, onboarding if the profile is
+  /// incomplete, Home otherwise. A profile is complete once onboarding saved
+  /// either personal details (phone) or an anonymous name (username).
   Future<void> routeSignedInUser() async {
-    final user = auth.currentUser;
-    if (user == null) {
+    final current = auth.currentUser;
+    if (current == null) {
       Get.offAllNamed('/');
       return;
     }
-    bool complete = false;
-    try {
-      final doc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .get();
-      final data = doc.data();
-      complete =
-          data != null &&
-          (data.containsKey('phone') || data.containsKey('username'));
-    } catch (e) {
-      // Offline or a transient error: let the user in rather than
-      // bouncing them to onboarding; screens load their own data later.
-      _logger.w('Profile check failed, continuing to home', error: e);
-      complete = true;
+    User user = current;
+    if (unverified(user)) {
+      // The link may have been clicked on another device: ask once.
+      try {
+        await user.reload();
+        user = auth.currentUser ?? user;
+      } catch (e) {
+        _logger.w('Could not refresh the email status', error: e);
+      }
     }
-    Get.offAllNamed(complete ? '/home-page' : '/onboarding');
+    final pending = unverified(user);
+    var complete = false;
+    if (!pending) {
+      try {
+        final doc =
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .get();
+        final data = doc.data();
+        complete =
+            data != null &&
+            (data.containsKey('phone') || data.containsKey('username'));
+      } catch (e) {
+        // Offline or a transient error: let the user in rather than
+        // bouncing them to onboarding; screens load their own data later.
+        _logger.w('Profile check failed, continuing to home', error: e);
+        complete = true;
+      }
+    }
+    final landing = landingFor(
+      emailVerificationPending: pending,
+      profileComplete: complete,
+    );
+    Get.offAllNamed(switch (landing) {
+      Landing.verifyEmail => '/email-verify',
+      Landing.onboarding => '/onboarding',
+      Landing.home => '/home-page',
+    });
   }
 }

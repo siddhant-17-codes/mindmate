@@ -1,5 +1,6 @@
 import 'package:mindmate/screens/main/home_page.dart';
 import 'package:mindmate/services/firebase/firebase_auth.dart';
+import 'package:mindmate/utils/error_text.dart';
 import 'package:mindmate/utils/indicator.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -43,7 +44,8 @@ class LoginController extends GetxController {
         Indicator.closeLoading();
         Get.offNamed("/reset-password");
       } catch (e) {
-        Get.snackbar("Error", e.toString());
+        Indicator.closeLoading();
+        Get.snackbar("Error", friendlyError(e));
       }
     } else {
       Get.snackbar("Error", "Enter a valid email");
