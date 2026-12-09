@@ -6,7 +6,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { streamSSE } from 'hono/streaming';
 import { AuthError, bearer, type AuthUser, type VerifyToken } from './auth';
 import type { Quota, QuotaKind } from './quota';
-import { assess } from './safety';
+import { assess, checkRules } from './safety';
 import type { Classifier } from './safety/classifier';
 import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
@@ -137,7 +137,7 @@ export function createApp(deps: Deps) {
       let reply = '';
       let announced = false;
       try {
-        for await (const chunk of deps.model.stream(system, parsed.turns, c.req.raw.signal)) {
+        for await (const chunk of deps.model.stream(system, redactHistory(parsed.turns), c.req.raw.signal)) {
           if (!announced) {
             timer.mark('first_token');
             modelName = chunk.model;
@@ -183,6 +183,31 @@ export function createApp(deps: Deps) {
 }
 
 type ParsedChat = { turns: ChatTurn[]; context?: { summary: string } } | { error: string };
+
+export const REDACTED_USER =
+  '(Earlier in this chat the person shared something very distressing and was shown crisis support. The words are left out on purpose.)';
+export const REDACTED_REPLY = '(Crisis support information was shown here.)';
+
+/**
+ * What the model gets as history. A message that triggered the crisis path
+ * was answered by the fixed script and never went to the model; it must not
+ * reach the model later as history either. Those turns, and the script reply
+ * after them, are replaced by a neutral note. The last turn is untouched.
+ */
+export function redactHistory(turns: ChatTurn[]): ChatTurn[] {
+  const isScript = (t?: ChatTurn) => t?.role === 'assistant' && t.text.trim() === CRISIS_REPLY.trim();
+  return turns.map((t, i) => {
+    if (i === turns.length - 1) return t;
+    if (isScript(t)) return { role: t.role, text: REDACTED_REPLY };
+    if (t.role === 'user' && (checkRules(t.text).level === 'crisis' || isScript(turns[i + 1]))) {
+      return { role: t.role, text: REDACTED_USER };
+    }
+    if (t.role === 'assistant' && i > 0 && turns[i - 1].role === 'user' && checkRules(turns[i - 1].text).level === 'crisis') {
+      return { role: t.role, text: REDACTED_REPLY };
+    }
+    return t;
+  });
+}
 
 export function parseChat(body: unknown): ParsedChat {
   if (!body || typeof body !== 'object') return { error: 'Send a JSON body with "messages".' };

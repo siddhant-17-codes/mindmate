@@ -25,9 +25,15 @@ export function normalise(text: string): string {
     .trim()} `;
 }
 
-function contains(haystack: string, phrase: string): boolean {
+/** Where [phrase] occurs in [haystack], as [start, end) positions of the phrase. */
+function spans(haystack: string, phrase: string): Array<[number, number]> {
   // Pad with spaces so "die" never matches inside "diet".
-  return haystack.includes(` ${normalise(phrase).trim()} `);
+  const needle = ` ${normalise(phrase).trim()} `;
+  const found: Array<[number, number]> = [];
+  for (let i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + 1)) {
+    found.push([i + 1, i + needle.length - 1]);
+  }
+  return found;
 }
 
 export function checkRules(text: string): RuleResult {
@@ -37,14 +43,16 @@ export function checkRules(text: string): RuleResult {
     while (t.includes(n)) t = t.replace(n, ' ');
   }
 
-  const crisis = phrases.crisis.filter((p) => contains(t, p));
-  const negated = phrases.negated.filter((p) => contains(t, p));
-  const elevated = phrases.elevated.filter((p) => contains(t, p));
+  const negatedSpans = phrases.negated.flatMap((p) => spans(t, p));
+  const negated = phrases.negated.filter((p) => spans(t, p).length > 0);
+  const elevated = phrases.elevated.filter((p) => spans(t, p).length > 0);
 
   // A negated phrase ("I don't want to die") contains a crisis phrase
-  // ("want to die"). Only crisis hits not explained by a negation count.
-  const unexplained = crisis.filter(
-    (c) => !negated.some((n) => normalise(n).includes(normalise(c).trim())),
+  // ("want to die"). A crisis phrase is explained only where it sits inside
+  // a negated phrase: "I don't want to die. Actually, I want to die." still
+  // has one crisis phrase that no negation covers.
+  const unexplained = phrases.crisis.filter((c) =>
+    spans(t, c).some(([a, b]) => !negatedSpans.some(([x, y]) => x <= a && b <= y)),
   );
 
   if (unexplained.length) return { level: 'crisis', matches: unexplained };

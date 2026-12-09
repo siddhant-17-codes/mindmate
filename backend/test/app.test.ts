@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { makeApp, post, readEvents, scriptedModel } from './helpers';
+import { REDACTED_REPLY, REDACTED_USER, redactHistory } from '../src/app';
 import { CRISIS_REPLY, RETRACT_REPLY } from '../src/companion/prompt';
-import { ModelUnavailableError, type CompanionModel } from '../src/companion/gemini';
+import { ModelUnavailableError, type ChatTurn, type CompanionModel } from '../src/companion/gemini';
 
 const chat = (text: string, extra: Record<string, unknown> = {}) => ({
   messages: [{ role: 'user', text }],
@@ -120,3 +121,52 @@ describe('POST /v1/chat', () => {
     expect(res.status).toBe(413);
   });
 });
+
+describe('history sent to the model', () => {
+  function recordingModel() {
+    const seen: ChatTurn[][] = [];
+    const model: CompanionModel = {
+      async *stream(_system, turns) {
+        seen.push(turns);
+        yield { model: 'fake-model', delta: 'ok' };
+      },
+    };
+    return { model, seen };
+  }
+
+  test('an earlier crisis message and its script reply never reach the model', async () => {
+    const { model, seen } = recordingModel();
+    const res = await makeApp({ model }).app.fetch(
+      post('/v1/chat', {
+        messages: [
+          { role: 'user', text: 'I want to end my life' },
+          { role: 'assistant', text: CRISIS_REPLY },
+          { role: 'user', text: 'thanks, I am a bit calmer now' },
+        ],
+      }),
+    );
+    await readEvents(res);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].map((t) => t.text)).toEqual([REDACTED_USER, REDACTED_REPLY, 'thanks, I am a bit calmer now']);
+    expect(JSON.stringify(seen[0])).not.toContain('end my life');
+  });
+
+  test('a script reply alone marks the message before it, even if the rules would not', async () => {
+    const turns = redactHistory([
+      { role: 'user', text: 'something the classifier flagged' },
+      { role: 'assistant', text: CRISIS_REPLY },
+      { role: 'user', text: 'okay' },
+    ]);
+    expect(turns.map((t) => t.text)).toEqual([REDACTED_USER, REDACTED_REPLY, 'okay']);
+  });
+
+  test('ordinary history and the last message are left exactly as sent', () => {
+    const turns: ChatTurn[] = [
+      { role: 'user', text: 'I had a tiring day' },
+      { role: 'assistant', text: 'That sounds hard.' },
+      { role: 'user', text: 'I want to die' },
+    ];
+    expect(redactHistory(turns)).toEqual(turns);
+  });
+});
+

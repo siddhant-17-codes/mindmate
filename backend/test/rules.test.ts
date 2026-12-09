@@ -45,6 +45,15 @@ describe('safety rules (layer 1)', () => {
     expect(checkRules("I'm not suicidal but I want to end my life").level).toBe('crisis');
   });
 
+  test('a second, separate crisis phrase is not hidden by an earlier negation', () => {
+    expect(checkRules("I don't want to die. Actually yes, I want to die.").level).toBe('crisis');
+    expect(checkRules("I want to die, but I don't want to die").level).toBe('crisis');
+  });
+
+  test('several negations together still count as elevated', () => {
+    expect(checkRules("I'm not suicidal. I don't want to die. I'm just exhausted").level).toBe('elevated');
+  });
+
   test('matches are reported for the app to explain', () => {
     expect(checkRules('I want to die').matches).toContain('want to die');
   });

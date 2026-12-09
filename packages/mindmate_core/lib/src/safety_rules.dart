@@ -56,8 +56,31 @@ class SafetyRules {
     return ' $t ';
   }
 
-  static bool _contains(String haystack, String phrase) =>
-      haystack.contains(' ${normalise(phrase).trim()} ');
+  /// Where [phrase] occurs in [haystack], as (start, end) positions.
+  static List<(int, int)> _spans(String haystack, String phrase) {
+    // Padded with spaces so "die" never matches inside "diet".
+    final needle = ' ${normalise(phrase).trim()} ';
+    final found = <(int, int)>[];
+    var i = haystack.indexOf(needle);
+    while (i >= 0) {
+      found.add((i + 1, i + needle.length - 1));
+      i = haystack.indexOf(needle, i + 1);
+    }
+    return found;
+  }
+
+  /// True if [phrase] occurs somewhere that no negated phrase covers.
+  static bool _unexplained(
+    String text,
+    String phrase,
+    List<(int, int)> negatedSpans,
+  ) {
+    for (final s in _spans(text, phrase)) {
+      final covered = negatedSpans.any((n) => n.$1 <= s.$1 && s.$2 <= n.$2);
+      if (!covered) return true;
+    }
+    return false;
+  }
 
   RuleResult check(String text) {
     var t = normalise(text);
@@ -67,19 +90,18 @@ class SafetyRules {
         t = t.replaceFirst(n, ' ');
       }
     }
-    final crisis = _crisis.where((p) => _contains(t, p)).toList();
-    final negated = _negated.where((p) => _contains(t, p)).toList();
-    final elevated = _elevated.where((p) => _contains(t, p)).toList();
+    final negatedSpans = <(int, int)>[];
+    for (final p in _negated) {
+      negatedSpans.addAll(_spans(t, p));
+    }
+    final negated = _negated.where((p) => _spans(t, p).isNotEmpty).toList();
+    final elevated = _elevated.where((p) => _spans(t, p).isNotEmpty).toList();
 
+    // A crisis phrase is explained only where it sits inside a negated
+    // phrase ("I don't want to die"); a second, separate "want to die" in the
+    // same message still counts.
     final unexplained =
-        crisis
-            .where(
-              (c) =>
-                  !negated.any(
-                    (n) => normalise(n).contains(normalise(c).trim()),
-                  ),
-            )
-            .toList();
+        _crisis.where((c) => _unexplained(t, c, negatedSpans)).toList();
 
     if (unexplained.isNotEmpty) {
       return RuleResult(RiskLevel.crisis, unexplained);
