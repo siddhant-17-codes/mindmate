@@ -94,6 +94,15 @@ class AccountExporter {
   }
 }
 
+/// File name for an export made at [now], in the person's own date, for
+/// example `mindmate-export-2026-12-09.json`.
+String exportFileName(DateTime now) {
+  final local = now.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  final date = '${local.year}-${two(local.month)}-${two(local.day)}';
+  return 'mindmate-export-$date.json';
+}
+
 /// The export as readable JSON text.
 String encodeExport(Map<String, Object?> export) =>
     const JsonEncoder.withIndent('  ').convert(export);

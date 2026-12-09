@@ -152,4 +152,11 @@ void main() {
       expect(store.pathsOf('alice'), isEmpty);
     });
   });
+
+  test('export file name uses the local date with two-digit parts', () {
+    expect(
+      exportFileName(DateTime(2026, 3, 7, 23, 59)),
+      'mindmate-export-2026-03-07.json',
+    );
+  });
 }

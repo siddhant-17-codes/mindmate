@@ -1,31 +1,120 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/firebase/account_service.dart';
 import 'package:mindmate/utils/indicator.dart';
+import 'package:mindmate_core/mindmate_core.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 const _deleteWord = 'DELETE';
 
-/// Copies everything MindMate holds about the person to the clipboard as
-/// JSON, so they can paste it into Notes or an email and keep a copy.
+enum _ExportChoice { save, share }
+
+/// Collects everything MindMate holds about the person as JSON, then lets
+/// them either save it to their phone (the system "Save as" screen, so it can
+/// go to Downloads) or share it. The clipboard was used before, but any app
+/// can read it, and a share sheet alone is no help on a phone with few apps.
 Future<void> exportMyData() async {
   Indicator.showLoading();
+  final String json;
   try {
-    final json = await AccountService().exportJson();
-    await Clipboard.setData(ClipboardData(text: json));
-    Indicator.closeLoading();
-    Get.snackbar(
-      'Your data is copied',
-      'Paste it into Notes or an email to keep a copy.',
-    );
+    json = await AccountService().exportJson();
   } catch (_) {
     Indicator.closeLoading();
     Get.snackbar(
       'Could not export your data',
       'Check your connection and try again.',
     );
+    return;
+  }
+  Indicator.closeLoading();
+
+  final choice = await Get.dialog<_ExportChoice>(
+    AlertDialog(
+      title: const Text('Export your data'),
+      content: const Text(
+        'Your data is ready as a JSON file. Save it on this phone, or share '
+        'it with another app.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Get.back(),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Get.back(result: _ExportChoice.share),
+          child: const Text('Share…'),
+        ),
+        TextButton(
+          onPressed: () => Get.back(result: _ExportChoice.save),
+          child: const Text('Save to my phone'),
+        ),
+      ],
+    ),
+  );
+  if (choice == _ExportChoice.save) {
+    await _saveExport(json);
+  } else if (choice == _ExportChoice.share) {
+    await _shareExport(json);
+  }
+}
+
+/// Opens the system "Save as" screen. A result means the system wrote the
+/// file; no result means the person backed out, so nothing is claimed.
+Future<void> _saveExport(String json) async {
+  final name = exportFileName(DateTime.now());
+  try {
+    final Object? saved = await FilePicker.platform.saveFile(
+      dialogTitle: 'Save your MindMate data',
+      fileName: name,
+      bytes: Uint8List.fromList(utf8.encode(json)),
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    if (saved == null) return;
+    Get.snackbar(
+      'Saved',
+      '$name is on your phone, in the folder you chose.',
+    );
+  } catch (e) {
+    debugPrint('Export save failed: $e');
+    Get.snackbar(
+      'Could not save the file',
+      'Try again, or use Share instead. (${e.runtimeType})',
+    );
+  }
+}
+
+/// Writes the JSON to a private temporary file and opens the share sheet.
+Future<void> _shareExport(String json) async {
+  File? file;
+  try {
+    final folder = await getTemporaryDirectory();
+    file = File('${folder.path}/${exportFileName(DateTime.now())}');
+    await file.writeAsString(json, flush: true);
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/json')],
+        subject: 'My MindMate data',
+      ),
+    );
+    if (result.status == ShareResultStatus.success) {
+      Get.snackbar('Shared', 'Your copy was sent where you chose.');
+    }
+  } catch (_) {
+    Get.snackbar('Could not share the file', 'Try Save to my phone instead.');
+  } finally {
+    // The share sheet works on its own copy; do not leave ours behind.
+    try {
+      if (file != null && await file.exists()) await file.delete();
+    } catch (_) {}
   }
 }
 
