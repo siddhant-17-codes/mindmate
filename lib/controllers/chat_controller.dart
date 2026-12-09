@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode, debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
@@ -50,6 +51,10 @@ class ChatController extends GetxController {
   /// card then stays pinned for the rest of the session.
   final crisis = false.obs;
   final help = Rxn<HelpLine>();
+
+  /// The last reply's timing line (see [formatChatTiming]); also printed in
+  /// debug and profile builds so it can be read from the Debug Console.
+  String? lastTiming;
 
   SafetyRules? _rules;
   DocumentReference<Map<String, dynamic>>? _session;
@@ -116,11 +121,21 @@ class ChatController extends GetxController {
     messages.add(reply);
     busy.value = true;
 
+    final watch = Stopwatch()..start();
+    int? firstEvent, firstDelta, doneAt;
+    TimingEvent? server;
+
     final done = Completer<void>();
     _sub = _api
         .chat(_history())
         .listen(
-          (event) => _apply(reply, event),
+          (event) {
+            firstEvent ??= watch.elapsedMilliseconds;
+            if (event is DeltaEvent) firstDelta ??= watch.elapsedMilliseconds;
+            if (event is TimingEvent) server = event;
+            if (event is DoneEvent) doneAt = watch.elapsedMilliseconds;
+            _apply(reply, event);
+          },
           onDone: () => done.complete(),
           onError: (Object e) {
             _fail(reply, 'stream_failed', 'The connection dropped. Try again.');
@@ -130,6 +145,14 @@ class ChatController extends GetxController {
         );
     await done.future;
     busy.value = false;
+    doneAt ??= watch.elapsedMilliseconds;
+    lastTiming = formatChatTiming(
+      firstEventMs: firstEvent,
+      firstDeltaMs: firstDelta,
+      doneMs: doneAt,
+      server: server,
+    );
+    if (!kReleaseMode) debugPrint(lastTiming);
 
     if (reply.status.value == MessageStatus.streaming) {
       // Stream ended without done/failure: treat what arrived as final.
@@ -157,6 +180,8 @@ class ChatController extends GetxController {
         reply.text.value = replacement;
       case FailureEvent(:final code, :final message):
         _fail(reply, code, message);
+      case TimingEvent():
+        break; // read in _stream; nothing to show
       case DoneEvent():
         reply.status.value = MessageStatus.done;
     }

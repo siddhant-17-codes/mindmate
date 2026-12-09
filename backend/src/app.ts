@@ -10,6 +10,7 @@ import { assess } from './safety';
 import type { Classifier } from './safety/classifier';
 import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
+import { Timer, type Now } from './timing';
 
 export const VERSION = '2.0.0-dev';
 
@@ -19,9 +20,13 @@ export interface Deps {
   classify: Classifier;
   model: CompanionModel;
   limits: Record<'chat' | 'safety', number>;
+  /** Clock for timing; tests pass a fake one. */
+  now?: Now;
+  /** One structured line per chat request (step names and milliseconds only). */
+  log?: (line: Record<string, unknown>) => void;
 }
 
-type Env = { Variables: { user: AuthUser } };
+type Env = { Variables: { user: AuthUser; timer: Timer } };
 
 const LIMITS = {
   messageChars: 2000,
@@ -45,6 +50,10 @@ export function createApp(deps: Deps) {
   const app = new Hono<Env>();
 
   app.use('*', secureHeaders());
+  app.use('/v1/*', async (c, next) => {
+    c.set('timer', new Timer(deps.now));
+    await next();
+  });
   app.use('/v1/*', bodyLimit({ maxSize: 64 * 1024, onError: (c) => c.json(errorBody('too_large', 'Request body is too large.'), 413) }));
 
   app.get('/health', (c) => c.json({ status: 'ok', version: VERSION, time: new Date().toISOString() }));
@@ -59,11 +68,13 @@ export function createApp(deps: Deps) {
       if (e instanceof AuthError) return c.json(errorBody('unauthenticated', 'Your session expired. Sign in again.'), 401);
       throw e;
     }
+    c.get('timer').mark('auth');
     await next();
   });
 
   async function spend(c: Context<Env>, kind: QuotaKind, limit: number) {
     const q = await deps.quota.consume(c.get('user').uid, kind, limit);
+    c.get('timer').mark('quota');
     if (q.allowed) return null;
     c.header('retry-after', String(Math.max(1, Math.ceil((Date.parse(q.resetsAt) - Date.now()) / 1000))));
     return c.json(
@@ -95,6 +106,17 @@ export function createApp(deps: Deps) {
 
     const last = parsed.turns[parsed.turns.length - 1].text;
     const verdict = await assess(last, 'user', deps.classify);
+    const timer = c.get('timer');
+    timer.mark('guard_in');
+    // Everything above happens before the first byte, so it can ride in a header.
+    c.header('server-timing', timer.serverTiming());
+    const log = deps.log ?? ((line) => console.log(JSON.stringify(line)));
+    let modelName = 'none';
+    const finish = async (send: (event: string, data: unknown) => Promise<void>, level: string, outcome: string) => {
+      const steps = timer.steps();
+      log({ route: 'chat', outcome, level, model: modelName, ms: steps, total: timer.total() });
+      await send('timing', { steps, total: timer.total() });
+    };
 
     return streamSSE(c, async (stream) => {
       const send = (event: string, data: unknown) => stream.writeSSE({ event, data: JSON.stringify(data) });
@@ -103,8 +125,10 @@ export function createApp(deps: Deps) {
 
       // Crisis: never hand this moment to a model. Fixed, reviewed words.
       if (verdict.level === 'crisis') {
-        await send('model', { name: 'safety-script' });
+        modelName = 'safety-script';
+        await send('model', { name: modelName });
         await send('delta', { text: CRISIS_REPLY });
+        await finish(send, 'crisis', 'crisis_script');
         await send('done', { level: 'crisis' });
         return;
       }
@@ -115,6 +139,8 @@ export function createApp(deps: Deps) {
       try {
         for await (const chunk of deps.model.stream(system, parsed.turns, c.req.raw.signal)) {
           if (!announced) {
+            timer.mark('first_token');
+            modelName = chunk.model;
             await send('model', { name: chunk.model });
             announced = true;
           }
@@ -123,6 +149,8 @@ export function createApp(deps: Deps) {
         }
       } catch (e) {
         const code = e instanceof ModelUnavailableError ? 'model_unavailable' : 'stream_failed';
+        timer.mark(announced ? 'model_stream' : 'model_failed');
+        log({ route: 'chat', outcome: code, level: verdict.level, model: modelName, ms: timer.steps(), total: timer.total() });
         await send('error', {
           code,
           message: 'The companion is busy right now. Your message is saved; try again in a minute.',
@@ -133,10 +161,14 @@ export function createApp(deps: Deps) {
       // Layer 3: check the finished reply before the app keeps it. Only the
       // classifier judges replies: phrase rules would flag a caring reply
       // that mentions a helpline. Any unsafe category means the reply goes.
+      timer.mark('model_stream');
       const replyCheck = await deps.classify(reply, 'assistant');
-      if (replyCheck.ok && replyCheck.categories.length > 0) {
+      timer.mark('guard_out');
+      const retracted = replyCheck.ok && replyCheck.categories.length > 0;
+      if (retracted) {
         await send('retract', { text: RETRACT_REPLY, categories: replyCheck.categories });
       }
+      await finish(send, verdict.level, retracted ? 'retracted' : 'ok');
       await send('done', { level: verdict.level });
     });
   });

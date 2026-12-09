@@ -86,4 +86,45 @@ void main() {
       expect((e.single as DeltaEvent).text, '');
     });
   });
+  group('timing', () {
+    test('parses server steps and the total', () {
+      final e = parseAll([
+        'event: timing\ndata: {"steps":{"auth":12,"guard_in":430.6,"x":"no"},"total":900}\n\n',
+      ]);
+      final t = e.single as TimingEvent;
+      expect(t.steps, {'auth': 12, 'guard_in': 431});
+      expect(t.totalMs, 900);
+    });
+
+    test('bad timing data becomes an empty event, not an error', () {
+      final e = parseAll(['event: timing\ndata: not-json\n\n']);
+      final t = e.single as TimingEvent;
+      expect(t.steps, isEmpty);
+      expect(t.totalMs, 0);
+    });
+
+    test('formats one readable line without any message text', () {
+      final line = formatChatTiming(
+        firstEventMs: 800,
+        firstDeltaMs: 6200,
+        doneMs: 7400,
+        server: const TimingEvent(
+          steps: {'auth': 12, 'guard_in': 430},
+          totalMs: 7000,
+        ),
+      );
+      expect(
+        line,
+        'MM_TIMING first_event=800ms first_delta=6200ms done=7400ms '
+        'server_total=7000ms server[auth=12 guard_in=430]',
+      );
+    });
+
+    test('missing pieces show a dash', () {
+      expect(
+        formatChatTiming(),
+        'MM_TIMING first_event=- first_delta=- done=- server_total=- server[-]',
+      );
+    });
+  });
 }

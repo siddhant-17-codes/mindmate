@@ -120,6 +120,17 @@ sealed class CompanionEvent {
           '${j['code'] ?? 'stream_failed'}',
           '${j['message'] ?? 'Something went wrong. Try again.'}',
         );
+      case 'timing':
+        final j = json();
+        final raw = j['steps'];
+        return TimingEvent(
+          steps: {
+            if (raw is Map)
+              for (final e in raw.entries)
+                if (e.value is num) '${e.key}': (e.value as num).round(),
+          },
+          totalMs: j['total'] is num ? (j['total'] as num).round() : 0,
+        );
       case 'done':
         return DoneEvent(_level(json()['level']));
     }
@@ -163,6 +174,34 @@ class FailureEvent extends CompanionEvent {
   const FailureEvent(this.code, this.message);
   final String code;
   final String message;
+}
+
+/// How long each server step took, in milliseconds (step names only, never
+/// text). Sent just before [DoneEvent] so slow replies can be explained.
+class TimingEvent extends CompanionEvent {
+  const TimingEvent({required this.steps, required this.totalMs});
+  final Map<String, int> steps;
+  final int totalMs;
+}
+
+/// One line that says where a reply's time went: the phone's stopwatch
+/// (since the Send tap) next to the server's own steps. Contains no text
+/// from the conversation.
+String formatChatTiming({
+  int? firstEventMs,
+  int? firstDeltaMs,
+  int? doneMs,
+  TimingEvent? server,
+}) {
+  String ms(int? v) => v == null ? '-' : '${v}ms';
+  final steps =
+      server == null || server.steps.isEmpty
+          ? '-'
+          : server.steps.entries.map((e) => '${e.key}=${e.value}').join(' ');
+  final total = server == null ? '-' : '${server.totalMs}ms';
+  return 'MM_TIMING first_event=${ms(firstEventMs)} '
+      'first_delta=${ms(firstDeltaMs)} done=${ms(doneMs)} '
+      'server_total=$total server[$steps]';
 }
 
 /// The reply is complete.

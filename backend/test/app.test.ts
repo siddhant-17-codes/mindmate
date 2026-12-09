@@ -55,7 +55,7 @@ describe('POST /v1/chat', () => {
     const res = await makeApp().app.fetch(post('/v1/chat', chat('rough day at college')));
     expect(res.headers.get('content-type')).toContain('text/event-stream');
     const events = await readEvents(res);
-    expect(events.map((e) => e.event)).toEqual(['risk', 'model', 'delta', 'delta', 'done']);
+    expect(events.map((e) => e.event)).toEqual(['risk', 'model', 'delta', 'delta', 'timing', 'done']);
     expect(events[0].data.level).toBe('none');
     expect(events[1].data.name).toBe('fake-model');
     expect(events.filter((e) => e.event === 'delta').map((e) => e.data.text).join('')).toBe('Hello there.');

@@ -52,6 +52,33 @@ void main() {
     expect(c.crisis.value, isFalse);
   });
 
+  test('records a timing line with the server steps and no message text', () async {
+    final c = make([
+      [
+        const RiskEvent(RiskLevel.none, null),
+        const DeltaEvent('Private reply text.'),
+        const TimingEvent(steps: {'guard_in': 430}, totalMs: 900),
+        const DoneEvent(RiskLevel.none),
+      ],
+    ]);
+    await c.send('a private worry');
+    final line = c.lastTiming!;
+    expect(line, startsWith('MM_TIMING first_event='));
+    expect(line, contains('server_total=900ms'));
+    expect(line, contains('server[guard_in=430]'));
+    expect(line, isNot(contains('private')));
+    expect(line, isNot(contains('Private')));
+  });
+
+  test('a failed reply still records timing', () async {
+    final c = make([
+      [const FailureEvent('model_unavailable', 'Busy.')],
+    ]);
+    await c.send('hello');
+    expect(c.lastTiming, startsWith('MM_TIMING'));
+    expect(c.lastTiming, contains('server_total=-'));
+  });
+
   test('a crisis risk event pins the helpline', () async {
     final c = make([
       [
