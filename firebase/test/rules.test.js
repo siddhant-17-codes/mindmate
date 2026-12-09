@@ -149,6 +149,67 @@ describe('trusted circle', () => {
   });
 });
 
+describe('journal', () => {
+  const entry = (over = {}) => ({
+    text: 'A quiet day.',
+    day: '2026-12-09',
+    createdAt: Timestamp.fromMillis(1796800000000),
+    ...over,
+  });
+
+  test('the owner can write, read and delete an entry', async () => {
+    const ref = doc(alice(), 'users/alice/journal/j1');
+    await assertSucceeds(setDoc(ref, entry()));
+    await assertSucceeds(getDoc(ref));
+    await assertSucceeds(deleteDoc(ref));
+  });
+
+  test('an undo can put an entry back with its original time', async () => {
+    const ref = doc(alice(), 'users/alice/journal/j1');
+    await assertSucceeds(setDoc(ref, entry()));
+    await assertSucceeds(deleteDoc(ref));
+    await assertSucceeds(setDoc(ref, entry()));
+  });
+
+  test('another user cannot read or write it', async () => {
+    await assertSucceeds(
+      setDoc(doc(alice(), 'users/alice/journal/j1'), entry()),
+    );
+    await assertFails(getDoc(doc(bob(), 'users/alice/journal/j1')));
+    await assertFails(
+      setDoc(doc(bob(), 'users/alice/journal/j2'), entry()),
+    );
+    await assertFails(getDocs(collection(bob(), 'users/alice/journal')));
+  });
+
+  test('signed-out visitors are refused', async () => {
+    await assertFails(
+      setDoc(doc(anon(), 'users/alice/journal/j1'), entry()),
+    );
+  });
+
+  test('unknown fields are rejected', async () => {
+    await assertFails(
+      setDoc(doc(alice(), 'users/alice/journal/j1'), entry({ mood: 5 })),
+    );
+  });
+
+  test('text is limited to 10000 characters', async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(alice(), 'users/alice/journal/j1'),
+        entry({ text: 'a'.repeat(10000) }),
+      ),
+    );
+    await assertFails(
+      setDoc(
+        doc(alice(), 'users/alice/journal/j2'),
+        entry({ text: 'a'.repeat(10001) }),
+      ),
+    );
+  });
+});
+
 describe('server-only data', () => {
   test('share links are invisible to every client', async () => {
     await assertFails(getDoc(doc(alice(), 'shareLinks/abc')));

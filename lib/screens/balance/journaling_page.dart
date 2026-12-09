@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:mindmate/controllers/journal_controller.dart';
+import 'package:mindmate/services/firebase/journal_service.dart';
+import 'package:mindmate/widgets/help_card.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 import 'journal_entries_page.dart';
 
 class JournalingPage extends StatefulWidget {
@@ -11,15 +13,42 @@ class JournalingPage extends StatefulWidget {
 
 class _JournalingPageState extends State<JournalingPage> {
   final TextEditingController _controller = TextEditingController();
+  final JournalBook? _book = journalForCurrentUser();
+  bool _saving = false;
+  bool _showHelp = false;
 
-  void _saveJournal() {
-    if (_controller.text.trim().isNotEmpty) {
-      JournalController().addEntry(_controller.text.trim());
-      _controller.clear();
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Journal entry added')));
+  void _say(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _saveJournal() async {
+    final book = _book;
+    if (book == null || _saving) return;
+    setState(() => _saving = true);
+    final result = await book.save(_controller.text);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (result.risk == RiskLevel.crisis) _showHelp = true;
+    });
+    switch (result.status) {
+      case JournalSaveStatus.saved:
+        _controller.clear();
+        _say('Journal entry saved');
+      case JournalSaveStatus.empty:
+        break;
+      case JournalSaveStatus.tooLong:
+        _say('Too long: keep an entry under $journalMaxChars characters.');
+      case JournalSaveStatus.failed:
+        _say('Could not save. Your text is still here; try again.');
     }
   }
 
@@ -64,11 +93,15 @@ class _JournalingPageState extends State<JournalingPage> {
                 ),
               ),
             ),
+            if (_showHelp) ...[
+              const SizedBox(height: 10),
+              const HelpCard(),
+            ],
             const SizedBox(height: 10),
             ElevatedButton.icon(
-              onPressed: _saveJournal,
+              onPressed: _saving ? null : _saveJournal,
               icon: const Icon(Icons.save),
-              label: const Text("Save Journal"),
+              label: Text(_saving ? 'Saving…' : 'Save Journal'),
               style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
             ),
           ],
