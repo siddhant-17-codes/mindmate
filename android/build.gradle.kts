@@ -1,11 +1,9 @@
 buildscript { 
-    val kotlin_version by extra("1.8.22")
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
-        classpath ("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
         // Google Services plugin for Firebase integration
         classpath("com.google.gms:google-services:4.3.15")
     }
