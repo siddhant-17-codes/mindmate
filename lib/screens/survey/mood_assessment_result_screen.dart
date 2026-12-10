@@ -89,6 +89,7 @@ import 'package:flutter/scheduler.dart';
 //import '../../models/question_model.dart';
 //import '../../data/mood_question_bank.dart';
 import 'mood_suggestion_screen.dart';
+import '../../widgets/help_card.dart';
 
 class MoodAssessmentResultScreen extends StatefulWidget {
   final String moodType;
@@ -98,7 +99,12 @@ class MoodAssessmentResultScreen extends StatefulWidget {
     super.key,
     required this.moodType,
     required this.score,
+    this.riskAnswered = false,
   });
+
+  /// True when the person gave a risk answer; the screen then shows the help
+  /// card and never a reassuring message.
+  final bool riskAnswered;
 
   @override
   MoodAssessmentResultScreenState createState() =>
@@ -114,7 +120,9 @@ class MoodAssessmentResultScreenState
   void initState() {
     super.initState();
     _animatedScore = 0.0;
-    _moodDescription = _getMoodDescription(widget.score);
+    _moodDescription = widget.riskAnswered
+        ? 'Thank you for answering honestly. You do not have to carry this alone.'
+        : _getMoodDescription(widget.score);
 
     // Smooth score animation
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -183,6 +191,10 @@ class MoodAssessmentResultScreenState
               style: const TextStyle(fontSize: 18, fontStyle: FontStyle.italic),
               textAlign: TextAlign.center,
             ),
+            if (widget.riskAnswered) ...[
+              const SizedBox(height: 24),
+              const HelpCard(),
+            ],
             const SizedBox(height: 40),
             ElevatedButton(
               onPressed: _navigateToSuggestions,
