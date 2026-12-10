@@ -41,10 +41,8 @@ MindMate is the app; Irene is the one you talk to.
 
 - **Voice of the text:** warm, short, plain. Asks one question at a time.
   Uses CBT-style reflection, never lectures, never diagnoses.
-- **Look:** a small, original, calm character with a soft celestial feel
-  (a glow, a small star). It uses its own light accent colour on the sage
-  app palette. The crisis card keeps its amber colour and is never styled as
-  part of Irene.
+- **Crisis card:** it is always separate from Irene and is never styled as
+  part of her.
 - **Always shown:** "Irene is an AI, not a person" in onboarding and on the
   chat screen.
 - **Knows the user's context:** with the user's permission, Irene can see the
@@ -191,8 +189,8 @@ Measured on the owner's phone and a small group of early testers:
    assessment (N-01), name crash (N-05), Undo on task delete (N-04).
 2. Clean-up: empty files, permissions, quotes API (Audit 2 clean-up list).
 3. Data first: real daily check-in and PHQ-9 / GAD-7, saved to the account.
-4. Screen sketches approved, then the redesign: Riverpod and go_router, sage
-   palette, Irene, new navigation.
+4. Screen sketches approved, then the redesign: Riverpod and go_router,
+   Irene, new navigation.
 5. Early Signal, Check on me and My Pattern wired to real data.
 6. Today's step and the practice library.
 7. Chat with pattern context.
