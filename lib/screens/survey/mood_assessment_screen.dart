@@ -42,6 +42,12 @@ class MoodAssessmentScreenState extends State<MoodAssessmentScreen> {
 
     int finalScore = calculateScore();
 
+    // Depression question 9 ("life is not worth living"): any answer other
+    // than "Never" is a risk answer and must lead to the help card.
+    final riskAnswered = widget.moodType == 'Depression' &&
+        selectedAnswers.length > 8 &&
+        selectedAnswers[8] != 0;
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -49,6 +55,7 @@ class MoodAssessmentScreenState extends State<MoodAssessmentScreen> {
             (_) => MoodAssessmentResultScreen(
               moodType: widget.moodType,
               score: finalScore,
+              riskAnswered: riskAnswered,
             ),
       ),
     );

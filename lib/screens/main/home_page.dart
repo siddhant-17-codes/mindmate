@@ -486,8 +486,9 @@ class HomePage extends GetView<HomeController> {
 
     final userDoc =
         await FirebaseFirestore.instance.collection('users').doc(uid).get();
-    final fullName = userDoc.data()?['name'] ?? 'Buddy';
-    return fullName.toString().split(' ')[0];
+    final fullName = (userDoc.data()?['name'] ?? '').toString().trim();
+    if (fullName.isEmpty) return 'Buddy';
+    return fullName.split(RegExp(r'\s+'))[0];
   }
 
   @override
@@ -520,7 +521,8 @@ class HomePage extends GetView<HomeController> {
                       child: FutureBuilder<String>(
                         future: getUserFirstName(),
                         builder: (context, snapshot) {
-                          final name = snapshot.data ?? 'Buddy';
+                          final raw = (snapshot.data ?? '').trim();
+                          final name = raw.isEmpty ? 'Buddy' : raw;
                           return Text(
                             'Hello, ${name[0].toUpperCase()}${name.substring(1)}!',
                             style: Theme.of(

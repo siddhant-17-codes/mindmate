@@ -227,12 +227,24 @@ class TaskList extends GetView<TaskListController> {
                             ),
                           ),
                           onDismissed: (_) {
-                            controller.tasks.removeAt(index);
+                            final removed = controller.tasks.removeAt(index);
+                            Get.closeAllSnackbars();
                             Get.snackbar(
-                              'Remove!',
-                              "Task was succesfully Delete",
+                              'Task removed',
+                              removed.text ?? '',
                               snackPosition: SnackPosition.BOTTOM,
-                              duration: const Duration(seconds: 1),
+                              duration: const Duration(seconds: 5),
+                              mainButton: TextButton(
+                                onPressed: () {
+                                  final at =
+                                      index > controller.tasks.length
+                                          ? controller.tasks.length
+                                          : index;
+                                  controller.tasks.insert(at, removed);
+                                  Get.closeAllSnackbars();
+                                },
+                                child: const Text('Undo'),
+                              ),
                             );
                           },
                           child: ListTile(
