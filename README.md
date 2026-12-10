@@ -13,6 +13,9 @@ with Flutter for Android. A signed-in user can:
 
 It is not a medical device and does not diagnose anything.
 
+The plan for the next version (Irene the companion, screenings, Early
+Signal, practice library) is in [`docs/PRODUCT.md`](docs/PRODUCT.md).
+
 > Status: work in progress. The audit in
 > [`docs/audits/AUDIT-1.md`](docs/audits/AUDIT-1.md) lists the known problems
 > (app size, sign-up verification gap, release signing) before the planned
