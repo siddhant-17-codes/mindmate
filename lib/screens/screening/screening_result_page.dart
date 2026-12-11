@@ -15,7 +15,17 @@ class ScreeningResultPage extends StatelessWidget {
   final ScreeningResult result;
   final Future<bool> saved;
 
-  String get _meaning => switch (result.severity) {
+  String get _meaning {
+    // A risk answer is never followed by a reassuring line, whatever the
+    // total score.
+    if (result.needsSafetyCheck) {
+      return 'Your answer to the last question matters more than the total. '
+          'Please talk to someone you trust, a doctor or the helpline today.';
+    }
+    return _meaningForSeverity;
+  }
+
+  String get _meaningForSeverity => switch (result.severity) {
     Severity.minimal =>
       'Your answers show few signs right now. Keep doing what helps you.',
     Severity.mild =>
