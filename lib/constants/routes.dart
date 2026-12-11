@@ -22,11 +22,8 @@ import 'package:mindmate/screens/survey/night_checkin_screen.dart';
 import 'package:mindmate/screens/survey/night_checkin_intro_screen.dart';
 import 'package:mindmate/screens/survey/survey_intro_screen.dart';
 import 'package:mindmate/screens/survey/survey_options_screen.dart';
+import 'package:mindmate/screens/screening/screening_choice_page.dart';
 
-import 'package:mindmate/screens/survey/mood_assessment_options_page.dart';
-import 'package:mindmate/screens/survey/mood_assessment_screen.dart';
-import 'package:mindmate/screens/survey/mood_assessment_result_screen.dart';
-import 'package:mindmate/screens/survey/mood_suggestion_screen.dart';
 import 'package:mindmate/screens/chat/chat_screen.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -121,41 +118,8 @@ class AppRoutes {
     ),
 
     GetPage(
-      name: '/mood-assessment-options',
-      page: () => const MoodAssessmentOptionsPage(),
-      transition: Transition.rightToLeft,
-      transitionDuration: const Duration(milliseconds: 400),
-    ),
-    GetPage(
-      name: '/mood-assessment',
-      page: () {
-        final moodType = Get.arguments as String;
-        return MoodAssessmentScreen(moodType: moodType);
-      },
-      transition: Transition.rightToLeftWithFade,
-      transitionDuration: const Duration(milliseconds: 400),
-    ),
-
-    // Mood Assessment Result Screen Route
-    GetPage(
-      name: '/mood-assessment-result',
-      page:
-          () => MoodAssessmentResultScreen(
-            moodType: Get.arguments['moodType'],
-            score: Get.arguments['score'],
-          ),
-      transition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 400),
-    ),
-
-    // Mood Suggestion Screen Route
-    GetPage(
-      name: '/mood-suggestion',
-      page:
-          () => MoodSuggestionScreen(
-            moodType: Get.arguments['moodType'],
-            score: Get.arguments['score'],
-          ),
+      name: '/screening',
+      page: () => const ScreeningChoicePage(),
       transition: Transition.rightToLeft,
       transitionDuration: const Duration(milliseconds: 400),
     ),
