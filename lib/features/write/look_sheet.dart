@@ -215,7 +215,6 @@ class _FontChip extends StatelessWidget {
         child: Container(
           height: 54,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: picked ? c.surface2 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
@@ -225,7 +224,7 @@ class _FontChip extends StatelessWidget {
             ),
           ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 font == 'hindi' ? 'Aa कख' : 'Aa',
