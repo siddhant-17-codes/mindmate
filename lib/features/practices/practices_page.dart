@@ -3,14 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
-import '../../constants/themes.dart';
-import '../../screens/balance/journaling_page.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
 import '../../ui/moon_image.dart';
 import '../../ui/sky_header.dart';
 import '../checkin/checkin_store.dart';
 import '../shell/dock.dart';
+import '../write/write_home_page.dart';
 import 'audio.dart';
 import 'breathing_page.dart';
 import 'moment_page.dart';
@@ -29,11 +28,7 @@ Future<bool?> openPractice(BuildContext context, Practice p) {
     PracticeKind.breathing => BreathingPage(practice: p),
     PracticeKind.quiet => QuietPage(practice: p),
     PracticeKind.yoga || PracticeKind.flow => MovePage(practice: p),
-    // The journal keeps its own screen (with its safety check) for now.
-    PracticeKind.journal => Theme(
-      data: AppThemes.lightTheme,
-      child: const JournalingPage(),
-    ),
+    PracticeKind.journal => const WriteHomePage(),
   };
   return Navigator.of(
     context,
@@ -374,79 +369,165 @@ class _WorksRow extends StatelessWidget {
   }
 }
 
-class _MusicShelf extends ConsumerWidget {
+/// The music, as a carousel: the track in the middle is whole, the ones on
+/// either side are half hidden and a little smaller. It scrolls sideways and
+/// loops, so there is no end to reach. Tap the middle one to play it, a
+/// side one to bring it to the middle.
+class _MusicShelf extends ConsumerStatefulWidget {
   const _MusicShelf();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MusicShelf> createState() => _MusicShelfState();
+}
+
+class _MusicShelfState extends ConsumerState<_MusicShelf> {
+  // Start far from zero so it can be swiped back as well as forward.
+  static final _start = tracks.length * 500;
+  final _controller = PageController(viewportFraction: 0.5, initialPage: _start);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double get _page => _controller.hasClients
+      ? (_controller.page ?? _start.toDouble())
+      : _start.toDouble();
+
+  void _tap(int index, Track t) {
+    if (index != _page.round()) {
+      _controller.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+      return;
+    }
+    final music = ref.read(musicProvider);
+    if (music.track?.id != t.id) music.play(t, from: tracks);
+    NowPlayingPage.open(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final c = MmColors.of(context);
     final music = ref.watch(musicProvider);
-    return SizedBox(
-      height: 210,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        children: [
-          for (final (i, t) in tracks.indexed) ...[
-            if (i > 0) const SizedBox(width: 12),
-            Semantics(
-              button: true,
-              label: 'Play ${t.title}, ${t.mood.label}',
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  if (music.track?.id != t.id) music.play(t, from: tracks);
-                  NowPlayingPage.open(context);
-                },
-                child: SizedBox(
-                  width: 140,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Stack(
-                        children: [
-                          CoverArt(track: t, size: 140),
-                          Positioned(
-                            right: 8,
-                            bottom: 8,
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: c.button,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                music.track?.id == t.id && music.playing
-                                    ? Icons.graphic_eq_rounded
-                                    : Icons.play_arrow_rounded,
-                                color: c.onButton,
-                                size: 20,
+    return Column(
+      children: [
+        SizedBox(
+          height: 214,
+          child: PageView.builder(
+            key: const Key('music-carousel'),
+            controller: _controller,
+            itemBuilder: (context, index) {
+              final t = tracks[index % tracks.length];
+              return AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  final away = (_page - index).abs().clamp(0.0, 1.0);
+                  final centre = _page.round() == index;
+                  return Semantics(
+                    button: true,
+                    label: centre
+                        ? 'Play ${t.title}, ${t.mood.label}'
+                        : 'Show ${t.title}',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _tap(index, t),
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: Opacity(
+                          opacity: 1 - 0.45 * away,
+                          child: Transform.scale(
+                            scale: 1 - 0.16 * away,
+                            alignment: Alignment.topCenter,
+                            child: SizedBox(
+                              width: 148,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Stack(
+                                    children: [
+                                      CoverArt(track: t, size: 148),
+                                      Positioned(
+                                        right: 8,
+                                        bottom: 8,
+                                        child: Container(
+                                          width: 34,
+                                          height: 34,
+                                          decoration: BoxDecoration(
+                                            color: c.button,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(
+                                            music.track?.id == t.id &&
+                                                    music.playing
+                                                ? Icons.graphic_eq_rounded
+                                                : Icons.play_arrow_rounded,
+                                            color: c.onButton,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    t.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${t.mood.label} · ${t.lengthLabel}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: c.muted,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        t.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        '${t.mood.label} · ${t.lengthLabel}',
-                        style: TextStyle(color: c.muted, fontSize: 12),
-                      ),
-                    ],
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 4),
+        AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final on = _page.round() % tracks.length;
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < tracks.length; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: i == on ? 16 : 6,
+                    height: 6,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: i == on ? c.accent : c.line,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
                   ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

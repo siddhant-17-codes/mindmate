@@ -19,10 +19,19 @@ class FirestoreJournalStore implements JournalStore {
 
   static const _wait = Duration(seconds: 6);
 
-  Map<String, dynamic> _fields(String text, DateTime createdAt) => {
-    'text': text,
-    'day': journalDay(createdAt),
-    'createdAt': Timestamp.fromDate(createdAt),
+  Map<String, dynamic> _fields(JournalEntry e) => {
+    'text': e.text,
+    'day': journalDay(e.createdAt),
+    'createdAt': Timestamp.fromDate(e.createdAt),
+    if (e.updatedAt != null) 'updatedAt': Timestamp.fromDate(e.updatedAt!),
+    'title': e.title,
+    'kind': e.kind,
+    'font': e.style.font,
+    'size': e.style.size,
+    'align': e.style.align,
+    'paper': e.style.paper,
+    'spacing': e.style.spacing,
+    'pinned': e.pinned,
   };
 
   @override
@@ -34,6 +43,9 @@ class FirestoreJournalStore implements JournalStore {
       final text = data['text'];
       if (text is! String) continue;
       final created = data['createdAt'];
+      final updated = data['updatedAt'];
+      final title = data['title'];
+      final kind = data['kind'];
       loaded.add(
         JournalEntry(
           id: doc.id,
@@ -42,6 +54,17 @@ class FirestoreJournalStore implements JournalStore {
               created is Timestamp
                   ? created.toDate()
                   : DateTime.fromMillisecondsSinceEpoch(0),
+          updatedAt: updated is Timestamp ? updated.toDate() : null,
+          title: title is String ? title : '',
+          kind: kind is String && kind.isNotEmpty ? kind : 'free',
+          style: PageStyle.from(
+            font: data['font'],
+            size: data['size'],
+            align: data['align'],
+            paper: data['paper'],
+            spacing: data['spacing'],
+          ),
+          pinned: data['pinned'] == true,
         ),
       );
     }
@@ -49,19 +72,38 @@ class FirestoreJournalStore implements JournalStore {
   }
 
   @override
-  Future<JournalEntry> add(String text, DateTime createdAt) async {
+  Future<JournalEntry> add(
+    String text,
+    DateTime createdAt, {
+    String title = '',
+    String kind = 'free',
+    PageStyle style = const PageStyle(),
+    bool pinned = false,
+  }) async {
     final ref = _entries.doc();
-    await ref.set(_fields(text, createdAt)).timeout(_wait, onTimeout: () {});
-    return JournalEntry(id: ref.id, text: text, createdAt: createdAt);
+    final entry = JournalEntry(
+      id: ref.id,
+      text: text,
+      createdAt: createdAt,
+      title: title,
+      kind: kind,
+      style: style,
+      pinned: pinned,
+    );
+    await ref.set(_fields(entry)).timeout(_wait, onTimeout: () {});
+    return entry;
   }
 
   @override
-  Future<void> restore(JournalEntry entry) {
+  Future<void> update(JournalEntry entry) {
     return _entries
         .doc(entry.id)
-        .set(_fields(entry.text, entry.createdAt))
+        .set(_fields(entry))
         .timeout(_wait, onTimeout: () {});
   }
+
+  @override
+  Future<void> restore(JournalEntry entry) => update(entry);
 
   @override
   Future<void> remove(String id) {

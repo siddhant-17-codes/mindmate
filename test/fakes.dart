@@ -132,22 +132,52 @@ class FakeAudio implements AudioBackend {
 }
 
 class FakeJournal implements JournalStore {
+  FakeJournal([List<JournalEntry> start = const []]) : entries = [...start];
+
+  /// The text of each page saved.
   final added = <String>[];
 
-  @override
-  Future<List<JournalEntry>> load() async => const [];
+  /// Every page the store holds.
+  final List<JournalEntry> entries;
 
   @override
-  Future<JournalEntry> add(String text, DateTime createdAt) async {
+  Future<List<JournalEntry>> load() async => [...entries];
+
+  @override
+  Future<JournalEntry> add(
+    String text,
+    DateTime createdAt, {
+    String title = '',
+    String kind = 'free',
+    PageStyle style = const PageStyle(),
+    bool pinned = false,
+  }) async {
     added.add(text);
-    return JournalEntry(id: 'j${added.length}', text: text, createdAt: createdAt);
+    final e = JournalEntry(
+      id: 'j${added.length}',
+      text: text,
+      createdAt: createdAt,
+      title: title,
+      kind: kind,
+      style: style,
+      pinned: pinned,
+    );
+    entries.add(e);
+    return e;
   }
 
   @override
-  Future<void> restore(JournalEntry entry) async {}
+  Future<void> update(JournalEntry entry) async {
+    final i = entries.indexWhere((e) => e.id == entry.id);
+    if (i >= 0) entries[i] = entry;
+  }
 
   @override
-  Future<void> remove(String id) async {}
+  Future<void> restore(JournalEntry entry) async => entries.add(entry);
+
+  @override
+  Future<void> remove(String id) async =>
+      entries.removeWhere((e) => e.id == id);
 }
 
 /// Overrides for the stores the main screens read, plus a fixed clock.
