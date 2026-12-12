@@ -259,10 +259,10 @@ class _MomentPageState extends ConsumerState<MomentPage>
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  [
+                  '${[
                     if (track != null) track.title,
                     if (m.layer case final l?) layerById(l)!.name,
-                  ].join(' with ') + ' plays underneath.',
+                  ].join(' with ')} plays underneath.',
                   style: TextStyle(color: c.muted),
                 ),
               ),

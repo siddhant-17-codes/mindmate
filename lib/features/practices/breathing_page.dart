@@ -176,7 +176,7 @@ class _BreathingPageState extends ConsumerState<BreathingPage>
     final seconds = _breathing.round();
     _clock.stop();
     _sound.chime();
-    await finishPractice(context, ref, widget.practice, seconds: seconds);
+    await finishPractice(context, ref, widget.practice.id, seconds: seconds);
     if (mounted) Navigator.of(context).pop(true);
   }
 
