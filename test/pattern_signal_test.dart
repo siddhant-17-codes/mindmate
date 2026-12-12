@@ -116,6 +116,7 @@ void main() {
     testWidgets('dismiss saves the response', (tester) async {
       await show(tester, TodayPage(now: _now), checkins: _heavyWeek());
       await tester.ensureVisible(find.byTooltip('Dismiss').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Dismiss').first);
       await tester.pump();
       expect(signals.responses.single, endsWith(' dismissed'));
@@ -142,6 +143,7 @@ void main() {
       );
       await show(tester, TodayPage(now: _now), checkins: _heavyWeek());
       await tester.ensureVisible(find.text('Check on me').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Check on me').first);
       await tester.pumpAndSettle();
       expect(find.text('Send on WhatsApp'), findsOneWidget);
@@ -232,7 +234,7 @@ void main() {
 
     testWidgets('adding someone checks the number', (tester) async {
       await show(tester, const MePage());
-      await tester.tap(find.bySemanticsLabel('Add someone'));
+      await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Rakesh');
       await tester.enterText(

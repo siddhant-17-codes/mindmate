@@ -71,9 +71,10 @@ class CirclePerson {
   String get initial =>
       name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
 
-  Uri get sendUri => channel == CircleChannel.whatsapp
-      ? whatsappUri(phone, message)
-      : smsUri(phone, message);
+  Uri get sendUri =>
+      channel == CircleChannel.whatsapp
+          ? whatsappUri(phone, message)
+          : smsUri(phone, message);
 
   Map<String, Object> toFields() => {
     'name': name.trim(),
@@ -94,9 +95,10 @@ class CirclePerson {
       name: name,
       phone: phone,
       channel: CircleChannelId.fromId(data['channel']),
-      message: message is String && message.trim().isNotEmpty
-          ? message
-          : defaultCircleMessage,
+      message:
+          message is String && message.trim().isNotEmpty
+              ? message
+              : defaultCircleMessage,
     );
   }
 }
