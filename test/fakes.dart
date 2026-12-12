@@ -1,0 +1,69 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mindmate/app/clock.dart';
+import 'package:mindmate/features/circle/check_on_me.dart';
+import 'package:mindmate/features/pattern/pattern_data.dart';
+import 'package:mindmate_core/mindmate_core.dart';
+
+class FakeScreenings implements ScreeningHistory {
+  final items = <ScreeningRecord>[];
+  @override
+  Stream<List<ScreeningRecord>> watch() => Stream.value(items);
+}
+
+class FakeSignals implements SignalStore {
+  final stored = <StoredSignal>[];
+  final recorded = <String>[];
+  final responses = <String>[];
+
+  @override
+  Stream<List<StoredSignal>> watchRecent() => Stream.value(stored);
+
+  @override
+  Future<void> record(Signal signal, String day) async =>
+      recorded.add(signalId(day, signal.kind));
+
+  @override
+  Future<void> respond(String id, String response) async =>
+      responses.add('$id $response');
+}
+
+class FakeCircle implements CircleStore {
+  final people = <CirclePerson>[];
+  final removed = <String>[];
+
+  @override
+  Stream<List<CirclePerson>> watch() => Stream.value(people);
+
+  @override
+  Future<void> add(CirclePerson person) async => people.add(person);
+
+  @override
+  Future<void> update(CirclePerson person) async {
+    final i = people.indexWhere((p) => p.id == person.id);
+    if (i >= 0) people[i] = person;
+    updated.add(person);
+  }
+
+  final updated = <CirclePerson>[];
+
+  @override
+  Future<void> remove(String id) async => removed.add(id);
+}
+
+/// Overrides for the stores the main screens read, plus a fixed clock.
+List<Override> dataOverrides({
+  required DateTime now,
+  FakeScreenings? screenings,
+  FakeSignals? signals,
+  FakeCircle? circle,
+  List<Uri>? launched,
+}) => [
+  clockProvider.overrideWith((ref) => Stream.value(now)),
+  screeningHistoryProvider.overrideWithValue(screenings ?? FakeScreenings()),
+  signalStoreProvider.overrideWithValue(signals ?? FakeSignals()),
+  circleStoreProvider.overrideWithValue(circle ?? FakeCircle()),
+  launcherProvider.overrideWithValue((uri) async {
+    launched?.add(uri);
+    return true;
+  }),
+];

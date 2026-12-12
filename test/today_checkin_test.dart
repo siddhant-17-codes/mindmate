@@ -13,6 +13,8 @@ import 'package:mindmate/features/today/today_page.dart';
 import 'package:mindmate/widgets/help_card.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
+import 'fakes.dart';
+
 class _Theme implements ThemeModeStore {
   @override
   String? read() => null;
@@ -54,6 +56,7 @@ void main() {
         overrides: [
           themeModeStoreProvider.overrideWithValue(_Theme()),
           checkinStoreProvider.overrideWithValue(store),
+          ...dataOverrides(now: _now),
           firstNameProvider.overrideWith((ref) => Stream.value('Siddhant')),
           safetyRulesProvider.overrideWith(
             (ref) async => SafetyRules(
@@ -208,7 +211,7 @@ void main() {
     ]);
     await show(tester, Scaffold(body: PatternPage(now: _now)));
     expect(find.text('5 more check-ins until your first pattern.'), findsOneWidget);
-    expect(find.text('Last 14 days'), findsOneWidget);
+    expect(find.text('Mood calendar'), findsOneWidget);
     expect(find.text('6.5 h'), findsOneWidget);
     expect(find.text('Okay'), findsOneWidget);
   });

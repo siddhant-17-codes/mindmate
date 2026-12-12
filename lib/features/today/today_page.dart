@@ -15,7 +15,9 @@ import '../../ui/moon_phase.dart';
 import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
+import '../pattern/pattern_data.dart';
 import '../shell/dock.dart';
+import '../signal/signal_card.dart';
 
 /// The first name to greet the person by, from their profile.
 final firstNameProvider = StreamProvider<String?>((ref) {
@@ -110,6 +112,9 @@ class TodayPage extends ConsumerWidget {
     final match = checkins.where((x) => x.day == todayKey).toList();
     final todays = match.isEmpty ? null : match.first;
     final week = weekMoods(checkins, time);
+    // Today shows the most important signal; Pattern lists them all.
+    final signals = [...ref.watch(earlySignalProvider).visible]
+      ..sort((a, b) => b.signal.level.index.compareTo(a.signal.level.index));
     final letters = [
       for (var i = 6; i >= 0; i--)
         DateFormat('E').format(time.subtract(Duration(days: i)))[0],
@@ -177,6 +182,15 @@ class TodayPage extends ConsumerWidget {
                   todays == null
                       ? const _AskCard()
                       : _DoneCard(today: todays, history: checkins),
+                  for (final shown in signals.take(1)) ...[
+                    const SizedBox(height: 12),
+                    SignalCard(
+                      shown: shown,
+                      onSeeWhy: () =>
+                          ref.read(shellTabProvider.notifier).state =
+                              DockTab.pattern,
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   IntrinsicHeight(
                     child: Row(

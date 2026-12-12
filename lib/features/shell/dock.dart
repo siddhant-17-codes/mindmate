@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/mm_colors.dart';
 import '../../ui/irene_moon.dart';
 
 /// The tabs of the main screen, in dock order (Irene sits in the middle).
 enum DockTab { today, pattern, practices, me }
+
+/// The open tab. Screens can switch tabs (Today's "See why" opens Pattern).
+/// Reset when the main screen closes, so the next sign-in starts on Today.
+final shellTabProvider = StateProvider.autoDispose<DockTab>(
+  (ref) => DockTab.today,
+);
 
 /// The floating dock: four tabs with Irene's moon raised in the centre.
 class Dock extends StatelessWidget {

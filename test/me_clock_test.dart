@@ -10,6 +10,8 @@ import 'package:mindmate/features/today/today_page.dart';
 import 'package:mindmate/widgets/help_card.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
+import 'fakes.dart';
+
 class _Theme implements ThemeModeStore {
   String? value;
   @override
@@ -68,9 +70,7 @@ void main() {
           themeModeStoreProvider.overrideWithValue(_Theme()),
           checkinStoreProvider.overrideWithValue(_Store()),
           firstNameProvider.overrideWith((ref) => Stream.value(null)),
-          clockProvider.overrideWith(
-            (ref) => Stream.value(DateTime(2026, 12, 12, 21, 23)),
-          ),
+          ...dataOverrides(now: DateTime(2026, 12, 12, 21, 23)),
         ],
         child: const MaterialApp(home: TodayPage()),
       ),
@@ -97,6 +97,7 @@ void main() {
             checkinStoreProvider.overrideWithValue(_Store()),
             firstNameProvider.overrideWith((ref) => Stream.value('Siddhant')),
             emailProvider.overrideWithValue('sid@example.com'),
+            ...dataOverrides(now: DateTime(2026, 12, 12, 10)),
             meActionsProvider.overrideWithValue(
               MeActions(
                 exportData: record('export'),

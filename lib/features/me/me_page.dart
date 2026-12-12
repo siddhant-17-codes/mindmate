@@ -11,6 +11,7 @@ import '../../ui/mm_themed.dart';
 import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
+import '../circle/check_on_me.dart';
 import '../shell/dock.dart';
 import '../today/today_page.dart';
 
@@ -101,7 +102,7 @@ class MePage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: Dock.height + 24),
         children: [
           SkyHeader(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
             child: Row(
               children: [
                 Container(
@@ -147,11 +148,16 @@ class MePage extends ConsumerWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          // The first card rises into the sky, as on Today.
+          Transform.translate(
+            offset: const Offset(0, -26),
+            child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const CheckOnMeCard(),
+                const SizedBox(height: 16),
                 const HelpCard(message: 'Help, any time', heading: true),
                 const SizedBox(height: 20),
                 MmCard(
@@ -213,6 +219,7 @@ class MePage extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
           ),
         ],
       ),
