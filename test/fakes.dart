@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate/app/clock.dart';
 import 'package:mindmate/features/circle/check_on_me.dart';
 import 'package:mindmate/features/pattern/pattern_data.dart';
+import 'package:mindmate/features/practices/practice_data.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 class FakeScreenings implements ScreeningHistory {
@@ -50,14 +51,48 @@ class FakeCircle implements CircleStore {
   Future<void> remove(String id) async => removed.add(id);
 }
 
+class FakeSteps implements StepStore {
+  final byDay = <String, SavedStep>{};
+  final saved = <(String, SavedStep, bool)>[];
+
+  @override
+  Stream<SavedStep?> watch(String day) => Stream.value(byDay[day]);
+
+  @override
+  Future<void> save(String day, SavedStep step, {required bool isNew}) async =>
+      saved.add((day, step, isNew));
+}
+
+class FakeSessions implements SessionStore {
+  final items = <PracticeSession>[];
+  final added = <PracticeSession>[];
+
+  @override
+  Stream<List<PracticeSession>> watchRecent() => Stream.value(items);
+
+  @override
+  Future<void> add(
+    String tool, {
+    int? seconds,
+    int? moodBefore,
+    int? moodAfter,
+  }) async => added.add(
+    PracticeSession(tool, moodBefore: moodBefore, moodAfter: moodAfter),
+  );
+}
+
 /// Overrides for the stores the main screens read, plus a fixed clock.
 List<Override> dataOverrides({
   required DateTime now,
   FakeScreenings? screenings,
   FakeSignals? signals,
   FakeCircle? circle,
+  FakeSteps? steps,
+  FakeSessions? sessions,
   List<Uri>? launched,
 }) => [
+  stepStoreProvider.overrideWithValue(steps ?? FakeSteps()),
+  sessionStoreProvider.overrideWithValue(sessions ?? FakeSessions()),
   clockProvider.overrideWith((ref) => Stream.value(now)),
   screeningHistoryProvider.overrideWithValue(screenings ?? FakeScreenings()),
   signalStoreProvider.overrideWithValue(signals ?? FakeSignals()),

@@ -16,6 +16,7 @@ import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
 import '../pattern/pattern_data.dart';
+import '../practices/step_card.dart';
 import '../shell/dock.dart';
 import '../signal/signal_card.dart';
 
@@ -197,39 +198,9 @@ class TodayPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: MmCard(
-                            padding: const EdgeInsets.all(14),
-                            onTap: () => Nav.push('/screening'),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: c.accent.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: Icon(
-                                    Icons.fact_check_outlined,
-                                    color: c.accent,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  'Mood and worry check',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'PHQ-9 and GAD-7, 2 minutes',
-                                  style: text.bodySmall,
-                                ),
-                              ],
-                            ),
+                          child: StepCard(
+                            day: todayKey,
+                            mood: todays?.mood,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -258,6 +229,48 @@ class TodayPage extends ConsumerWidget {
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  MmCard(
+                    padding: const EdgeInsets.all(14),
+                    onTap: () => Nav.push('/screening'),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: c.accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            Icons.fact_check_outlined,
+                            color: c.accent,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Mood and worry check',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'PHQ-9 and GAD-7 · 2 minutes each',
+                                style: text.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: c.faint),
                       ],
                     ),
                   ),
