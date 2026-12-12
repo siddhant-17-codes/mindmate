@@ -343,12 +343,12 @@ void main() {
       expect(find.text('Get ready… 3'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 2800));
       expect(find.text('Breathe in through your nose'), findsOneWidget);
-      expect(audio.calls, contains('shot sounds/cue_in.m4a'));
+      expect(audio.calls, contains('shot sounds/breath_in_20.m4a'));
       await tester.pump(const Duration(seconds: 3));
       expect(find.text('Slowly out through your mouth'), findsOneWidget);
-      expect(audio.calls, contains('shot sounds/cue_out.m4a'));
+      expect(audio.calls, contains('shot sounds/breath_out_60.m4a'));
 
-      await tester.tap(find.text('Tones'));
+      await tester.tap(find.text('Breath sound'));
       await tester.tap(find.text('Easier pace'));
       await tester.tap(find.text('5 min'));
       await tester.pump();

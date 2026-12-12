@@ -22,7 +22,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-FRAMES = 10  # frames for a movement, one way
+FRAMES = 8  # frames per pose: into the pose (or one way of a movement)
 SIZE = 480
 
 
@@ -50,159 +50,260 @@ def lerp(a, b, t):
     return a * (1 - t) + b * t
 
 
-# ---------- the poses (female units; scaled for the man) ----------
+# ---------- the poses (in a 1.60 m body's units; scaled to the mannequin) ----
+# Every pose is a function of t from 0 to 1: a held pose moves from a
+# starting position into the pose; a movement (cat-cow) goes between its two
+# ends. The last frame is the pose itself, used for still pictures.
+# "contacts" lists the body parts that rest on the floor; the solver moves
+# the pelvis and bends the spine until all of them touch it.
 
+
+def ease(t):
+    return t * t * (3 - 2 * t)
+
+
+def bez(a, m, b, t):
+    """A curved path from a to b through m (so a hand goes around the body,
+    not through it)."""
+    return a * (1 - t) ** 2 + m * (2 * t * (1 - t)) + b * t * t
+
+
+def mix(a, b, t):
+    """Blends two pose dicts: vectors and lists of vectors are blended, the
+    rest is taken from the nearer end."""
+    out = {}
+    for k in set(a) | set(b):
+        x, y = a.get(k, b.get(k)), b.get(k, a.get(k))
+        if isinstance(x, Vector):
+            out[k] = x.lerp(y, t)
+        elif isinstance(x, list) and x and isinstance(x[0], Vector):
+            out[k] = [p.lerp(q, t) for p, q in zip(x, y)]
+        else:
+            out[k] = x if t < 0.5 else y
+    return out
+
+
+HANDS_FLOOR = ["LeftHand", "RightHand"]
+SHINS = ["LeftLeg", "RightLeg"]
 STAND_LEGS = dict(ankles=sym(0, 0.067, 0.10), leg_poles=sym(1, 0, 0),
-                  toes=sym(0.17, 0.02, 0.11))
+                  toes=sym(0.17, 0.02, 0.11), soles="down")
 CROSSED = dict(ankles=[F(0.17, 0.07, -0.10), F(0.12, 0.12, 0.12)],
                leg_poles=[F(0.3, 0.2, 1), F(0.3, 0.2, -1)],
-               toes=[F(0.2, 0.05, -0.27), F(0.15, 0.1, 0.29)])
+               toes=[F(0.2, 0.05, -0.27), F(0.15, 0.1, 0.29)],
+               contacts=["Hips", "LeftLeg", "RightLeg"])
+ON_KNEES = dict(ankles=sym(-0.39, 0.06, 0.1), leg_poles=sym(1, -1, 0),
+                toes=sym(-0.56, 0.03, 0.1), soles="up")
+SUPINE = Vector((-1, 0, 0))  # lying on the back: the body's left is world right
+KNEES_UP = dict(ankles=sym(-0.36, 0.07, -0.1), leg_poles=sym(0, 1, 0),
+                toes=sym(-0.18, 0.03, -0.1), soles="down")
 
 
 def mountain(t):
-    return dict(char="m", P=F(0, 0.834, 0), s1=d(90), s2=d(90), head=d(90),
-                wrists=sym(0.04, 0.80, 0.22), arm_poles=sym(-1, 0, 0.6),
-                hands=sym(0.1, -1, 0),
-                view=(35, 6), **STAND_LEGS)
+    a = dict(P=F(0, 0.834, 0), s1=d(84), s2=d(76), head=d(62),
+             wrists=sym(0.06, 0.82, 0.22), arm_poles=sym(-1, 0, 0.6),
+             hands=sym(0.1, -1, 0), view=(35, 6), **STAND_LEGS)
+    b = dict(a, s1=d(90), s2=d(90), head=d(90),
+             wrists=sym(0.03, 0.80, 0.22))
+    return mix(a, b, ease(t))
+
+
+def warrior_pose(t):
+    a = dict(P=F(0, 0.80, 0), s1=d(90), s2=d(90), head=d(90),
+             wrists=sym(0.03, 0.80, 0.22), arm_poles=sym(-1, 0, 1),
+             hands=sym(0.1, -1, 0),
+             ankles=[F(0.5, 0.067, 0.11), F(-0.5, 0.067, -0.11)],
+             leg_poles=[F(1, 0, 0), F(1, 0, 0)],
+             toes=[F(0.67, 0.02, 0.12), F(-0.4, 0.02, -0.27)],
+             soles="down", view=(55, 8))
+    b = dict(a, P=F(0, 0.68, 0), s2=d(93), head=d(95),
+             wrists=sym(0.04, 1.72, 0.09), hands=sym(0, 1, 0),
+             ankles=[F(0.55, 0.067, 0.11), F(-0.55, 0.067, -0.11)],
+             toes=[F(0.72, 0.02, 0.12), F(-0.45, 0.02, -0.27)])
+    k = ease(t)
+    out = mix(a, b, k)
+    # Arms sweep up out to the sides, not through the body.
+    out["wrists"] = [bez(a["wrists"][i], F(0.1, 1.3, 0.55 * (1 - 2 * i)),
+                         b["wrists"][i], k) for i in range(2)]
+    return out
+
+
+def side_bend(t):
+    lean = lerp(-1, 1, ease(t))
+    reach = F(0, 1.70 - 0.1 * abs(lean), 0.45 * lean)
+    return dict(P=F(0, 0.834, 0), s1=d(90, 16 * lean), s2=d(90, 32 * lean),
+                head=d(90, 30 * lean),
+                wrists=[reach + F(0, 0, 0.06), reach - F(0, 0, 0.06)],
+                arm_poles=sym(-0.5, 0, 1), hands=sym(0, 1, 0),
+                view=(90, 6), **STAND_LEGS)
 
 
 def forward_fold(t):
-    return dict(char="f", P=F(0, 0.12, 0), s1=d(40), s2=d(14), head=d(-2),
-                wrists=sym(0.66, 0.12, 0.1), arm_poles=sym(0, -1, 0.5),
-                hands=sym(1, -0.2, 0),
-                ankles=sym(0.76, 0.07, 0.09), leg_poles=sym(0, 1, 0),
-                toes=sym(0.78, 0.25, 0.1), view=(18, 10))
-
-
-def cat_cow(t):
-    return dict(char="f", P=F(0, 0.42, 0),
-                s1=d(lerp(28, -6, t)), s2=d(lerp(-12, 22, t)),
-                head=d(lerp(-62, 22, t)),
-                wrists=sym(0.42, 0.04, 0.16), arm_poles=sym(-1, 0, 0),
-                hands=sym(1, 0, 0),
-                ankles=sym(-0.39, 0.06, 0.1), leg_poles=sym(1, -1, 0),
-                toes=sym(-0.56, 0.03, 0.1), view=(20, 10))
+    legs = dict(ankles=sym(0.76, 0.07, 0.09), leg_poles=sym(0, 1, 0),
+                toes=sym(0.78, 0.25, 0.1),
+                contacts=["Hips", "LeftUpLeg", "RightUpLeg", "LeftLeg",
+                          "RightLeg"])
+    a = dict(P=F(0, 0.12, 0), s1=d(88), s2=d(92), head=d(88),
+             wrists=sym(0.3, 0.2, 0.12), arm_poles=sym(-1, 0, 0.5),
+             hands=sym(1, -0.4, 0), view=(18, 10), **legs)
+    b = dict(a, s1=d(40), s2=d(14), head=d(-2),
+             wrists=sym(0.66, 0.12, 0.1), arm_poles=sym(0, -1, 0.5),
+             hands=sym(1, -0.2, 0))
+    return mix(a, b, ease(t))
 
 
 def child_pose(t):
-    return dict(char="f", P=F(0, 0.20, 0), s1=d(-4), s2=d(-24), head=d(-55),
-                wrists=sym(0.86, 0.04, 0.14), arm_poles=sym(0, 1, 0.2),
-                hands=sym(1, 0, 0),
-                ankles=sym(-0.03, 0.05, 0.09), leg_poles=sym(1, -0.2, 0),
-                toes=sym(-0.2, 0.03, 0.08), view=(22, 12))
+    knees = dict(ankles=sym(-0.03, 0.05, 0.09), leg_poles=sym(1, -0.2, 0),
+                 toes=sym(-0.2, 0.03, 0.08), soles="up")
+    a = dict(P=F(0, 0.20, 0), s1=d(86), s2=d(90), head=d(88),
+             wrists=sym(0.3, 0.22, 0.12), arm_poles=sym(-1, 0, 0.3),
+             hands=sym(1, -0.4, 0), contacts=SHINS, view=(22, 12), **knees)
+    b = dict(a, s1=d(-4), s2=d(-24), head=d(-55),
+             wrists=sym(0.86, 0.035, 0.14), arm_poles=sym(0, 1, 0.2),
+             hands=sym(1, 0, 0),
+             contacts=SHINS + ["Head", "LeftHand", "RightHand",
+                               "LeftForeArm", "RightForeArm"])
+    k = ease(t)
+    out = mix(a, b, k)
+    out["wrists"] = [bez(a["wrists"][i], F(0.65, 0.4, 0.2 * (1 - 2 * i)),
+                         b["wrists"][i], k) for i in range(2)]
+    return out
 
 
 def cobra(t):
-    return dict(char="f", P=F(0, 0.10, 0), s1=d(10), s2=d(42), head=d(62),
-                wrists=sym(0.38, 0.04, 0.19), arm_poles=sym(-1, 0, 0.3),
-                hands=sym(1, 0, 0),
-                ankles=sym(-0.75, 0.06, 0.1), leg_poles=sym(0, -1, 0),
-                toes=sym(-0.9, 0.035, 0.1), view=(22, 10))
+    legs = dict(ankles=sym(-0.75, 0.06, 0.1), leg_poles=sym(0, -1, 0),
+                toes=sym(-0.9, 0.035, 0.1), soles="up")
+    floor = ["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"] + HANDS_FLOOR
+    a = dict(P=F(0, 0.10, 0), s1=d(2), s2=d(4), head=d(12),
+             wrists=sym(0.32, 0.035, 0.2), arm_poles=sym(-1, 0, 0.3),
+             hands=sym(1, 0, 0), contacts=floor + ["Hips", "Spine2"],
+             view=(22, 10), **legs)
+    b = dict(a, s1=d(10), s2=d(42), head=d(62),
+             wrists=sym(0.38, 0.035, 0.19), contacts=floor + ["Hips"])
+    return mix(a, b, ease(t))
 
 
-SUPINE = Vector((-1, 0, 0))  # lying on the back: the body's left is world right
+def cat_cow(t):
+    k = ease(t)
+    return dict(P=F(0, 0.42, 0),
+                s1=d(lerp(28, -6, k)), s2=d(lerp(-12, 22, k)),
+                head=d(lerp(-62, 22, k)),
+                wrists=sym(0.42, 0.035, 0.16), arm_poles=sym(-1, 0, 0),
+                hands=sym(1, 0, 0), contacts=SHINS + HANDS_FLOOR,
+                view=(20, 10), **ON_KNEES)
 
 
 def bridge(t):
-    up = 1 - t  # starts lifted, lowers, lifts again
-    return dict(char="f", side=SUPINE, P=F(0, lerp(0.10, 0.38, up), 0),
-                s1=d(lerp(-2, -32, up)), s2=d(lerp(0, -18, up)), head=d(-3),
-                wrists=sym(-0.05, 0.04, -0.22), arm_poles=sym(0, 1, 0),
-                hands=sym(-1, 0, 0),
+    up = ease(t)
+    arms = dict(wrists=sym(-0.05, 0.035, -0.22), arm_poles=sym(0, 1, 0),
+                hands=sym(-1, 0, 0))
+    floor = ["Head", "Spine2", "LeftFoot", "RightFoot", "LeftForeArm",
+             "RightForeArm"]
+    return dict(side=SUPINE, P=F(0, lerp(0.10, 0.38, up), 0),
+                # Lifted: the chest slopes down to the shoulders, and the head
+                # lies flat on the mat with the chin toward the chest.
+                s1=d(lerp(-2, -32, up)), s2=d(lerp(0, -30, up)),
+                head=d(lerp(-3, 14, up)),
                 ankles=sym(-0.42, 0.07, -0.11), leg_poles=sym(0, 1, 0),
-                toes=sym(-0.25, 0.03, -0.11), view=(20, 14))
+                toes=sym(-0.25, 0.03, -0.11), soles="down",
+                contacts=floor + (["Hips"] if up < 0.5 else []),
+                view=(20, 14), **arms)
 
 
 def butterfly(t):
-    return dict(char="f", P=F(0, 0.12, 0), s1=d(86), s2=d(90), head=d(84),
+    k = 0.5 - 0.5 * math.cos(t * math.pi)  # knees float up, settle down
+    return dict(P=F(0, 0.12, 0), s1=d(86), s2=d(90), head=d(84),
                 wrists=sym(0.33, 0.12, 0.07), arm_poles=sym(0, -0.3, 1),
-                ankles=sym(0.30, 0.07, 0.04), leg_poles=sym(0.2, 0.3, 1),
-                toes=sym(0.42, 0.04, 0.02), view=(40, 16))
+                ankles=sym(0.30, 0.07, 0.04),
+                leg_poles=sym(0.2, lerp(0.8, 0.1, k), 1),
+                toes=sym(0.42, 0.04, 0.02),
+                contacts=["Hips", "LeftFoot", "RightFoot"], view=(40, 16))
+
+
+LYING = ["Head", "Spine2", "Hips", "LeftForeArm", "RightForeArm"]
 
 
 def supine_twist(t):
-    return dict(char="f", side=SUPINE, P=F(0, 0.10, 0), s1=d(0), s2=d(0),
-                head=d(0), face=F(0, 1, -0.6),
-                wrists=sym(0.40, 0.04, -0.56), arm_poles=sym(0, 1, 0),
-                hands=sym(0, 0, -1),
-                ankles=[F(-0.33, 0.12, 0.17), F(-0.31, 0.07, 0.24)],
-                leg_poles=[F(0.5, -0.1, 1), F(0.5, 0.1, 1)],
-                toes=[F(-0.47, 0.1, 0.2), F(-0.45, 0.05, 0.27)],
-                view=(28, 52))
+    arms = dict(wrists=sym(0.40, 0.035, -0.6), arm_poles=sym(0, -0.3, -1),
+                hands=sym(0, 0, -1))
+    a = dict(side=SUPINE, P=F(0, 0.0, 0), s1=d(0), s2=d(0), head=d(0),
+             contacts=LYING + HANDS_FLOOR, view=(28, 52), **arms, **KNEES_UP)
+    b = dict(a, face=F(0, 1, -0.6),
+             ankles=[F(-0.33, 0.12, 0.17), F(-0.31, 0.07, 0.24)],
+             leg_poles=[F(0.5, -0.1, 1), F(0.5, 0.1, 1)],
+             toes=[F(-0.47, 0.1, 0.2), F(-0.45, 0.05, 0.27)], soles=None)
+    return mix(a, b, ease(t))
 
 
 def legs_up_wall(t):
-    # The pelvis is set low; grounding lifts the body until the back
-    # rests on the mat, so it lies flat rather than hovering.
-    return dict(char="f", side=SUPINE, P=F(0, 0.0, 0), s1=d(0), s2=d(0),
-                head=d(-2), wrists=sym(0.12, 0.03, -0.62),
-                arm_poles=sym(0, -0.3, -1), hands=sym(0.2, 0, -1),
-                ankles=sym(-0.2, 0.76, -0.08), leg_poles=sym(-1, 0, 0),
-                toes=sym(-0.16, 0.94, -0.09), view=(20, 12))
+    arms = dict(wrists=sym(0.12, 0.03, -0.62), arm_poles=sym(0, -0.3, -1),
+                hands=sym(0.2, 0, -1))
+    a = dict(side=SUPINE, P=F(0, 0.0, 0), s1=d(0), s2=d(0), head=d(-2),
+             contacts=LYING + HANDS_FLOOR, view=(20, 12), **arms, **KNEES_UP)
+    b = dict(a, ankles=sym(-0.2, 0.76, -0.08), leg_poles=sym(-1, 0, 0),
+             toes=sym(-0.16, 0.94, -0.09), soles=None)
+    return mix(a, b, ease(t))
 
 
 def rest_pose(t):
-    return dict(char="f", side=SUPINE, P=F(0, 0.10, 0), s1=d(0), s2=d(0),
-                head=d(-2), wrists=sym(0.02, 0.04, -0.36),
-                arm_poles=sym(0, 1, 0), hands=sym(-1, 0, -0.3),
-                ankles=sym(-0.78, 0.07, -0.13), leg_poles=sym(0, 1, 0),
-                toes=sym(-0.8, 0.24, -0.22), view=(28, 44))
+    arms = dict(wrists=sym(0.02, 0.035, -0.38), arm_poles=sym(0, 1, 0),
+                hands=sym(-1, 0, -0.3))
+    a = dict(side=SUPINE, P=F(0, 0.0, 0), s1=d(0), s2=d(0), head=d(-2),
+             contacts=LYING + HANDS_FLOOR, view=(28, 44), **arms, **KNEES_UP)
+    b = dict(a, ankles=sym(-0.78, 0.07, -0.13), leg_poles=sym(0, 1, 0),
+             toes=sym(-0.8, 0.24, -0.22), soles=None,
+             contacts=LYING + HANDS_FLOOR + SHINS)
+    return mix(a, b, ease(t))
 
 
 def neck_release(t):
-    tilt = lerp(-34, 34, t)
-    return dict(char="m", P=F(0, 0.12, 0), s1=d(90), s2=d(90, tilt * 0.15),
+    tilt = lerp(-34, 34, ease(t))
+    return dict(P=F(0, 0.12, 0), s1=d(90), s2=d(90, tilt * 0.15),
                 head=d(90, tilt),
                 wrists=sym(0.21, 0.17, 0.27), arm_poles=sym(-0.3, 0.2, 1),
                 hands=sym(1, -0.3, 0), view=(90, 6), **CROSSED)
 
 
 def chest_opener(t):
-    return dict(char="m", P=F(0, 0.12, 0), s1=d(95), s2=d(102), head=d(100),
-                wrists=sym(-0.24, 0.24, 0.03), arm_poles=sym(-0.3, 0, 1),
-                hands=sym(0, -1, 0), view=(20, 8), **CROSSED)
+    a = dict(P=F(0, 0.12, 0), s1=d(90), s2=d(90), head=d(90),
+             wrists=sym(0.21, 0.17, 0.27), arm_poles=sym(-0.3, 0.2, 1),
+             hands=sym(1, -0.3, 0), view=(20, 8), **CROSSED)
+    b = dict(a, s1=d(95), s2=d(102), head=d(100),
+             wrists=sym(-0.24, 0.24, 0.03), arm_poles=sym(-0.3, 0, 1),
+             hands=sym(0, -1, 0))
+    k = ease(t)
+    out = mix(a, b, k)
+    out["wrists"] = [bez(a["wrists"][i], F(0, 0.3, 0.42 * (1 - 2 * i)),
+                         b["wrists"][i], k) for i in range(2)]
+    return out
 
 
 def seated_twist(t):
-    turn = math.radians(-35)  # chest turns to the right
-    chest_side = Vector((math.cos(turn), -math.sin(turn), 0))
-    return dict(char="m", P=F(0, 0.12, 0), s1=d(90), s2=d(90), head=d(90),
-                chest_side=chest_side,
-                face=Vector((math.sin(turn), -math.cos(turn), 0)) * -1,
-                wrists=[F(0.18, 0.27, -0.14), F(-0.22, 0.08, -0.2)],
-                arm_poles=[F(0.5, 0, 1), F(-1, 0, -0.5)],
+    k = ease(t)
+    turn = math.radians(-35 * k)  # the chest turns to the right
+    a_w = sym(0.21, 0.17, 0.27)
+    b_w = [F(0.18, 0.27, -0.14), F(-0.22, 0.08, -0.2)]
+    wrists = [bez(a_w[0], F(0.3, 0.3, 0.05), b_w[0], k),
+              bez(a_w[1], F(0.0, 0.15, -0.4), b_w[1], k)]
+    return dict(P=F(0, 0.12, 0), s1=d(90), s2=d(90), head=d(90),
+                chest_side=Vector((math.cos(turn), -math.sin(turn), 0)),
+                face=Vector((-math.sin(turn), math.cos(turn), 0)) * -1,
+                wrists=wrists,
+                arm_poles=[F(0.5, 0, 1).lerp(F(-0.3, 0.2, 1), 1 - k),
+                           F(-1, 0, -0.5).lerp(F(-0.3, 0.2, -1), 1 - k)],
                 view=(60, 10), **CROSSED)
 
 
-def side_bend(t):
-    lean = lerp(-1, 1, t)
-    reach = F(0, 1.70 - 0.1 * abs(lean), 0.45 * lean)
-    return dict(char="m", P=F(0, 0.834, 0), s1=d(90, 16 * lean),
-                s2=d(90, 32 * lean), head=d(90, 30 * lean),
-                wrists=[reach + F(0, 0, 0.06), reach - F(0, 0, 0.06)],
-                arm_poles=sym(-0.5, 0, 1), hands=sym(0, 1, 0),
-                view=(90, 6), **STAND_LEGS)
-
-
-def warrior_pose(t):
-    return dict(char="m", P=F(0, 0.68, 0), s1=d(90), s2=d(93), head=d(95),
-                wrists=sym(0.04, 1.72, 0.09), arm_poles=sym(-1, 0, 1),
-                hands=sym(0, 1, 0),
-                ankles=[F(0.55, 0.067, 0.11), F(-0.55, 0.067, -0.11)],
-                leg_poles=[F(1, 0, 0), F(1, 0, 0)],
-                toes=[F(0.72, 0.02, 0.12), F(-0.45, 0.02, -0.27)],
-                view=(55, 8))
-
-
-STATIC = {
+POSES = {
     "mountain_pose": mountain, "forward_fold": forward_fold,
     "child_pose": child_pose, "cobra": cobra, "butterfly": butterfly,
     "supine_twist": supine_twist, "legs_up_wall": legs_up_wall,
     "rest_pose": rest_pose, "chest_opener": chest_opener,
     "warrior_pose": warrior_pose, "seated_twist": seated_twist,
+    "cat_cow": cat_cow, "bridge": bridge, "neck_release": neck_release,
+    "side_bend": side_bend,
 }
-MOVES = {"cat_cow": cat_cow, "bridge": bridge, "neck_release": neck_release,
-         "side_bend": side_bend}
+STATIC = POSES  # every pose is shown in motion
+MOVES = {}
 
 
 # ---------- scene ----------
@@ -368,7 +469,13 @@ class Rig:
         side = spec.get("side", Vector((1, 0, 0)))
         chest_side = spec.get("chest_side", side)
         s1, s2, hd = spec["s1"], spec["s2"], spec["head"]
-        P = spec["P"] * scale
+        dz, a1, a2, dw, da = spec.get("adj", (0.0,) * 5)
+        # The solver's small corrections: pelvis height, and how much the
+        # lower and upper spine bend, about the body's side-to-side axis.
+        s1 = Matrix.Rotation(math.radians(a1), 3, side) @ s1
+        s2 = Matrix.Rotation(math.radians(a1 + a2), 3, chest_side) @ s2
+        hd = Matrix.Rotation(math.radians(a1 + a2), 3, chest_side) @ hd
+        P = spec["P"] * scale + Vector((0, 0, dz))
         hips = self.pb["Hips"]
         M = hips.matrix.copy()
         M.translation = P
@@ -390,15 +497,29 @@ class Rig:
         k = scale
         hands = spec.get("hands", [None, None])
         for i, s in enumerate(("Left", "Right")):
+            wrist = spec["wrists"][i] * k
+            if wrist.z < 0.12:  # a hand on the floor: the solver may raise it
+                wrist = wrist + Vector((0, 0, dw))
             self.limb(f"{s}Arm", f"{s}ForeArm", f"{s}Hand",
-                      spec["wrists"][i] * k, spec["arm_poles"][i],
+                      wrist, spec["arm_poles"][i],
                       hands[i], Vector((0, 1, 0)))
             ankle = spec["ankles"][i] * k
+            if ankle.z < 0.15:  # likewise a foot or shin on the floor
+                ankle = ankle + Vector((0, 0, da))
             n_rest, n_new = self.limb(f"{s}UpLeg", f"{s}Leg", f"{s}Foot", ankle,
                                       spec["leg_poles"][i], None,
                                       Vector((0, -1, 0)))
             toe = spec["toes"][i] * k
-            self.aim(f"{s}Foot", toe - self.head(f"{s}Foot"), n_rest, n_new)
+            soles = spec.get("soles")
+            if soles in ("down", "up"):
+                # A foot on the floor keeps its sole flat (down), or for
+                # kneeling and lying face down, the top of the foot (up).
+                down = Vector((0, 0, -1))
+                self.aim(f"{s}Foot", toe - self.head(f"{s}Foot"), down,
+                         down if soles == "down" else -down)
+            else:
+                self.aim(f"{s}Foot", toe - self.head(f"{s}Foot"), n_rest,
+                         n_new)
 
     def ground(self):
         dg = bpy.context.evaluated_depsgraph_get()
@@ -413,6 +534,65 @@ class Rig:
         self.arm.location.z -= pts[:, 2].min()
         bpy.context.view_layer.update()
         return pts - np.array([0, 0, pts[:, 2].min()])
+
+
+def contact_groups(body):
+    """Vertex indices for each bone, from the skin weights (a hand includes
+    its fingers)."""
+    n = len(body.data.vertices)
+    names = {g.index: g.name for g in body.vertex_groups}
+    groups = {}
+    for v in body.data.vertices:
+        for g in v.groups:
+            if g.weight >= 0.5:
+                name = names[g.group]
+                for key in ("LeftHand", "RightHand"):
+                    if name.startswith(key):
+                        name = key
+                groups.setdefault(name, []).append(v.index)
+    return {k: np.array(v) for k, v in groups.items()}, n
+
+
+def solve(rig, spec, scale, groups, start):
+    """Moves the pelvis and bends the spine a little until every body part
+    in spec["contacts"] rests on the floor."""
+    contacts = spec.get("contacts") or []
+    if not contacts:
+        rig.pose(spec, scale)
+        return (0.0,) * 5, rig.ground()
+    idx = [groups[c] for c in contacts if c in groups]
+
+    def cost(x):
+        rig.pose(dict(spec, adj=tuple(x)), scale)
+        pts = rig.ground()
+        c = sum(float(pts[i, 2].min()) ** 2 for i in idx)
+        c += 2e-6 * (x[1] ** 2 + x[2] ** 2)
+        c += 1e-5 * sum((a - b) ** 2 for a, b in zip(x[1:3], start[1:3]))
+        c += 1e-3 * (x[3] ** 2 + x[4] ** 2)
+        return c
+
+    x = list(start)
+    best = cost(x)
+    steps = [0.06, 8.0, 8.0, 0.03, 0.03]
+    limits = [(-0.3, 0.3), (-30, 30), (-30, 30), (-0.04, 0.15), (-0.04, 0.15)]
+    while steps[0] > 0.003:
+        improved = False
+        for j in range(5):
+            for sgn in (1, -1):
+                y = list(x)
+                y[j] = min(max(y[j] + sgn * steps[j], limits[j][0]),
+                           limits[j][1])
+                c = cost(y)
+                if c < best - 1e-9:
+                    best, x, improved = c, y, True
+        if not improved:
+            steps = [st / 2 for st in steps]
+    rig.pose(dict(spec, adj=tuple(x)), scale)
+    pts = rig.ground()
+    gaps = {c: round(float(pts[groups[c], 2].min()), 3)
+            for c in contacts if c in groups}
+    print("SOLVED", [round(v, 3) for v in x], gaps, flush=True)
+    return tuple(x), pts
 
 
 def camera_for(cam, pts_list, view):
@@ -450,20 +630,22 @@ def place_mat(mat, pts_list):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     glb, out = argv[:2]
-    wanted = argv[2:] or [*STATIC, *MOVES]
+    wanted = argv[2:] or list(POSES)
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cam, mat = setup_scene()
     rig = Rig(*load(glb))
+    groups, _ = contact_groups(rig.body)
     scale = 1.66 / 1.60
     for name in wanted:
-        fn = STATIC.get(name) or MOVES[name]
-        n = 1 if name in STATIC else FRAMES
+        fn = POSES[name]
+        n = int(os.environ.get("FRAMES", FRAMES))
         specs = [fn(i / max(n - 1, 1)) for i in range(n)]
-        pts = []
-        for s in specs:
-            rig.pose(s, scale)
-            pts.append(rig.ground())
+        pts, adj = [], (0.0,) * 5
+        for i, s in enumerate(specs):
+            adj, p = solve(rig, s, scale, groups, adj)
+            specs[i] = dict(s, adj=adj)
+            pts.append(p)
         camera_for(cam, pts, specs[0]["view"])
         place_mat(mat, pts)
         for i, s in enumerate(specs):

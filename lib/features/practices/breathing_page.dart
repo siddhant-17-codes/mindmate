@@ -75,8 +75,8 @@ class BreathView extends StatelessWidget {
   }
 }
 
-/// Plays a soft tone and a light buzz each time the breath changes, so it
-/// can be followed with eyes closed.
+/// Plays the sound of the breath and a light buzz each time the breath
+/// changes, so it can be followed with eyes closed.
 class BreathCues {
   BreathCues(this.sound);
   final SoundPlayer sound;
@@ -91,14 +91,7 @@ class BreathCues {
     _last = step;
     HapticFeedback.lightImpact();
     if (!tones) return;
-    switch (steps[step].move) {
-      case BreathMove.inhale || BreathMove.topUp:
-        sound.cue(inhale: true);
-      case BreathMove.exhale:
-        sound.cue(inhale: false);
-      case BreathMove.hold:
-        break;
-    }
+    sound.breath(steps[step].move, steps[step].seconds);
   }
 }
 
@@ -241,7 +234,7 @@ class _BreathingPageState extends ConsumerState<BreathingPage>
                               onTap: () => setState(() => _easy = !_easy),
                             ),
                             SmallChip(
-                              label: 'Tones',
+                              label: 'Breath sound',
                               icon: _cues.tones
                                   ? Icons.volume_up_rounded
                                   : Icons.volume_off_rounded,

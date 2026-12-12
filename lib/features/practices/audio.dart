@@ -194,8 +194,9 @@ abstract interface class SoundPlayer {
   /// A single soft bowl strike.
   Future<void> chime();
 
-  /// The soft rising (breathe in) or falling (breathe out) tone.
-  Future<void> cue({required bool inhale});
+  /// The sound of one breath: in through the nose, the short extra sip of
+  /// the calm sigh, or out through the mouth, lasting about [seconds].
+  Future<void> breath(BreathMove move, double seconds);
 }
 
 /// MindMate's music player: one track at a time from [tracks], a nature
@@ -392,9 +393,11 @@ class MusicController extends ChangeNotifier implements SoundPlayer {
   Future<void> chime() => _safe(() => _audio.oneShot('sounds/chime.m4a', 0.7));
 
   @override
-  Future<void> cue({required bool inhale}) => _safe(
-    () => _audio.oneShot('sounds/${inhale ? 'cue_in' : 'cue_out'}.m4a', 0.5),
-  );
+  Future<void> breath(BreathMove move, double seconds) {
+    final file = breathSound(move, seconds);
+    if (file == null) return Future.value();
+    return _safe(() => _audio.oneShot('sounds/$file.m4a', 0.75));
+  }
 
   @override
   void dispose() {
@@ -405,6 +408,26 @@ class MusicController extends ChangeNotifier implements SoundPlayer {
     }
     super.dispose();
   }
+}
+
+/// The breath sound file for a step (assets/sounds, made by
+/// tools/sounds/make_sounds.py): the recorded length nearest to [seconds].
+/// None for a hold, which is silent.
+String? breathSound(BreathMove move, double seconds) {
+  int nearest(List<double> lengths) {
+    var best = lengths.first;
+    for (final l in lengths) {
+      if ((l - seconds).abs() < (best - seconds).abs()) best = l;
+    }
+    return (best * 10).round();
+  }
+
+  return switch (move) {
+    BreathMove.inhale => 'breath_in_${nearest(const [1.5, 2, 3, 4])}',
+    BreathMove.topUp => 'breath_sip',
+    BreathMove.exhale => 'breath_out_${nearest(const [3, 4, 4.5, 5, 6])}',
+    BreathMove.hold => null,
+  };
 }
 
 final musicProvider = ChangeNotifierProvider<MusicController>(

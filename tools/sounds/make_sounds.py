@@ -208,6 +208,35 @@ def cue(f0, f1, seconds):
     return norm(x * env, 0.6)
 
 
+def breath(seconds, inhale, sip=False):
+    """A natural breath, made from air noise shaped the way a breath sounds:
+    breathing in through the nose is lighter and higher, with the airflow
+    building then easing; breathing out through the mouth is a softer,
+    lower "haaa" that starts full and slowly fades. [sip] is the short
+    extra breath in of the calm sigh."""
+    n = int(seconds * RATE)
+    t = np.linspace(0, 1, n)
+    noise = pink(n) + 0.35 * white(n)
+    if inhale:
+        air = filt(noise, "bandpass", [700, 5200], order=2)
+        body = filt(noise, "bandpass", [1800, 3200], order=2)  # nasal hiss
+        x = norm(air) + 0.55 * norm(body)
+        rise = 0.35 if sip else 0.6
+        env = np.where(t < rise, np.sin(np.pi / 2 * t / rise) ** 1.6,
+                       np.cos(np.pi / 2 * (t - rise) / (1 - rise)) ** 1.2)
+    else:
+        air = filt(noise, "bandpass", [180, 2200], order=2)
+        breathy = filt(noise, "bandpass", [600, 1400], order=2)  # soft "haa"
+        x = norm(air) + 0.6 * norm(breathy)
+        env = np.minimum(1, t / 0.08) * (1 - t) ** 1.4
+    # The flow of air is never perfectly steady.
+    wobble = 1 + 0.12 * filt(white(n), "lowpass", 6)
+    x = x * env * np.clip(wobble / (np.abs(wobble).max() + 1e-9), 0.6, 1)
+    fade = int(0.03 * RATE)
+    x[-fade:] *= np.linspace(1, 0, fade)
+    return norm(x, 0.6)
+
+
 # ---------- saving ----------
 
 
@@ -259,13 +288,19 @@ def main():
         "drone": (lambda: drone(60), False),
         "bowls": (lambda: bowls(72), False),
         "chime": (chime, False),
-        "cue_in": (lambda: cue(349.23, 523.25, 1.1), False),
-        "cue_out": (lambda: cue(523.25, 349.23, 1.4), False),
     }
+    # Breath sounds, one for each step length the breathing patterns use.
+    for secs in (1.5, 2, 3, 4):
+        sounds[f"breath_in_{int(secs * 10)}"] = (
+            lambda secs=secs: breath(secs, inhale=True), True)
+    for secs in (3, 4, 4.5, 5, 6):
+        sounds[f"breath_out_{int(secs * 10)}"] = (
+            lambda secs=secs: breath(secs, inhale=False), True)
+    sounds["breath_sip"] = (lambda: breath(1, inhale=True, sip=True), True)
     for name in sys.argv[1:] or list(sounds):
         make, noisy = sounds[name]
         save(name, stereo(make, noisy),
-             -18.0 if name == "chime" else -24.0 if name.startswith("cue")
+             -18.0 if name == "chime" else -23.0 if name.startswith("breath")
              else -20.0)
 
 

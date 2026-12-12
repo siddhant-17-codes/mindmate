@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
-/// A pose as a 3D figure (assets/poses, rendered by tools/poses/poses.py).
-/// Held poses are a single picture. Movements (cat-cow, bridge, neck
-/// release, side bend) are a strip of [frames] pictures that play forward
-/// and back, one way per breath, blending between frames so it is smooth.
+/// A pose as a 3D mannequin in motion (assets/poses, rendered by
+/// tools/poses/blender_poses.py). Each is a strip of [frames] pictures,
+/// blended so it plays smoothly. A held pose moves into the pose, holds it,
+/// and comes back out; a movement (cat-cow) goes between its two ends, one
+/// way per breath. Stopped, it shows the pose itself (the last frame).
 class PoseImage extends StatefulWidget {
   const PoseImage({
     super.key,
@@ -28,7 +29,7 @@ class PoseImage extends StatefulWidget {
   /// For the left side of a two-sided pose.
   final bool mirrored;
 
-  static const frames = 10;
+  static const frames = 8;
 
   static String assetFor(String pose) => 'assets/poses/$pose.webp';
 
@@ -47,6 +48,8 @@ class _PoseImageState extends State<PoseImage>
 
   bool get _moves => practiceById(widget.pose)?.moves ?? false;
 
+  bool get _known => practiceById(widget.pose) != null;
+
   @override
   void initState() {
     super.initState();
@@ -60,7 +63,7 @@ class _PoseImageState extends State<PoseImage>
   }
 
   void _sync() {
-    final animate = _moves && widget.playing;
+    final animate = _known && widget.playing;
     if (animate && !_loop.isAnimating) {
       _loop.repeat();
     } else if (!animate && _loop.isAnimating) {
@@ -79,41 +82,46 @@ class _PoseImageState extends State<PoseImage>
     final s = widget.size;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final asset = PoseImage.assetFor(widget.pose);
-    Widget child;
-    if (!_moves) {
-      child = Image.asset(
-        asset,
-        width: s,
-        height: s,
-        cacheWidth: (s * dpr).clamp(48, 360).round(),
-        filterQuality: FilterQuality.medium,
-      );
-    } else {
-      final still = MediaQuery.of(context).disableAnimations;
-      child = AnimatedBuilder(
-        animation: _loop,
-        builder: (context, _) {
-          // Forward then back: 0 → 1 → 0 over one loop, eased.
+    final still = MediaQuery.of(context).disableAnimations;
+    const last = PoseImage.frames - 1;
+    final Widget child = AnimatedBuilder(
+      animation: _loop,
+      builder: (context, _) {
+        double f;
+        if (still || !_loop.isAnimating) {
+          f = last.toDouble();
+        } else {
           final t = _loop.value;
-          var x = t < 0.5 ? t * 2 : 2 - t * 2;
-          x = Curves.easeInOut.transform(x);
-          final f = still ? 0.0 : x * (PoseImage.frames - 1);
-          final a = f.floor().clamp(0, PoseImage.frames - 1);
-          final b = (a + 1).clamp(0, PoseImage.frames - 1);
-          final mix = f - a;
-          return Stack(
-            children: [
-              _frame(asset, a, s, dpr, 1),
-              if (mix > 0.01) _frame(asset, b, s, dpr, mix),
-            ],
-          );
-        },
-      );
-    }
+          double x;
+          if (_moves) {
+            // Forward then back, one way per breath.
+            x = t < 0.5 ? t * 2 : 2 - t * 2;
+          } else {
+            // Into the pose, hold it, back out.
+            x = t < 0.35
+                ? t / 0.35
+                : t < 0.65
+                ? 1.0
+                : (1 - t) / 0.35;
+          }
+          f = Curves.easeInOut.transform(x.clamp(0.0, 1.0)) * last;
+        }
+        final a = f.floor().clamp(0, last);
+        final b = (a + 1).clamp(0, last);
+        final mix = f - a;
+        return Stack(
+          children: [
+            _frame(asset, a, s, dpr, 1),
+            if (mix > 0.01) _frame(asset, b, s, dpr, mix),
+          ],
+        );
+      },
+    );
+    Widget out = child;
     if (widget.mirrored) {
-      child = Transform.flip(flipX: true, child: child);
+      out = Transform.flip(flipX: true, child: out);
     }
-    return ExcludeSemantics(child: SizedBox.square(dimension: s, child: child));
+    return ExcludeSemantics(child: SizedBox.square(dimension: s, child: out));
   }
 
   Widget _frame(String asset, int i, double s, double dpr, double opacity) {

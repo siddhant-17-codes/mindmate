@@ -65,7 +65,7 @@ extension BreathHowTo on BreathPattern {
           'too long, switch on Easier pace.',
     _ =>
       'Follow the moon: it grows as you breathe in and shrinks as you '
-          'breathe out. Close your eyes if you like; the tones will guide you.',
+          'breathe out. Close your eyes if you like; the sound of the breath will guide you.',
   };
 }
 
