@@ -196,6 +196,7 @@ class _MovePageState extends ConsumerState<MovePage>
                   child: PoseImage(
                     pose: flow ? p.flow.first.pose : p.id,
                     size: 260,
+                    playing: !_finishing,
                   ),
                 ),
               ),

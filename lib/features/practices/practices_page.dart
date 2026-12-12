@@ -378,7 +378,7 @@ class _MusicShelf extends ConsumerWidget {
     final c = MmColors.of(context);
     final music = ref.watch(musicProvider);
     return SizedBox(
-      height: 196,
+      height: 210,
       child: ListView(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
@@ -548,9 +548,12 @@ class _BreathRow extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      practice.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    Flexible(
+                      child: Text(
+                        practice.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                     if (b.harder) ...[
                       const SizedBox(width: 8),

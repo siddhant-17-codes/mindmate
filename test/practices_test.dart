@@ -97,6 +97,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Opens [page], which starts running at once, without settling (that
+  /// would run the whole session).
+  Future<void> pushRunning(WidgetTester tester, Widget page) async {
+    await show(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => page)),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   /// Starts a timed session: taps [f] and lets one frame pass, without
   /// settling (settling would run the whole session).
   Future<void> start(WidgetTester tester, Finder f) async {
@@ -237,11 +257,10 @@ void main() {
 
     testWidgets('the next track plays when one ends', (tester) async {
       await show(tester, PracticesPage(now: _now));
-      await tapVisible(tester, find.text('Deep focus'));
+      await tapVisible(tester, find.text('Moonlit piano'));
       audio.complete();
       await tester.pump();
-      final i = tracks.indexWhere((t) => t.id == 'deep_focus');
-      expect(audio.calls.last, 'music music/${tracks[i + 1].id}.m4a');
+      expect(audio.calls.last, 'music music/${tracks[1].id}.m4a');
       await leave(tester);
     });
 
@@ -286,7 +305,7 @@ void main() {
     });
 
     testWidgets('panic starts at once, with help a tap away', (tester) async {
-      await showPushed(tester, MomentPage(moment: momentById('panic')!));
+      await pushRunning(tester, MomentPage(moment: momentById('panic')!));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Breathe out long'), findsOneWidget);
       expect(audio.calls, contains('layer sounds/ocean.m4a'));
@@ -317,12 +336,12 @@ void main() {
     testWidgets('starts at once with three seconds to get ready', (
       tester,
     ) async {
-      await showPushed(
+      await pushRunning(
         tester,
         BreathingPage(practice: practiceById('calm_sigh')!),
       );
       expect(find.text('Get ready… 3'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 3200));
+      await tester.pump(const Duration(milliseconds: 2800));
       expect(find.text('Breathe in through your nose'), findsOneWidget);
       expect(audio.calls, contains('shot sounds/cue_in.m4a'));
       await tester.pump(const Duration(seconds: 3));
@@ -345,7 +364,7 @@ void main() {
     });
 
     testWidgets('explains why it works', (tester) async {
-      await showPushed(
+      await pushRunning(
         tester,
         BreathingPage(practice: practiceById('slow_breathing')!),
       );
@@ -360,9 +379,10 @@ void main() {
     testWidgets('a pose shows how, then plays with a countdown', (
       tester,
     ) async {
-      await showPushed(tester, MovePage(practice: practiceById('cat_cow')!));
+      await pushRunning(tester, MovePage(practice: practiceById('cat_cow')!));
       expect(find.text('How to do it'), findsOneWidget);
-      await start(tester, find.text('Start · 45 sec'));
+      await tester.tap(find.text('Start · 45 sec'));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Cat–cow'), findsWidgets);
       expect(find.text('Last pose. Breathe slowly.'), findsOneWidget);

@@ -102,8 +102,14 @@ class _MomentPageState extends ConsumerState<MomentPage>
       }
       _lastStep = i;
       _cues.reset();
-      // Writing has no clock: it waits until the person is done.
-      if (m.steps[i].kind == MomentStepKind.write) _clock.stop();
+      // Writing has no clock: it waits until the person is done. (Stopped
+      // just after this tick, so it also holds when the session starts on
+      // a writing step.)
+      if (m.steps[i].kind == MomentStepKind.write) {
+        Future.microtask(() {
+          if (mounted) setState(_clock.stop);
+        });
+      }
       setState(() {});
     }
     final s = m.steps[i];

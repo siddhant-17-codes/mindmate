@@ -186,7 +186,9 @@ void main() {
 
   Future<void> open(WidgetTester t) async {
     await t.tap(find.text('open'));
-    await t.pumpAndSettle();
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
   }
 
   testWidgets(
@@ -293,7 +295,7 @@ void main() {
   testWidgets(
     'screenshot: move setup',
     (t) => shoot(t, 'move_setup', pushed(MovePage(practice: practiceById('cat_cow')!)), height: 2000,
-        before: () => open(t)),
+        settle: false, before: () => open(t)),
   );
   testWidgets(
     'screenshot: move session',
@@ -301,8 +303,6 @@ void main() {
         settle: false,
         before: () async {
           await open(t);
-          await t.ensureVisible(find.text('Start flow'));
-          await t.pumpAndSettle();
           await t.tap(find.text('Start flow'));
           await t.pump(const Duration(seconds: 62));
         }),
