@@ -22,7 +22,7 @@ class WelcomePage extends StatelessWidget {
             body: Column(
               children: [
                 SkyHeader(
-                  height: height * 0.46,
+                  height: height * 0.38,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -31,7 +31,7 @@ class WelcomePage extends StatelessWidget {
                         children: [ThemeSwitch()],
                       ),
                       const Spacer(),
-                      const Center(child: MmLogo(size: 132)),
+                      const Center(child: MmLogo(size: 116)),
                       const Spacer(),
                     ],
                   ),
@@ -39,45 +39,54 @@ class WelcomePage extends StatelessWidget {
                 Expanded(
                   child: SafeArea(
                     top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const MmBrand(size: 28),
-                          const SizedBox(height: 16),
-                          Text(
-                            'A calm place for your mind.',
-                            style: text.headlineMedium,
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: box.maxHeight - 28,
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Check in each day, notice your patterns, and talk '
-                            'to Irene when you need to.',
-                            style: TextStyle(
-                              color: c.muted,
-                              fontSize: 15,
-                              height: 1.45,
+                          child: IntrinsicHeight(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                  const MmBrand(size: 28),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'A calm place for your mind.',
+                                    style: text.headlineMedium,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    'Check in each day, notice your patterns, and talk '
+                                    'to Irene when you need to.',
+                                    style: TextStyle(
+                                      color: c.muted,
+                                      fontSize: 15,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  MmButton.primary(
+                                    label: 'Get started',
+                                    onPressed: () => Nav.push('/sign-up'),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  MmButton.secondary(
+                                    label: 'I already have an account',
+                                    onPressed: () => Nav.push('/log-in'),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Irene is an AI companion, not a person. MindMate '
+                                    'does not replace professional care.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(color: c.faint, fontSize: 12),
+                                  ),
+                              ],
                             ),
                           ),
-                          const Spacer(),
-                          MmButton.primary(
-                            label: 'Get started',
-                            onPressed: () => Nav.push('/sign-up'),
-                          ),
-                          const SizedBox(height: 12),
-                          MmButton.secondary(
-                            label: 'I already have an account',
-                            onPressed: () => Nav.push('/log-in'),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Irene is an AI companion, not a person. MindMate '
-                            'does not replace professional care.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: c.faint, fontSize: 12),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
