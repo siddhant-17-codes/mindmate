@@ -7,6 +7,7 @@ import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/nav.dart';
 import '../../app/theme/mm_colors.dart';
+import '../../app/theme/mm_theme.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
 import '../../ui/moon_phase.dart';
@@ -194,10 +195,10 @@ List<List<DateTime>> _fourWeeks(DateTime today) {
   ];
 }
 
-/// "16–22 Nov", or "28 Nov – 4 Dec" across months.
+/// "16–22 Nov", or "28 Nov–4 Dec" across months.
 String weekRange(DateTime from, DateTime to) => from.month == to.month
     ? '${from.day}–${DateFormat('d MMM').format(to)}'
-    : '${DateFormat('d MMM').format(from)} – ${DateFormat('d MMM').format(to)}';
+    : '${DateFormat('d MMM').format(from)}–${DateFormat('d MMM').format(to)}';
 
 /// The last 28 days as moons, a week per row with its dates. Tap a day to
 /// see what was saved.
@@ -213,7 +214,7 @@ class _Month extends StatelessWidget {
     final byDay = {for (final x in checkins) x.day: x};
     final weeks = _fourWeeks(today);
     final todayKey = checkinDay(today);
-    const labelWidth = 74.0;
+    const labelWidth = 76.0;
     Widget cell(Widget child) => Expanded(child: Center(child: child));
     return _Section(
       title: 'Mood calendar',
@@ -245,7 +246,10 @@ class _Month extends StatelessWidget {
                     width: labelWidth,
                     child: Text(
                       weekRange(week.first, week.last),
-                      style: TextStyle(fontSize: 11, color: c.muted),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: TextStyle(fontSize: 10.5, color: c.muted),
                     ),
                   ),
                   for (final d in week)
@@ -418,7 +422,11 @@ class _MoodChart extends StatelessWidget {
               painter: _ChartPainter(
                 moods: moods,
                 colors: c,
-                labelStyle: TextStyle(fontSize: 10, color: c.faint),
+                labelStyle: TextStyle(
+                  fontFamily: MmTheme.sans,
+                  fontSize: 10,
+                  color: c.faint,
+                ),
                 dates: [
                   for (final w in weeks) DateFormat('d MMM').format(w.first),
                 ],

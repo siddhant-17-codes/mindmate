@@ -145,6 +145,8 @@ void main() {
       await tester.tap(find.text('Check on me').first);
       await tester.pumpAndSettle();
       expect(find.text('Send on WhatsApp'), findsOneWidget);
+      await tester.ensureVisible(find.text('Send on WhatsApp'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Send on WhatsApp'));
       await tester.pumpAndSettle();
       expect(launched.single.host, 'wa.me');
@@ -224,6 +226,8 @@ void main() {
       expect(find.text('Check on me'), findsOneWidget);
       await tester.tap(find.text('Didi'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Send by SMS'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Send by SMS'));
       await tester.pumpAndSettle();
       expect(launched.single.scheme, 'sms');
@@ -267,7 +271,8 @@ void main() {
       await show(tester, const MePage());
       await tester.tap(find.text('Rakesh'));
       await tester.pumpAndSettle();
-      expect(find.text('+91 •••••• 3210 · WhatsApp'), findsOneWidget);
+      expect(find.text('+91 •••••• 3210'), findsOneWidget);
+      expect(find.text('Messages go by WhatsApp'), findsOneWidget);
       // The full number is not shown on the sheet.
       expect(find.textContaining('9876543210'), findsNothing);
 
@@ -338,7 +343,7 @@ void main() {
       );
       expect(
         weekRange(DateTime(2026, 11, 28), DateTime(2026, 12, 4)),
-        '28 Nov – 4 Dec',
+        '28 Nov–4 Dec',
       );
     });
 

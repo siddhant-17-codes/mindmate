@@ -478,12 +478,15 @@ class _Option extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  size: 20,
-                  color: selected ? c.accent : c.faint,
-                ),
+                // Channel options are short; their border shows the choice.
+                if (icon == null) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    selected ? Icons.check_circle : Icons.circle_outlined,
+                    size: 20,
+                    color: selected ? c.accent : c.faint,
+                  ),
+                ],
               ],
             ),
           ),
@@ -515,8 +518,12 @@ class _PersonHeader extends StatelessWidget {
               Text(person.name, style: text.headlineSmall),
               const SizedBox(height: 2),
               Text(
-                '${maskPhone(person.phone)} · ${person.channel.label}',
+                maskPhone(person.phone),
                 style: TextStyle(fontSize: 13, color: c.muted),
+              ),
+              Text(
+                'Messages go by ${person.channel.label}',
+                style: TextStyle(fontSize: 12, color: c.faint),
               ),
             ],
           ),
@@ -690,6 +697,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                 hintText: '98765 43210',
                 helperText: 'Outside India? Start with + and the country code.',
                 helperStyle: TextStyle(color: c.faint),
+                helperMaxLines: 2,
                 errorText: _phoneError,
                 errorMaxLines: 2,
               ),
