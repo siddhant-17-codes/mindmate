@@ -13,6 +13,7 @@ import 'package:mindmate/app/theme/theme_mode.dart';
 import 'package:mindmate/features/checkin/checkin_store.dart';
 import 'package:mindmate/features/me/me_page.dart';
 import 'package:mindmate/features/today/today_page.dart';
+import 'package:mindmate/features/pattern/pattern_data.dart';
 import 'package:mindmate/features/pattern/pattern_page.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
