@@ -75,7 +75,7 @@ class _SoundPageState extends ConsumerState<SoundPage>
     try {
       await ref
           .read(sessionStoreProvider)
-          .add(_p.id, seconds: _total, moodBefore: todaysMood(ref));
+          .add(_p.id, seconds: _total, moodBefore: await todaysMood(ref));
     } catch (_) {}
   }
 

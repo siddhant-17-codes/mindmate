@@ -9,11 +9,17 @@ import 'practice_data.dart';
 import 'pose_figure.dart';
 
 /// Today's mood, if the person has checked in today.
-int? todaysMood(WidgetRef ref, {DateTime? now}) {
+Future<int?> todaysMood(WidgetRef ref, {DateTime? now}) async {
   final key = checkinDay(now ?? DateTime.now());
-  final checkins = ref.read(recentCheckinsProvider).valueOrNull ?? const [];
-  for (final c in checkins) {
-    if (c.day == key) return c.mood;
+  try {
+    final checkins = await ref
+        .read(recentCheckinsProvider.future)
+        .timeout(const Duration(seconds: 3));
+    for (final c in checkins) {
+      if (c.day == key) return c.mood;
+    }
+  } catch (_) {
+    // Not loaded or offline: save without it.
   }
   return null;
 }
@@ -27,7 +33,7 @@ Future<MoodChange?> finishPractice(
   Practice practice, {
   int? seconds,
 }) async {
-  final moodBefore = todaysMood(ref);
+  final mood = todaysMood(ref);
   final change = await showModalBottomSheet<MoodChange>(
     context: context,
     showDragHandle: true,
@@ -39,7 +45,7 @@ Future<MoodChange?> finishPractice(
         .add(
           practice.id,
           seconds: seconds,
-          moodBefore: moodBefore,
+          moodBefore: await mood,
           change: change?.value,
         );
   } catch (_) {

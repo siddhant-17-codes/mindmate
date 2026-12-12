@@ -189,7 +189,11 @@ class SessionControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     Widget round(IconData icon, String label, VoidCallback onTap, bool main) {
-      return Column(
+      // The label is part of the button too.
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Material(
@@ -211,6 +215,7 @@ class SessionControls extends StatelessWidget {
           const SizedBox(height: 6),
           Text(label, style: TextStyle(fontSize: 12, color: c.muted)),
         ],
+        ),
       );
     }
 

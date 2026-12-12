@@ -127,7 +127,7 @@ class PracticesPage extends ConsumerWidget {
                     subtitle: PracticeSection.breathe.subtitle,
                   ),
                   _Carousel(
-                    height: 168,
+                    height: 190,
                     children: [
                       for (final p in practicesIn(PracticeSection.breathe))
                         _BreathCard(practice: p, helped: helped(p)),
