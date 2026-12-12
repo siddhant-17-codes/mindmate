@@ -11,6 +11,7 @@ import '../../ui/mm_themed.dart';
 import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
+import '../circle/check_on_me.dart';
 import '../shell/dock.dart';
 import '../today/today_page.dart';
 
@@ -152,6 +153,8 @@ class MePage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const CheckOnMeCard(),
+                const SizedBox(height: 16),
                 const HelpCard(message: 'Help, any time', heading: true),
                 const SizedBox(height: 20),
                 MmCard(
