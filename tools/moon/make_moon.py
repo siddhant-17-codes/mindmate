@@ -84,18 +84,23 @@ MARIA = [
     (-5, 57, 7, .8), (12, 56, 7, .8), (30, 55, 5, .7), (-25, 55, 6, .7),
 ]
 
-# Sea shapes: a soft field from the seas above, broken up by noise and cut
-# at a threshold, so coastlines are irregular and nearby seas join up.
+# Sea shapes: a soft field from the seas above, read through warped
+# coordinates so coastlines wander like real ones, then cut at a soft
+# threshold so nearby seas join up.
+lat0, lon0 = lat.copy(), lon.copy()
+lat = lat0 + 7.0 * fbm(5, 4, 31) + 1.4 * fbm(24, 3, 32)
+lon = lon0 + 7.0 * fbm(5, 4, 33) + 1.4 * fbm(24, 3, 34)
 field = np.zeros((N, N), np.float32)
 darkness = np.zeros((N, N), np.float32)
 for lo, la, rad, dark in MARIA:
     d = ang_dist(lo, la)
-    f = np.exp(-(d / rad) ** 2 * 1.4)
+    f = np.exp(-(d / rad) ** 2 * 1.2)
     field = np.maximum(field, f)
     darkness = np.maximum(darkness, f * dark)
-field = field + 0.14 * fbm(6, 5, 11) + 0.05 * fbm(30, 3, 12)
-mare = np.clip((field - 0.24) / 0.16, 0, 1) ** 1.3
-mare = ndimage.gaussian_filter(mare, N / 900)
+lat, lon = lat0, lon0
+field = field + 0.06 * fbm(40, 3, 12)
+mare = np.clip((field - 0.29) / 0.18, 0, 1) ** 1.15
+mare = ndimage.gaussian_filter(mare, N / 1100)
 inner = np.clip(darkness / (field.max() + 1e-6), 0.6, 1.0)  # darker cores
 
 # --- albedo ---

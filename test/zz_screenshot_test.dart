@@ -20,6 +20,7 @@ import 'package:mindmate/features/practices/move_page.dart';
 import 'package:mindmate/features/practices/music_widgets.dart';
 import 'package:mindmate/features/practices/poses_page.dart';
 import 'package:mindmate/features/practices/practices_page.dart';
+import 'package:mindmate/features/today/today_page.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import 'fakes.dart';
