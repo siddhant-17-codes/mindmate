@@ -395,11 +395,12 @@ void main() {
     });
 
     testWidgets('a two-sided pose switches sides', (tester) async {
-      await showPushed(
+      await pushRunning(
         tester,
         MovePage(practice: practiceById('seated_twist')!),
       );
-      await start(tester, find.text('Start · 1 min'));
+      await tester.tap(find.text('Start · 1 min'));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Right side'), findsOneWidget);
       expect(find.text('Next: switch sides'), findsOneWidget);
