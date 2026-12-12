@@ -9,7 +9,7 @@ import 'package:mindmate/bindings/sign_up_binding.dart';
 import 'package:mindmate/bindings/survey_binding.dart';
 
 import 'package:mindmate/bindings/task_binding.dart';
-import 'package:mindmate/constants/routes.dart';
+import 'package:mindmate/app/router.dart';
 import 'package:mindmate/constants/themes.dart';
 import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate/services/size_config.dart';
@@ -18,8 +18,8 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 //import 'package:mindmate/screens/welcome/welcome_page.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 Future<void> main() async {
@@ -32,7 +32,7 @@ Future<void> main() async {
   await Firebase.initializeApp();
   await loadServices();
   loadDependencies();
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: MyApp()));
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
   );
@@ -58,13 +58,10 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    return MaterialApp.router(
       title: 'Mindmate - Mental Health Companion',
-      initialRoute: "/auth",
-      getPages: AppRoutes.routes,
+      routerConfig: appRouter,
       debugShowCheckedModeBanner: false,
-      defaultTransition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 500),
       themeMode: ThemeMode.light,
       theme: AppThemes.lightTheme,
       // Fill SizeConfig for every screen before it builds. Screens used to

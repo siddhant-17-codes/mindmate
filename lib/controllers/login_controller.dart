@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/screens/main/home_page.dart';
 import 'package:mindmate/services/firebase/firebase_auth.dart';
 import 'package:mindmate/utils/error_text.dart';
@@ -42,7 +43,7 @@ class LoginController extends GetxController {
           email: mailForResetPass.text.trim(),
         );
         Indicator.closeLoading();
-        Get.offNamed("/reset-password");
+        Nav.replace("/reset-password");
       } catch (e) {
         Indicator.closeLoading();
         Get.snackbar("Error", friendlyError(e));

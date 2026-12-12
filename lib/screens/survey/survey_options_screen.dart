@@ -1,8 +1,12 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SurveyOptionsScreen extends StatefulWidget {
-  const SurveyOptionsScreen({super.key});
+  const SurveyOptionsScreen({super.key, this.showThankYou = false});
+
+  /// True when arriving straight after finishing the assessment.
+  final bool showThankYou;
 
   @override
   State<SurveyOptionsScreen> createState() => _SurveyOptionsScreenState();
@@ -13,8 +17,7 @@ class _SurveyOptionsScreenState extends State<SurveyOptionsScreen> {
   void initState() {
     super.initState();
 
-    final args = Get.arguments;
-    if (args != null && args['showThankYou'] == true) {
+    if (widget.showThankYou) {
       // Delay to ensure context is ready
       Future.delayed(Duration.zero, () {
         Get.snackbar(
@@ -75,7 +78,7 @@ class SurveyOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Get.toNamed(route),
+      onTap: () => Nav.push(route),
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         elevation: 4,

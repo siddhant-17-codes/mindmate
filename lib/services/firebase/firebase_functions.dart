@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
@@ -184,7 +185,7 @@ class FirebaseFunctions {
         }, SetOptions(merge: true));
 
         //await Indicator.closeLoading();
-        Get.toNamed('/survey-intro');
+        Nav.push('/survey-intro');
         _logger.i("Personal details stored successfully.");
       }
     } catch (e) {
@@ -213,7 +214,7 @@ class FirebaseFunctions {
         }, SetOptions(merge: true));
 
         //await Indicator.closeLoading();
-        Get.toNamed('/survey-intro');
+        Nav.push('/survey-intro');
         _logger.i("Anonymous name stored successfully.");
       }
     } catch (e) {

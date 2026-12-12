@@ -1,10 +1,10 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/constants/constants.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/rich_text.dart';
 import 'package:mindmate/utils/rounded_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -52,7 +52,7 @@ class WelcomePage extends StatelessWidget {
                   text: 'Get Started',
                   bgColor: Colors.black,
                   onClicked: () {
-                    Get.offNamed("/sign-up");
+                    Nav.replace("/sign-up");
                   },
                 ),
                 SizedBox(height: SizeConfig.safeVertical! * 0.03),
@@ -60,7 +60,7 @@ class WelcomePage extends StatelessWidget {
                   primaryText: already,
                   secondaryText: " Log in",
                   onClicked: () {
-                    Get.offNamed("/log-in");
+                    Nav.replace("/log-in");
                   },
                 ),
               ],
