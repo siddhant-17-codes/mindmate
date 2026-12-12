@@ -14,6 +14,37 @@ const circleMessageMax = 280;
 const defaultCircleMessage =
     "Hey, I'm having a rough week. Could you call me when you're free?";
 
+/// Ready-made messages that greet [name]. Each is short and asks for one
+/// simple thing.
+List<String> circleTemplates(String name) {
+  final hi = name.trim().isEmpty ? 'Hi' : 'Hi ${name.trim()}';
+  return [
+    "$hi, I'm having a rough week. Could you call me when you're free?",
+    '$hi, could you check on me today? Even a short call would help.',
+    "$hi, I'm not feeling great. Can we talk tonight?",
+    "$hi, it's not an emergency, but I'd like some company. Could you "
+        'come over or call?',
+    '$hi, could you send me a message today? It would help to hear from '
+        'you.',
+  ];
+}
+
+/// The number with all but the last four digits hidden:
+/// "+91 •••••• 3210".
+String maskPhone(String phone) {
+  if (phone.length < 4) return '+$phone';
+  final last = phone.substring(phone.length - 4);
+  if (phone.startsWith('91') && phone.length == 12) return '+91 •••••• $last';
+  return '+•••••• $last';
+}
+
+/// The number as the person would type it: ten digits for India, otherwise
+/// with + and the country code.
+String editablePhone(String phone) =>
+    phone.startsWith('91') && phone.length == 12
+        ? phone.substring(2)
+        : '+$phone';
+
 enum CircleChannel { whatsapp, sms }
 
 extension CircleChannelId on CircleChannel {

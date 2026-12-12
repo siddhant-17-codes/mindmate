@@ -226,6 +226,7 @@ final earlySignalProvider = Provider<SignalState>((ref) {
 abstract interface class CircleStore {
   Stream<List<CirclePerson>> watch();
   Future<void> add(CirclePerson person);
+  Future<void> update(CirclePerson person);
   Future<void> remove(String id);
 }
 
@@ -247,6 +248,16 @@ class FirestoreCircleStore implements CircleStore {
     if (col == null) throw StateError('Not signed in');
     await col
         .add({...person.toFields(), 'createdAt': FieldValue.serverTimestamp()})
+        .timeout(const Duration(seconds: 8));
+  }
+
+  @override
+  Future<void> update(CirclePerson person) async {
+    final col = _mine('circle');
+    if (col == null) throw StateError('Not signed in');
+    await col
+        .doc(person.id)
+        .update(person.toFields())
         .timeout(const Duration(seconds: 8));
   }
 

@@ -74,4 +74,22 @@ void main() {
     expect(scoreTrend([1, 2, 3, 4, 5, 6]), '3 → 4 → 5 → 6');
     expect(scoreTrend([]), '');
   });
+
+  test('templates greet the person and fit the message limit', () {
+    final t = circleTemplates('Papa');
+    expect(t, hasLength(5));
+    for (final m in t) {
+      expect(m, startsWith('Hi Papa, '));
+      expect(m.length, lessThanOrEqualTo(circleMessageMax));
+    }
+    expect(circleTemplates(' ').first, startsWith('Hi, '));
+  });
+
+  test('numbers are masked and can be edited back', () {
+    expect(maskPhone('919876543210'), '+91 •••••• 3210');
+    expect(maskPhone('447700900123'), '+•••••• 0123');
+    expect(editablePhone('919876543210'), '9876543210');
+    expect(editablePhone('447700900123'), '+447700900123');
+    expect(normalizePhone(editablePhone('447700900123')), '447700900123');
+  });
 }

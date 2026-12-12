@@ -38,6 +38,15 @@ class FakeCircle implements CircleStore {
   Future<void> add(CirclePerson person) async => people.add(person);
 
   @override
+  Future<void> update(CirclePerson person) async {
+    final i = people.indexWhere((p) => p.id == person.id);
+    if (i >= 0) people[i] = person;
+    updated.add(person);
+  }
+
+  final updated = <CirclePerson>[];
+
+  @override
   Future<void> remove(String id) async => removed.add(id);
 }
 

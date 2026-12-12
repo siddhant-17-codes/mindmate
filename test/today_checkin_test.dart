@@ -211,7 +211,7 @@ void main() {
     ]);
     await show(tester, Scaffold(body: PatternPage(now: _now)));
     expect(find.text('5 more check-ins until your first pattern.'), findsOneWidget);
-    expect(find.text('Last 4 weeks'), findsOneWidget);
+    expect(find.text('Mood calendar'), findsOneWidget);
     expect(find.text('6.5 h'), findsOneWidget);
     expect(find.text('Okay'), findsOneWidget);
   });

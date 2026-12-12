@@ -164,7 +164,7 @@ void main() {
       );
       // Days 7-12 ago fall in the four weeks before this one: 6 of 10.
       expect(find.text('6 of 10'), findsOneWidget);
-      expect(find.text('Last 4 weeks'), findsOneWidget);
+      expect(find.text('Mood calendar'), findsOneWidget);
       expect(find.textContaining('Sleep logged so far: 0 of 14'), findsOneWidget);
     });
 
@@ -241,7 +241,7 @@ void main() {
       );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Check the number'), findsOneWidget);
+      expect(find.textContaining('Use a 10-digit mobile'), findsOneWidget);
       expect(circle.people, isEmpty);
 
       await tester.enterText(
@@ -252,6 +252,131 @@ void main() {
       await tester.pumpAndSettle();
       expect(circle.people.single.name, 'Rakesh');
       expect(circle.people.single.phone, '919876543210');
+    });
+  });
+
+  group('Check on me, edit and templates', () {
+    const rakesh = CirclePerson(
+      id: 'r1',
+      name: 'Rakesh',
+      phone: '919876543210',
+    );
+
+    testWidgets('a saved number can be corrected', (tester) async {
+      circle.people.add(rakesh);
+      await show(tester, const MePage());
+      await tester.tap(find.text('Rakesh'));
+      await tester.pumpAndSettle();
+      expect(find.text('+91 •••••• 3210 · WhatsApp'), findsOneWidget);
+      // The full number is not shown on the sheet.
+      expect(find.textContaining('9876543210'), findsNothing);
+
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Rakesh'), findsOneWidget);
+      final phone = find.widgetWithText(TextField, 'Mobile number');
+      expect(tester.widget<TextField>(phone).controller!.text, '9876543210');
+      await tester.enterText(phone, '98765 00000');
+      await tester.tap(find.text('SMS'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final saved = circle.updated.single;
+      expect(saved.phone, '919876500000');
+      expect(saved.channel, CircleChannel.sms);
+      expect(saved.name, 'Rakesh');
+    });
+
+    testWidgets('a template can be chosen, edited and sent', (tester) async {
+      circle.people.add(rakesh);
+      await show(tester, const MePage());
+      await tester.tap(find.text('Rakesh'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a message'), findsOneWidget);
+      const second =
+          'Hi Rakesh, could you check on me today? Even a short call would '
+          'help.';
+      await tester.ensureVisible(find.text(second).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(second).first);
+      await tester.pumpAndSettle();
+      final field = find.byType(TextField);
+      expect(tester.widget<TextField>(field).controller!.text, second);
+
+      await tester.ensureVisible(find.text('Send on WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(
+        launched.single.queryParameters['text'],
+        second,
+      );
+      // The chosen words are remembered for next time.
+      expect(circle.updated.single.message, second);
+    });
+
+    testWidgets('removing someone from the edit sheet', (tester) async {
+      circle.people.add(rakesh);
+      await show(tester, const MePage());
+      await tester.tap(find.text('Rakesh'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Remove Rakesh'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove Rakesh'));
+      await tester.pumpAndSettle();
+      expect(circle.removed, ['r1']);
+      expect(find.text('Edit Rakesh'), findsNothing);
+    });
+  });
+
+  group('Pattern, dates and details', () {
+    test('week ranges read naturally', () {
+      expect(
+        weekRange(DateTime(2026, 11, 16), DateTime(2026, 11, 22)),
+        '16–22 Nov',
+      );
+      expect(
+        weekRange(DateTime(2026, 11, 28), DateTime(2026, 12, 4)),
+        '28 Nov – 4 Dec',
+      );
+    });
+
+    testWidgets('weeks are dated and a day opens its details', (tester) async {
+      await show(
+        tester,
+        Scaffold(body: PatternPage(now: _now)),
+        checkins: [
+          Checkin(
+            day: _ago(0),
+            mood: 4,
+            energy: 3,
+            sleepHours: 7.5,
+            tags: const ['work', 'family'],
+            note: 'Long walk',
+          ),
+        ],
+      );
+      // 12 Dec 2026 is a Saturday, so the last row is 6–12 Dec.
+      expect(find.text('6–12 Dec'), findsOneWidget);
+      expect(find.text('Last 30 days'), findsOneWidget);
+      expect(find.text('1 of 30'), findsOneWidget);
+      expect(find.text('Mood over 4 weeks'), findsOneWidget);
+
+      final day = find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.label == 'Saturday 12 December, Good',
+      );
+      await tester.ensureVisible(day);
+      await tester.pumpAndSettle();
+      await tester.tap(day);
+      await tester.pumpAndSettle();
+      expect(find.text('Saturday, 12 December'), findsOneWidget);
+      expect(find.text('Steady'), findsOneWidget);
+      expect(find.text('7–8h'), findsOneWidget);
+      expect(find.text('Work, Family'), findsOneWidget);
+      expect(find.text('Long walk'), findsOneWidget);
     });
   });
 }
