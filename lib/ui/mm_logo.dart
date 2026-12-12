@@ -4,9 +4,12 @@ import '../app/theme/mm_colors.dart';
 
 /// The MindMate mark: a half-risen moon in the valley of a mountain "M".
 class MmLogo extends StatelessWidget {
-  const MmLogo({super.key, this.size = 64, this.colors});
+  const MmLogo({super.key, this.size = 64, this.colors, this.rise = 1});
 
   final double size;
+
+  /// 0 to 1: how far the moonrise has played (the splash animates it).
+  final double rise;
 
   /// Defaults to the current theme's colours.
   final MmColors? colors;
@@ -16,7 +19,10 @@ class MmLogo extends StatelessWidget {
     final c = colors ?? MmColors.of(context);
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: MmLogoPainter(c), size: Size.square(size)),
+      child: CustomPaint(
+        painter: MmLogoPainter(c, rise: rise),
+        size: Size.square(size),
+      ),
     );
   }
 }
@@ -51,9 +57,13 @@ class MmBrand extends StatelessWidget {
 }
 
 class MmLogoPainter extends CustomPainter {
-  MmLogoPainter(this.c);
+  MmLogoPainter(this.c, {this.rise = 1});
 
   final MmColors c;
+  final double rise;
+
+  static double _span(double t, double from, double to) =>
+      ((t - from) / (to - from)).clamp(0.0, 1.0);
 
   static Path front() => Path()
     ..moveTo(3, 56)
@@ -84,7 +94,10 @@ class MmLogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 64, size.height / 64);
-    const moonCenter = Offset(32, 22.5);
+    final hills = Curves.easeOutCubic.transform(_span(rise, 0, 0.5));
+    final moonUp = Curves.easeOutCubic.transform(_span(rise, 0.15, 0.75));
+    final glow = _span(rise, 0.35, 1);
+    final moonCenter = Offset(32, 22.5 + (1 - moonUp) * 12);
 
     final ring = Paint()
       ..style = PaintingStyle.stroke
@@ -92,12 +105,12 @@ class MmLogoPainter extends CustomPainter {
     canvas.drawCircle(
       moonCenter,
       17.5,
-      ring..color = c.ring.withValues(alpha: 0.28),
+      ring..color = c.ring.withValues(alpha: 0.28 * glow),
     );
     canvas.drawCircle(
       moonCenter,
       13.8,
-      ring..color = c.ring.withValues(alpha: 0.5),
+      ring..color = c.ring.withValues(alpha: 0.5 * glow),
     );
 
     canvas.drawCircle(moonCenter, 9.2, Paint()..color = c.moon);
@@ -113,11 +126,13 @@ class MmLogoPainter extends CustomPainter {
       );
     }
 
+    canvas.clipRect(const Rect.fromLTRB(0, 0, 64, 56));
+    canvas.translate(0, (1 - hills) * 30);
     canvas.drawPath(back(), Paint()..color = c.text.withValues(alpha: 0.32));
     canvas.drawPath(front(), Paint()..color = c.text);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(MmLogoPainter old) => old.c != c;
+  bool shouldRepaint(MmLogoPainter old) => old.c != c || old.rise != rise;
 }

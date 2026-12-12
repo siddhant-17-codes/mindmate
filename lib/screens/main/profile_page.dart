@@ -1,5 +1,5 @@
 import 'package:mindmate/controllers/profile_controller.dart';
-import 'package:mindmate/controllers/sign_up_controller.dart';
+import 'package:mindmate/services/firebase/firebase_auth.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +40,7 @@ class ProfilePage extends GetView<ProfileController> {
                             iconSize: 35,
                             icon: Icon(Icons.logout, color: Colors.black),
                             onPressed: () {
-                              SignUpController.to.signOutWithGoogle();
+                              FirebaseAuthentication().logOut();
                             },
                           ),
                         ),

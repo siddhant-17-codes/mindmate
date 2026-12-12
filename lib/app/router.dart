@@ -3,6 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/forgot_password_page.dart';
+import '../features/auth/sign_in_page.dart';
+import '../features/auth/sign_up_page.dart';
+import '../features/auth/splash_page.dart';
+import '../features/auth/verify_email_page.dart';
+import '../features/auth/welcome_page.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/main/balance_page.dart';
 import '../screens/main/home_page.dart';
@@ -18,13 +24,6 @@ import '../screens/survey/night_checkin_screen.dart';
 import '../screens/survey/survey_intro_screen.dart';
 import '../screens/survey/survey_options_screen.dart';
 import '../screens/survey/survey_screen.dart';
-import '../screens/welcome/forgot_password.dart';
-import '../screens/welcome/login.dart';
-import '../screens/welcome/reset_password.dart';
-import '../screens/welcome/signup.dart';
-import '../screens/welcome/splash_page.dart';
-import '../screens/welcome/verify_email.dart';
-import '../screens/welcome/welcome_page.dart';
 
 /// Every screen of the app, by path.
 ///
@@ -43,11 +42,11 @@ GoRoute _page(String path, Widget Function(GoRouterState state) build) =>
 final List<GoRoute> appRoutes = [
   _page('/auth', (_) => const SplashPage()),
   _page('/', (_) => const WelcomePage()),
-  _page('/sign-up', (_) => const SignupPage()),
-  _page('/log-in', (_) => const LoginPage()),
-  _page('/forgot-password', (_) => const ForgotPassword()),
-  _page('/email-verify', (_) => const EmailVerify()),
-  _page('/reset-password', (_) => const ResetPassword()),
+  _page('/sign-up', (_) => const SignUpPage()),
+  _page('/log-in', (_) => const SignInPage()),
+  _page('/forgot-password', (_) => const ForgotPasswordPage()),
+  _page('/email-verify', (_) => const VerifyEmailPage()),
+  _page('/reset-password', (_) => const ResetLinkSentPage()),
   _page('/onboarding', (_) => const OnBoarding()),
   _page('/personal-details', (_) => const PersonalDetails()),
   _page('/anonymous', (_) => const Anonymous()),

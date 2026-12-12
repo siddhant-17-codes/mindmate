@@ -1,10 +1,8 @@
 import 'package:mindmate/bindings/auth_binding.dart';
 import 'package:mindmate/bindings/home_binding.dart';
-import 'package:mindmate/bindings/login_binding.dart';
 import 'package:mindmate/bindings/main_screen_binding.dart';
 import 'package:mindmate/bindings/onboarding_binding.dart';
 import 'package:mindmate/bindings/profile_binding.dart';
-import 'package:mindmate/bindings/sign_up_binding.dart';
 //import 'package:mindmate/bindings/specialist_binding.dart';
 import 'package:mindmate/bindings/survey_binding.dart';
 
@@ -19,7 +17,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-//import 'package:mindmate/screens/welcome/welcome_page.dart';
 import 'package:get_storage/get_storage.dart';
 
 Future<void> main() async {
@@ -45,8 +42,6 @@ void loadDependencies() {
   OnboardingBinding().dependencies();
   SurveyBinding().dependencies();
   MainScreenBinding().dependencies();
-  SignUpBinding().dependencies();
-  LoginBinding().dependencies();
   HomeBinding().dependencies();
   TaskListBinding().dependencies();
   //SpecialistBinding().dependencies();
