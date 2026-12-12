@@ -15,13 +15,77 @@ String screeningFullName(Instrument i) => i == Instrument.phq9
     ? 'Patient Health Questionnaire-9'
     : 'Generalized Anxiety Disorder-7';
 
-/// One or two plain sentences on what the questionnaire is.
+/// What the questionnaire is, in plain words.
 String screeningAbout(Instrument i) => i == Instrument.phq9
     ? 'PHQ-9 stands for Patient Health Questionnaire-9. Doctors around the '
           'world use these 9 questions to check for signs of low mood and '
           'depression.'
     : 'GAD-7 stands for Generalized Anxiety Disorder-7. Doctors use these 7 '
           'questions to check for signs of anxiety and constant worry.';
+
+/// Why MindMate suggests it.
+String screeningWhy(Instrument i) => i == Instrument.phq9
+    ? 'Daily check-ins show how today feels. This looks back over two weeks, '
+          'so you can see whether low mood is staying with you, and how it '
+          'changes over time.'
+    : 'Some worry is normal. This looks back over two weeks, so you can see '
+          'whether worry is taking up more of your days, and how it changes '
+          'over time.';
+
+/// Opens the sheet that explains a screening.
+Future<void> showScreeningInfo(BuildContext context, Instrument i) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) {
+      final c = MmColors.of(context);
+      final text = Theme.of(context).textTheme;
+      Widget part(String title, String body) => Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              body,
+              style: TextStyle(fontSize: 14, height: 1.5, color: c.muted),
+            ),
+          ],
+        ),
+      );
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('About the ${screeningName(i).toLowerCase()}',
+                  style: text.headlineSmall),
+              const SizedBox(height: 4),
+              Text(
+                '${i.title} · ${screeningFullName(i)}',
+                style: TextStyle(fontSize: 13, color: c.faint),
+              ),
+              part('What it is', screeningAbout(i)),
+              part('Why MindMate suggests it', screeningWhy(i)),
+              part(
+                'What it is not',
+                'It is not a diagnosis. Only a doctor or counsellor can '
+                    'diagnose. If your answers show a lot of signs, MindMate '
+                    'will point you to people who can help.',
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
 
 /// A small header row used by the screening screens: back, name, instrument.
 class ScreeningTopBar extends StatelessWidget {
@@ -115,7 +179,7 @@ class ScreeningChoicePage extends StatelessWidget {
                         Text(
                           'Two short, well-known questionnaires that doctors '
                           'use. They help you notice how you have been. They '
-                          'are not a diagnosis.',
+                          'are not a diagnosis. Tap ⓘ to learn more.',
                           style: TextStyle(
                             color: c.muted,
                             fontSize: 15,
@@ -175,7 +239,6 @@ class _ChoiceCard extends StatelessWidget {
         ),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 44,
@@ -200,13 +263,13 @@ class _ChoiceCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 8),
-                Text(
-                  screeningAbout(instrument),
-                  style: TextStyle(fontSize: 13, height: 1.45, color: c.text),
-                ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'What is ${instrument.title}?',
+            onPressed: () => showScreeningInfo(context, instrument),
+            icon: Icon(Icons.info_outline, color: c.accent),
           ),
           Icon(Icons.chevron_right, color: c.faint),
         ],

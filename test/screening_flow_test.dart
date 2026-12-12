@@ -99,15 +99,27 @@ void main() {
     expect(find.text('Not saved to your account this time.'), findsOneWidget);
   });
 
-  testWidgets('the choice screen says what PHQ-9 and GAD-7 are', (tester) async {
+  testWidgets('the info button explains PHQ-9 and GAD-7', (tester) async {
     await tester.pumpWidget(_app(const ScreeningChoicePage()));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Patient Health Questionnaire-9'), findsOneWidget);
-    expect(
-      find.textContaining('Generalized Anxiety Disorder-7'),
-      findsOneWidget,
-    );
     expect(find.text('Low-mood check'), findsOneWidget);
     expect(find.text('Worry check'), findsOneWidget);
+    // Not shown until asked for.
+    expect(find.textContaining('Patient Health Questionnaire-9'), findsNothing);
+
+    await tester.tap(find.byTooltip('What is PHQ-9?'));
+    await tester.pumpAndSettle();
+    expect(find.text('About the low-mood check'), findsOneWidget);
+    expect(find.textContaining('Patient Health Questionnaire-9'), findsWidgets);
+    expect(find.text('Why MindMate suggests it'), findsOneWidget);
+    expect(find.text('What it is not'), findsOneWidget);
+    // The info button does not start the questionnaire.
+    expect(find.text('Question 1 of 9'), findsNothing);
+
+    Navigator.of(tester.element(find.text('What it is not'))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('What is GAD-7?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Generalized Anxiety Disorder-7'), findsWidgets);
   });
 }
