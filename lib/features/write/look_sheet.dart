@@ -213,8 +213,9 @@ class _FontChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: picked ? c.surface2 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
@@ -226,7 +227,10 @@ class _FontChip extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Aa कख', style: sample.copyWith(height: 1.15)),
+              Text(
+                font == 'hindi' ? 'Aa कख' : 'Aa',
+                style: sample.copyWith(height: 1.15),
+              ),
               Text(
                 fontNames[font] ?? font,
                 style: TextStyle(fontSize: 10.5, color: c.muted),

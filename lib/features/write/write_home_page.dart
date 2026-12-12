@@ -321,11 +321,15 @@ class _PurposeTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  purpose.blurb,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: c.muted, fontSize: 11.5, height: 1.3),
+                // Two lines tall for every tile, so the titles line up.
+                SizedBox(
+                  height: 31,
+                  child: Text(
+                    purpose.blurb,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: c.muted, fontSize: 11.5, height: 1.3),
+                  ),
                 ),
               ],
             ),

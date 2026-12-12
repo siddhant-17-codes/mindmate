@@ -514,12 +514,12 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
     final String line;
     if (_sprintDone) {
       line = 'Time. Finish your line, then save.';
-    } else if (_idle >= 6) {
-      line = 'Keep your hand moving. No need to be right.';
     } else {
       final m = _left ~/ 60;
       final s = (_left % 60).toString().padLeft(2, '0');
-      line = '$m:$s left. Just keep writing.';
+      line = _idle >= 6
+          ? '$m:$s left. Keep your hand moving. No need to be right.'
+          : '$m:$s left. Just keep writing.';
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 0, 12, 6),
