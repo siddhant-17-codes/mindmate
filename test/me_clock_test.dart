@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,24 +30,32 @@ class _Store implements CheckinStore {
 }
 
 void main() {
-  testWidgets('the clock ticks at each new minute, without drifting', (
-    tester,
-  ) async {
-    var t = DateTime(2026, 12, 12, 9, 21, 40);
-    final ticks = <DateTime>[];
-    final sub = minuteClock(now: () => t).listen(ticks.add);
-    await tester.pump();
-    expect(ticks, [DateTime(2026, 12, 12, 9, 21, 40)]);
+  test('the clock ticks at each new minute, without drifting', () {
+    fakeAsync((async) {
+      var t = DateTime(2026, 12, 12, 9, 21, 40);
+      final ticks = <DateTime>[];
+      final sub = minuteClock(now: () => t).listen(ticks.add);
+      async.flushMicrotasks();
+      expect(ticks, [DateTime(2026, 12, 12, 9, 21, 40)]);
 
-    t = DateTime(2026, 12, 12, 9, 22);
-    await tester.pump(const Duration(seconds: 20));
-    expect(ticks.last, DateTime(2026, 12, 12, 9, 22));
+      // 20 s later the minute turns.
+      async.elapse(const Duration(seconds: 19));
+      expect(ticks, hasLength(1));
+      t = DateTime(2026, 12, 12, 9, 22);
+      async.elapse(const Duration(seconds: 1));
+      expect(ticks.last, DateTime(2026, 12, 12, 9, 22));
 
-    t = DateTime(2026, 12, 12, 9, 23, 0, 5);
-    await tester.pump(const Duration(minutes: 1));
-    expect(ticks, hasLength(3));
-    expect(ticks.last.minute, 23);
-    await sub.cancel();
+      // The next tick waits a whole minute.
+      t = DateTime(2026, 12, 12, 9, 23, 0, 5);
+      async.elapse(const Duration(minutes: 1));
+      expect(ticks, hasLength(3));
+      expect(ticks.last.minute, 23);
+
+      sub.cancel();
+      async.elapse(const Duration(minutes: 5));
+      expect(ticks, hasLength(3));
+      expect(async.pendingTimers, isEmpty);
+    });
   });
 
   testWidgets('Today shows the time the clock gives', (tester) async {
