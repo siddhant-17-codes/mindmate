@@ -1,6 +1,4 @@
 import 'package:mindmate/bindings/auth_binding.dart';
-import 'package:mindmate/bindings/home_binding.dart';
-import 'package:mindmate/bindings/main_screen_binding.dart';
 import 'package:mindmate/bindings/onboarding_binding.dart';
 import 'package:mindmate/bindings/profile_binding.dart';
 //import 'package:mindmate/bindings/specialist_binding.dart';
@@ -41,8 +39,6 @@ void loadDependencies() {
   AuthBinding().dependencies();
   OnboardingBinding().dependencies();
   SurveyBinding().dependencies();
-  MainScreenBinding().dependencies();
-  HomeBinding().dependencies();
   TaskListBinding().dependencies();
   //SpecialistBinding().dependencies();
   ProfileBinding().dependencies();

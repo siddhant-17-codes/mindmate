@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 
 import '../features/auth/forgot_password_page.dart';
 import '../features/auth/sign_in_page.dart';
@@ -9,9 +10,10 @@ import '../features/auth/sign_up_page.dart';
 import '../features/auth/splash_page.dart';
 import '../features/auth/verify_email_page.dart';
 import '../features/auth/welcome_page.dart';
+import '../features/checkin/checkin_page.dart';
+import '../features/shell/main_shell.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/main/balance_page.dart';
-import '../screens/main/home_page.dart';
 import '../screens/main/profile_page.dart';
 import '../screens/onboarding/anonymous.dart';
 import '../screens/onboarding/onboarding.dart';
@@ -51,7 +53,14 @@ final List<GoRoute> appRoutes = [
   _page('/personal-details', (_) => const PersonalDetails()),
   _page('/anonymous', (_) => const Anonymous()),
   _page('/priority-task', (_) => const PriorityTaskPage()),
-  _page('/home-page', (_) => const HomePage()),
+  _page('/home-page', (_) => const MainShell()),
+  _page(
+    '/checkin',
+    (s) => CheckinPage(
+      initialMood: s.extra is int ? s.extra as int : null,
+      editing: s.extra is Checkin ? s.extra as Checkin : null,
+    ),
+  ),
   _page('/profile', (s) => ProfilePage(user: s.extra is User ? s.extra as User : null)),
   _page('/balance', (_) => const BalancePage()),
   _page('/tasks', (_) => const TaskList()),
