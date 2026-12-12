@@ -19,10 +19,14 @@ void main() {
   test('the six checked yoga poses are kept word for word', () {
     final yoga = practiceLibrary.where((p) => p.kind == PracticeKind.yoga);
     expect(yoga, hasLength(6));
-    expect(practiceById('child_pose')!.steps.last,
-        'Breathe deeply and relax your body.');
-    expect(practiceById('eagle_pose')!.benefits.first,
-        'Improves balance and concentration');
+    expect(
+      practiceById('child_pose')!.steps.last,
+      'Breathe deeply and relax your body.',
+    );
+    expect(
+      practiceById('eagle_pose')!.benefits.first,
+      'Improves balance and concentration',
+    );
   });
 
   group('suggestion', () {

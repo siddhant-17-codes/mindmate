@@ -112,24 +112,32 @@ class _StepCardState extends ConsumerState<StepCard> {
               child: InkWell(
                 customBorder: const StadiumBorder(),
                 onTap: () => _save(title, !done, isNew: saved == null),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      done ? Icons.check_circle : Icons.check,
-                      size: 16,
-                      color: done ? c.accent : c.text,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      done ? 'Done · undo' : 'Mark done',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: done ? c.accent : c.text,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            done ? Icons.check_circle : Icons.check,
+                            size: 16,
+                            color: done ? c.accent : c.text,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            done ? 'Done · undo' : 'Mark done',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: done ? c.accent : c.text,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -60,8 +60,11 @@ class _PracticeDetailState extends ConsumerState<PracticeDetailPage> {
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                  sliver: SliverList.list(
-                    children: [
+                  // Short enough to build at once.
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                       Text(p.name, style: text.headlineMedium),
                       const SizedBox(height: 6),
                       Text(
@@ -171,6 +174,7 @@ class _PracticeDetailState extends ConsumerState<PracticeDetailPage> {
                       const SizedBox(height: 24),
                       MmButton.primary(label: 'I did this', onPressed: _done),
                     ],
+                    ),
                   ),
                 ),
               ],
