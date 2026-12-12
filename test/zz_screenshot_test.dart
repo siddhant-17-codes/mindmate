@@ -123,4 +123,8 @@ void main() {
     'screenshot: screening choice',
     (t) => shoot(t, 'choice_night', const ScreeningChoicePage()),
   );
+  testWidgets(
+    'screenshot: Today',
+    (t) => shoot(t, 'today_night', TodayPage(now: DateTime(2026, 12, 12, 10, 40))),
+  );
 }

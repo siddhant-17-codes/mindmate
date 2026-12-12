@@ -48,13 +48,25 @@ abstract final class MmTheme {
           headlineMedium: serifStyle(28),
           headlineSmall: serifStyle(24),
           titleLarge: TextStyle(
+            fontFamily: sans,
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: c.text,
           ),
-          bodyMedium: TextStyle(fontSize: 15, height: 1.45, color: c.text),
-          bodySmall: TextStyle(fontSize: 13, height: 1.4, color: c.muted),
+          bodyMedium: TextStyle(
+            fontFamily: sans,
+            fontSize: 15,
+            height: 1.45,
+            color: c.text,
+          ),
+          bodySmall: TextStyle(
+            fontFamily: sans,
+            fontSize: 13,
+            height: 1.4,
+            color: c.muted,
+          ),
           labelLarge: const TextStyle(
+            fontFamily: sans,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),

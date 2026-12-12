@@ -88,4 +88,27 @@ void main() {
     addTearDown(again.dispose);
     expect(again.read(themeModeProvider), ThemeMode.light);
   });
+
+  test('every text style names its font, so Android never falls back', () {
+    for (final theme in [MmTheme.night(), MmTheme.day()]) {
+      final t = theme.textTheme;
+      final styles = {
+        'displayLarge': t.displayLarge, 'displayMedium': t.displayMedium,
+        'displaySmall': t.displaySmall, 'headlineLarge': t.headlineLarge,
+        'headlineMedium': t.headlineMedium, 'headlineSmall': t.headlineSmall,
+        'titleLarge': t.titleLarge, 'titleMedium': t.titleMedium,
+        'titleSmall': t.titleSmall, 'bodyLarge': t.bodyLarge,
+        'bodyMedium': t.bodyMedium, 'bodySmall': t.bodySmall,
+        'labelLarge': t.labelLarge, 'labelMedium': t.labelMedium,
+        'labelSmall': t.labelSmall,
+      };
+      styles.forEach((name, style) {
+        expect(
+          [MmTheme.sans, MmTheme.serif],
+          contains(style?.fontFamily),
+          reason: name,
+        );
+      });
+    }
+  });
 }
