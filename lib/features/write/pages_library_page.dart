@@ -182,10 +182,9 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
                 ),
                 if (kinds.length > 1) ...[
                   const SizedBox(height: 10),
-                  SizedBox(
-                    height: 40,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
                       children: [
                         _KindChip(
                           label: 'All',

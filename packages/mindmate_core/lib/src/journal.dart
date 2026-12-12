@@ -153,8 +153,9 @@ String entryTitle(JournalEntry e, {int max = 60}) {
   if (title.isNotEmpty) return title;
   for (final line in e.text.split('\n')) {
     final t = line.trim();
-    if (t.isNotEmpty)
+    if (t.isNotEmpty) {
       return t.length <= max ? t : '${t.substring(0, max - 1)}…';
+    }
   }
   return 'Untitled';
 }

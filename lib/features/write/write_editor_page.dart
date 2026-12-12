@@ -297,15 +297,16 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
       letterSpacing: 0.3,
       color: paper.faint,
     );
-    final editDirty = _editing && _changedFromStart && !_done;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: PopScope(
-        canPop: !editDirty,
+        // Always handled here, so a changed page can ask before it goes.
+        canPop: false,
         onPopInvokedWithResult: (didPop, _) async {
           if (didPop) return;
-          if (await _confirmLeave() && context.mounted) {
-            Navigator.of(context).pop();
+          final dirty = _editing && _changedFromStart && !_done;
+          if (!dirty || await _confirmLeave()) {
+            if (context.mounted) Navigator.of(context).pop();
           }
         },
         child: Scaffold(

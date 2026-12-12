@@ -467,8 +467,12 @@ void main() {
       expect(find.text(tracks[0].title), findsOneWidget);
       expect(find.text(tracks[1].title), findsOneWidget);
 
-      // A side tile moves to the middle first, and does not play yet.
-      await tester.tap(find.text(tracks[1].title));
+      // A side tile is half hidden: tap the half that shows. It moves to
+      // the middle first, and does not play yet.
+      final side = find.byWidgetPredicate(
+        (w) => w is CoverArt && w.track.id == tracks[1].id,
+      );
+      await tester.tapAt(tester.getTopLeft(side) + const Offset(20, 20));
       await tester.pumpAndSettle();
       expect(audio.calls.where((c) => c.startsWith('music')), isEmpty);
 
