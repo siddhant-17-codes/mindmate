@@ -5,6 +5,7 @@ import '../../app/nav.dart';
 import '../../ui/mm_themed.dart';
 import '../me/me_page.dart';
 import '../pattern/pattern_page.dart';
+import '../practices/music_widgets.dart';
 import '../practices/practices_page.dart';
 import '../today/today_page.dart';
 import 'dock.dart';
@@ -46,10 +47,17 @@ class MainShell extends ConsumerWidget {
           ),
           bottomNavigationBar: SafeArea(
             top: false,
-            child: Dock(
-              current: tab,
-              onTab: go,
-              onIrene: () => Nav.push('/chat'),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // While music or a sound plays, its controls sit above the dock.
+                const MiniPlayer(),
+                Dock(
+                  current: tab,
+                  onTab: go,
+                  onIrene: () => Nav.push('/chat'),
+                ),
+              ],
             ),
           ),
         ),

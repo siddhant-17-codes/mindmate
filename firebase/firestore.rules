@@ -133,12 +133,14 @@ service cloud.firestore {
           && (!('moodAfter' in data()) || intIn(data().moodAfter, 1, 5));
       }
 
-      // Tool sessions (breathing, journaling...) with mood before/after:
-      // the data behind "What works for you".
+      // Practice sessions with how the person felt afterwards: `change`
+      // (-1 worse, 0 same, 1 better) and the day's mood as `moodBefore`.
+      // The data behind "Helped you N times".
       match /sessions/{id} {
         allow read, delete: if isOwner(uid);
         allow create: if isOwner(uid)
-          && onlyKeys(['tool', 'seconds', 'moodBefore', 'moodAfter', 'createdAt'])
+          && onlyKeys(['tool', 'seconds', 'moodBefore', 'moodAfter', 'change', 'createdAt'])
+          && (!('change' in data()) || intIn(data().change, -1, 1))
           && shortText(data().tool, 40)
           && (!('seconds' in data()) || intIn(data().seconds, 0, 7200))
           && (!('moodBefore' in data()) || intIn(data().moodBefore, 1, 5))

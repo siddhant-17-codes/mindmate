@@ -16,4 +16,8 @@ export 'src/planner.dart';
 export 'src/checkin.dart';
 export 'src/circle.dart';
 export 'src/practices.dart';
+export 'src/practice_library.dart';
+export 'src/breathing.dart';
 export 'src/small_steps.dart';
+export 'src/moments.dart';
+export 'src/music.dart';
