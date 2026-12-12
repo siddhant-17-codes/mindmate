@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
 import 'package:mindmate/features/checkin/checkin_store.dart';
 import 'package:mindmate/features/me/me_page.dart';
@@ -317,6 +318,32 @@ void main() {
       );
       // The chosen words are remembered for next time.
       expect(circle.updated.single.message, second);
+    });
+
+    testWidgets('Write my own clears the box and opens the keyboard', (
+      tester,
+    ) async {
+      circle.people.add(rakesh);
+      await show(tester, const MePage());
+      await tester.tap(find.text('Rakesh'));
+      await tester.pumpAndSettle();
+      expect(find.text('(you can change it)'), findsOneWidget);
+      expect(find.byIcon(FontAwesomeIcons.whatsapp), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Write my own'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Write my own'));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, isEmpty);
+      expect(field.focusNode!.hasFocus, isTrue);
+
+      await tester.enterText(find.byType(TextField), 'Papa, call me?');
+      await tester.ensureVisible(find.text('Send on WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(launched.single.queryParameters['text'], 'Papa, call me?');
     });
 
     testWidgets('removing someone from the edit sheet', (tester) async {

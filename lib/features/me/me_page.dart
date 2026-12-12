@@ -102,7 +102,7 @@ class MePage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: Dock.height + 24),
         children: [
           SkyHeader(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
             child: Row(
               children: [
                 Container(
@@ -148,8 +148,11 @@ class MePage extends ConsumerWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          // The first card rises into the sky, as on Today.
+          Transform.translate(
+            offset: const Offset(0, -26),
+            child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -216,6 +219,7 @@ class MePage extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
           ),
         ],
       ),

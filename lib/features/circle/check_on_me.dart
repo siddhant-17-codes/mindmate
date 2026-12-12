@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -13,6 +14,11 @@ final launcherProvider = Provider<Future<bool> Function(Uri)>(
   (ref) =>
       (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
+
+/// The icon for each way of sending: the WhatsApp logo (in one colour, like
+/// the Google button) and a plain SMS bubble.
+IconData channelIcon(CircleChannel c) =>
+    c == CircleChannel.whatsapp ? FontAwesomeIcons.whatsapp : Icons.sms_outlined;
 
 const _explain =
     'Ask someone you trust to reach out. You send the message from your '
@@ -181,7 +187,9 @@ class _SendSheet extends ConsumerStatefulWidget {
 class _SendSheetState extends ConsumerState<_SendSheet> {
   String? _chosenId;
   int? _template;
+  bool _own = false;
   final _message = TextEditingController();
+  final _focus = FocusNode();
 
   @override
   void initState() {
@@ -193,6 +201,7 @@ class _SendSheetState extends ConsumerState<_SendSheet> {
   @override
   void dispose() {
     _message.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -204,6 +213,7 @@ class _SendSheetState extends ConsumerState<_SendSheet> {
     final own = i < 0 && p.message != defaultCircleMessage;
     void apply() {
       _chosenId = p.id;
+      _own = own;
       _template = own ? null : (i < 0 ? 0 : i);
       _message.text = own ? p.message : templates[_template!];
     }
@@ -370,16 +380,40 @@ class _SendSheetState extends ConsumerState<_SendSheet> {
             text: templates[i],
             selected: _template == i,
             onTap: () => setState(() {
+              _own = false;
               _template = i;
               _message.text = templates[i];
             }),
           ),
         ),
-      const SizedBox(height: 8),
-      const _Label('Your message'),
+      _Option(
+        text: 'Write my own',
+        icon: Icons.edit_outlined,
+        selected: _own,
+        onTap: () {
+          setState(() {
+            _own = true;
+            _template = null;
+            _message.clear();
+          });
+          _focus.requestFocus();
+        },
+      ),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          const _Label('Your message'),
+          const SizedBox(width: 6),
+          Text(
+            '(you can change it)',
+            style: TextStyle(fontSize: 13, color: MmColors.of(context).muted),
+          ),
+        ],
+      ),
       const SizedBox(height: 8),
       TextField(
         controller: _message,
+        focusNode: _focus,
         minLines: 2,
         maxLines: 5,
         maxLength: circleMessageMax,
@@ -387,18 +421,28 @@ class _SendSheetState extends ConsumerState<_SendSheet> {
         onChanged: (v) {
           final i = templates.indexOf(v);
           final t = i < 0 ? null : i;
-          if (t != _template) setState(() => _template = t);
+          if (t != _template || _own != (t == null)) {
+            setState(() {
+              _template = t;
+              _own = t == null;
+            });
+          }
         },
-        decoration: const InputDecoration(hintText: 'Write it your way'),
+        decoration: InputDecoration(
+          hintText: 'Write it in your own words',
+          suffixIcon: Icon(
+            Icons.edit_outlined,
+            size: 20,
+            color: MmColors.of(context).faint,
+          ),
+        ),
       ),
       const SizedBox(height: 6),
       MmButton.primary(
         label: person.channel == CircleChannel.whatsapp
             ? 'Send on WhatsApp'
             : 'Send by SMS',
-        icon: person.channel == CircleChannel.whatsapp
-            ? Icons.chat_bubble_outline
-            : Icons.sms_outlined,
+        icon: channelIcon(person.channel),
         onPressed: () => _send(person, person.channel),
       ),
       const SizedBox(height: 10),
@@ -406,6 +450,7 @@ class _SendSheetState extends ConsumerState<_SendSheet> {
         label: other == CircleChannel.sms
             ? 'Send by SMS instead'
             : 'Send on WhatsApp instead',
+        icon: channelIcon(other),
         onPressed: () => _send(person, other),
       ),
     ];
@@ -710,7 +755,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                 Expanded(
                   child: _Option(
                     text: 'WhatsApp',
-                    icon: Icons.chat_bubble_outline,
+                    icon: channelIcon(CircleChannel.whatsapp),
                     selected: _channel == CircleChannel.whatsapp,
                     onTap: () =>
                         setState(() => _channel = CircleChannel.whatsapp),
@@ -720,7 +765,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                 Expanded(
                   child: _Option(
                     text: 'SMS',
-                    icon: Icons.sms_outlined,
+                    icon: channelIcon(CircleChannel.sms),
                     selected: _channel == CircleChannel.sms,
                     onTap: () => setState(() => _channel = CircleChannel.sms),
                   ),
