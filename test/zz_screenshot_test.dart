@@ -129,7 +129,6 @@ void main() {
           themeModeStoreProvider.overrideWithValue(_Theme(theme)),
           checkinStoreProvider.overrideWithValue(_Store()),
           draftStoreProvider.overrideWithValue(_Drafts()),
-          firstNameProvider.overrideWith((ref) => Stream.value('Siddhant')),
           ...dataOverrides(now: _now, journal: FakeJournal(pages)),
         ],
         child: RepaintBoundary(
