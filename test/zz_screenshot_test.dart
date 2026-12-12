@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
 import 'package:mindmate/features/checkin/checkin_store.dart';
 import 'package:mindmate/features/me/me_page.dart';
+import 'package:mindmate/features/pattern/pattern_data.dart';
 import 'package:mindmate/features/practices/breathing_page.dart';
 import 'package:mindmate/features/practices/move_page.dart';
 import 'package:mindmate/features/practices/plan_page.dart';

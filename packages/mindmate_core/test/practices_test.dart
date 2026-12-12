@@ -162,9 +162,7 @@ void main() {
     });
 
     test('a week of days gives a week of different steps', () {
-      final week = {
-        for (var d = 10; d < 17; d++) stepFor('2026-12-$d'),
-      };
+      final week = {for (var d = 10; d < 17; d++) stepFor('2026-12-$d')};
       expect(week, hasLength(7));
     });
 
@@ -178,7 +176,10 @@ void main() {
     });
 
     test('every step fits the database limit', () {
-      for (final s in [...stepLibrary.values.expand((l) => l), ...gentleSteps]) {
+      for (final s in [
+        ...stepLibrary.values.expand((l) => l),
+        ...gentleSteps,
+      ]) {
         expect(s.length, lessThan(stepMax), reason: s);
       }
     });

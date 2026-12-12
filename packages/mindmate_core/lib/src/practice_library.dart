@@ -18,7 +18,8 @@ const practiceLibrary = <Practice>[
     goals: [PracticeGoal.calm],
     minutes: 3,
     kind: PracticeKind.breathing,
-    description: 'Two breaths in, one long breath out. The quickest way to calm down.',
+    description:
+        'Two breaths in, one long breath out. The quickest way to calm down.',
     pattern: 'calm_sigh',
   ),
   Practice(
@@ -27,7 +28,8 @@ const practiceLibrary = <Practice>[
     goals: [PracticeGoal.calm, PracticeGoal.sleep],
     minutes: 5,
     kind: PracticeKind.breathing,
-    description: 'Breathe out a little longer than in, about six breaths a minute.',
+    description:
+        'Breathe out a little longer than in, about six breaths a minute.',
     pattern: 'slow_breathing',
   ),
   Practice(
@@ -36,7 +38,8 @@ const practiceLibrary = <Practice>[
     goals: [PracticeGoal.focus],
     minutes: 3,
     kind: PracticeKind.breathing,
-    description: 'Equal counts in, hold, out, hold. Gives a busy mind something to do.',
+    description:
+        'Equal counts in, hold, out, hold. Gives a busy mind something to do.',
     pattern: 'box_breathing',
   ),
   Practice(
@@ -325,7 +328,8 @@ const practiceLibrary = <Practice>[
     minutes: 1,
     kind: PracticeKind.yoga,
     holdSeconds: 40,
-    description: 'Fold forward over straight legs to turn inward and slow down.',
+    description:
+        'Fold forward over straight legs to turn inward and slow down.',
     steps: [
       'Sit with your legs straight out in front of you.',
       'Breathe in and sit tall.',
@@ -438,7 +442,8 @@ const practiceLibrary = <Practice>[
     goals: [PracticeGoal.calm, PracticeGoal.focus],
     minutes: 20,
     kind: PracticeKind.sound,
-    description: 'A warm tone that shifts very slowly. Nothing to follow, nothing to think about.',
+    description:
+        'A warm tone that shifts very slowly. Nothing to follow, nothing to think about.',
     sound: 'drone',
   ),
   Practice(
@@ -456,7 +461,8 @@ const practiceLibrary = <Practice>[
     goals: [PracticeGoal.focus, PracticeGoal.sleep],
     minutes: 25,
     kind: PracticeKind.sound,
-    description: 'A deep, even rumble that hides distracting sounds while you work.',
+    description:
+        'A deep, even rumble that hides distracting sounds while you work.',
     sound: 'brown',
   ),
   Practice(
@@ -465,7 +471,8 @@ const practiceLibrary = <Practice>[
     goals: [PracticeGoal.calm, PracticeGoal.focus],
     minutes: 3,
     kind: PracticeKind.quiet,
-    description: 'Sit still with the moon for a few minutes. Add a calm sound if you like.',
+    description:
+        'Sit still with the moon for a few minutes. Add a calm sound if you like.',
   ),
   Practice(
     id: 'journal',
