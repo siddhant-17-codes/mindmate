@@ -115,10 +115,12 @@ def mountain(t=0):
 
 
 def forward_fold(t=0):
-    return body((-0.16, 0.9, 0), (-12,), (-58,), (-95,),
-                wrists=sym((0.3, 0.3, 0.16)), arm_poles=sym((-1, 0, 0.4)),
-                ankles=sym((0.0, 0.07, 0.1)), leg_poles=sym((1, 0, 0)),
-                toes=sym((0.2, 0.04, 0.11))), dict(yaw=10, pitch=6)
+    """Seated forward fold: legs long, folding forward from the hips."""
+    return body((0, 0.13, 0), (38,), (12,), (-5,),
+                wrists=sym((0.62, 0.13, 0.11)), arm_poles=sym((0, -1, 0.4)),
+                hands=sym((1, -0.2, 0)),
+                ankles=sym((0.86, 0.07, 0.09)), leg_poles=sym((0, 1, 0)),
+                toes=sym((0.9, 0.26, 0.1))), dict(yaw=20, pitch=12)
 
 
 TABLE_LEGS = dict(ankles=sym((-0.42, 0.06, 0.1)),
@@ -152,7 +154,8 @@ def cobra(t=0):
 
 
 def bridge(t=1):
-    """t = 0: lying with knees bent, t = 1: hips lifted."""
+    """t = 0: hips lifted, t = 1: lowered, knees still bent."""
+    t = 1 - t
     py = 0.12 + 0.3 * t
     s1 = -2 * (1 - t) + -35 * t
     s2 = 0 * (1 - t) + -20 * t

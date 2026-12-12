@@ -219,7 +219,7 @@ void main() {
         expect(find.text(m.title), findsOneWidget, reason: m.id);
       }
       // 3 pm: a working hour.
-      expect(find.text('Right now · ${momentById('cant_focus')!.durationLabel}'),
+      expect(find.text('Now · ${momentById('cant_focus')!.durationLabel}'),
           findsOneWidget);
       expect(find.textContaining('Still learning'), findsOneWidget);
       expect(find.text('Moonlit piano'), findsOneWidget);

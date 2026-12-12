@@ -518,7 +518,10 @@ class MiniPlayer extends ConsumerWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: c.text,
+                            ),
                           ),
                           if (sub.isNotEmpty)
                             Text(

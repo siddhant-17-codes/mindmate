@@ -250,7 +250,10 @@ void main() {
         before: () async {
           await open(t);
           await t.tap(find.textContaining('Begin'));
-          await t.pump(const Duration(seconds: 130));
+          await t.pump();
+          for (var i = 0; i < 13; i++) {
+            await t.pump(const Duration(seconds: 10));
+          }
         }),
   );
   testWidgets(

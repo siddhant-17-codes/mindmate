@@ -457,6 +457,7 @@ class _MomentPageState extends ConsumerState<MomentPage>
                 maxLength: journalMaxChars,
                 textAlignVertical: TextAlignVertical.top,
                 decoration: InputDecoration(
+                  counterText: '',
                   hintText: 'Start anywhere…',
                   filled: true,
                   fillColor: c.surface2,
@@ -472,6 +473,7 @@ class _MomentPageState extends ConsumerState<MomentPage>
               'Saved to your journal when you tap Done. Only you can see it.',
               style: TextStyle(color: c.faint, fontSize: 12),
             ),
+            const SizedBox(height: 12),
           ],
         );
       case MomentStepKind.rest:

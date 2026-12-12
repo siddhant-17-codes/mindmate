@@ -262,7 +262,7 @@ class _MomentTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        now ? 'Right now · ${moment.durationLabel}' : moment.durationLabel,
+                        now ? 'Now · ${moment.durationLabel}' : moment.durationLabel,
                         style: TextStyle(
                           fontSize: 11.5,
                           color: now ? c.accent : c.muted,
@@ -605,12 +605,8 @@ class _FlowCard extends StatelessWidget {
                   colors: [c.skyTop, c.surface2],
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final s in p.flow.take(3))
-                    PoseImage(pose: s.pose, size: 78, playing: false),
-                ],
+              child: Center(
+                child: PoseImage(pose: p.flow.first.pose, size: 124, playing: false),
               ),
             ),
             Padding(

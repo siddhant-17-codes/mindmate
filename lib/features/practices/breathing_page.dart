@@ -40,10 +40,15 @@ class BreathView extends StatelessWidget {
       children: [
         Expanded(
           child: Center(
-            child: MoonImage(
-              size: still ? maxMoon * 0.8 : small + (maxMoon - small) * lungs,
-              glow: 0.25 + 0.75 * lungs,
-              turn: elapsed / 600,
+            // Drawn once at full size and scaled, so it stays sharp and
+            // never reloads while it breathes.
+            child: Transform.scale(
+              scale: still ? 0.8 : (small + (maxMoon - small) * lungs) / maxMoon,
+              child: MoonImage(
+                size: maxMoon,
+                glow: 0.25 + 0.75 * lungs,
+                turn: elapsed / 600,
+              ),
             ),
           ),
         ),

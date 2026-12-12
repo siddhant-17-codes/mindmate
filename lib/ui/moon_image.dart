@@ -19,6 +19,13 @@ class MoonImage extends StatelessWidget {
   final double glow;
   final double turn;
 
+  static int _bucket(double px) {
+    for (final b in const [128, 256, 512]) {
+      if (px <= b) return b;
+    }
+    return 1024;
+  }
+
   @override
   Widget build(BuildContext context) {
     final g = glow.clamp(0.0, 1.0);
@@ -48,9 +55,9 @@ class MoonImage extends StatelessWidget {
               width: size,
               height: size,
               filterQuality: FilterQuality.medium,
-              cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
-                  .clamp(64, 1024)
-                  .round(),
+              // A fixed set of sizes, so a moon that grows and shrinks keeps
+              // one decoded picture instead of loading a new one each frame.
+              cacheWidth: _bucket(size * MediaQuery.devicePixelRatioOf(context)),
             ),
           ),
         ),

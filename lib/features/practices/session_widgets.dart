@@ -182,7 +182,7 @@ class InfoSheet extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
