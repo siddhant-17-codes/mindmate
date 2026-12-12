@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/constants/constants.dart';
 import 'package:mindmate/controllers/sign_up_controller.dart';
 import 'package:mindmate/services/custom_colors.dart';
@@ -120,7 +121,7 @@ class SignupPage extends GetView<SignUpController> {
               RichTextEditor(
                 primaryText: already,
                 secondaryText: " Log in",
-                onClicked: () => Get.toNamed("/log-in"),
+                onClicked: () => Nav.push("/log-in"),
               ),
               SizedBox(height: SizeConfig.safeVertical! * 0.05),
               RichText(

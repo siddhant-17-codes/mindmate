@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -53,7 +54,7 @@ class AuthController extends GetxController {
       if (Get.isRegistered<SignUpController>()) {
         SignUpController.to.isLoggedInThroughEmail.value = false;
       }
-      Get.offAllNamed('/');
+      Nav.clearTo('/');
       return;
     }
 
@@ -83,7 +84,7 @@ class AuthController extends GetxController {
   Future<void> routeSignedInUser() async {
     final current = auth.currentUser;
     if (current == null) {
-      Get.offAllNamed('/');
+      Nav.clearTo('/');
       return;
     }
     User user = current;
@@ -121,7 +122,7 @@ class AuthController extends GetxController {
       profileComplete: complete,
     );
     if (landing == Landing.home) await markVisitedNow();
-    Get.offAllNamed(switch (landing) {
+    Nav.clearTo(switch (landing) {
       Landing.verifyEmail => '/email-verify',
       Landing.onboarding => '/onboarding',
       Landing.home => '/home-page',

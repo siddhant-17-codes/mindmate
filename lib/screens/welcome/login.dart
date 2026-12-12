@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/controllers/login_controller.dart';
 import 'package:mindmate/controllers/sign_up_controller.dart';
 import 'package:mindmate/services/custom_colors.dart';
@@ -91,7 +92,7 @@ class LoginPage extends GetView<LoginController> {
               Align(
                 alignment: Alignment.topRight,
                 child: InkWell(
-                  onTap: () => Get.toNamed("/forgot-password"),
+                  onTap: () => Nav.push("/forgot-password"),
                   child: Text(
                     'Forgot Password?',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -139,7 +140,7 @@ class LoginPage extends GetView<LoginController> {
               RichTextEditor(
                 primaryText: "Don't have an account?",
                 secondaryText: " Sign up",
-                onClicked: () => Get.toNamed("/sign-up"),
+                onClicked: () => Nav.push("/sign-up"),
               ),
             ],
           ),

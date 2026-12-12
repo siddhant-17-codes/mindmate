@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
@@ -60,7 +61,7 @@ class SurveyController extends GetxController {
         isCard2Selected ||
         isCard3Selected) {
       if (progressNum == 9) {
-        Get.offAllNamed('/survey', arguments: {'showThankYou': true});
+        Nav.clearTo('/survey', extra: {'showThankYou': true});
       } else {
         progressNum += 1;
         turnOffAllSelections();
@@ -74,8 +75,8 @@ class SurveyController extends GetxController {
         isCard2Selected ||
         isCard3Selected) {
       if (nightProgressNum == 6) {
-        //Get.offAllNamed('/priority-task', arguments: auth.currentUser);
-        Get.offAllNamed('/survey', arguments: {'showThankYou': true});
+        //Nav.clearTo('/priority-task', extra: auth.currentUser);
+        Nav.clearTo('/survey', extra: {'showThankYou': true});
       } else {
         nightProgressNum += 1;
         turnOffAllSelections();

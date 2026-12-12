@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mindmate/controllers/home_controller.dart';
 import 'package:mindmate/controllers/task_controller.dart';
@@ -255,7 +256,7 @@ class HomePage extends GetView<HomeController> {
     required String routeName,
   }) {
     return GestureDetector(
-      onTap: () => Get.toNamed(routeName),
+      onTap: () => Nav.push(routeName),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,

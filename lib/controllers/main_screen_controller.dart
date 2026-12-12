@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/services/lifecycle_handler.dart';
 import 'package:mindmate/services/local_data.dart';
 import 'package:flutter/material.dart';
@@ -36,7 +37,7 @@ class MainScreenController extends GetxController {
       now: DateTime.now(),
     );
     if (ask) {
-      Get.offNamed('/priority-task');
+      Nav.replace('/priority-task');
     }
   }
 

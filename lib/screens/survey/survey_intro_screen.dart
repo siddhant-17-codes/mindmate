@@ -1,6 +1,6 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
 import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/rounded_button.dart';
@@ -86,7 +86,7 @@ class SurveyIntroScreen extends StatelessWidget {
               text: 'Continue',
               bgColor: CustomColors.appGreen,
               onClicked: () {
-                Get.toNamed('/survey-screen');
+                Nav.push('/survey-screen');
               },
             ),
             SizedBox(height: SizeConfig.safeVertical! * 0.05),

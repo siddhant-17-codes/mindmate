@@ -1,3 +1,4 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/constants/constants.dart';
 import 'package:mindmate/controllers/onboarding_controller.dart';
 import 'package:mindmate/services/size_config.dart';
@@ -60,7 +61,7 @@ class OnBoarding extends GetView<OnboardingController> {
                           child: ShadowBox(
                             ht: SizeConfig.safeVertical! * .28,
                             wd: SizeConfig.safeHorizontal! * .75,
-                            onClicked: () => Get.toNamed("/personal-details"),
+                            onClicked: () => Nav.push("/personal-details"),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -107,7 +108,7 @@ class OnBoarding extends GetView<OnboardingController> {
                           child: ShadowBox(
                             ht: SizeConfig.safeVertical! * .28,
                             wd: SizeConfig.safeHorizontal! * .75,
-                            onClicked: () => Get.toNamed("/anonymous"),
+                            onClicked: () => Nav.push("/anonymous"),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [

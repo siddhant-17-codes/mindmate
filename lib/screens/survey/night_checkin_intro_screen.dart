@@ -1,10 +1,10 @@
+import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/constants/constants.dart';
 import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/rounded_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
 
 class NightCheckinIntroScreen extends StatelessWidget {
   const NightCheckinIntroScreen({super.key});
@@ -74,7 +74,7 @@ class NightCheckinIntroScreen extends StatelessWidget {
               text: 'Continue',
               bgColor: CustomColors.appGreen,
               onClicked: () {
-                Get.toNamed("/night-checkin");
+                Nav.push("/night-checkin");
               },
             ),
             SizedBox(height: SizeConfig.safeVertical! * 0.05),
