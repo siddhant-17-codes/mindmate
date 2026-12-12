@@ -103,7 +103,12 @@ class _ScreeningPageState extends State<ScreeningPage> {
                               color: c.muted,
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 4),
+                          Text(
+                            screeningFullName(widget.instrument),
+                            style: TextStyle(fontSize: 12, color: c.faint),
+                          ),
+                          const SizedBox(height: 20),
                           Text(
                             widget.instrument.stem,
                             style: TextStyle(color: c.muted, height: 1.45),

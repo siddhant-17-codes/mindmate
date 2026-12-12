@@ -176,7 +176,8 @@ class ScreeningResultPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Next check in 2 weeks · ${instrument.title} is a '
+                          'Next check in 2 weeks · ${instrument.title} '
+                          '(${screeningFullName(instrument)}) is a '
                           'public-domain questionnaire',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 12, color: c.faint),

@@ -152,7 +152,7 @@ class MePage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const HelpCard(message: 'Help, any time'),
+                const HelpCard(message: 'Help, any time', heading: true),
                 const SizedBox(height: 12),
                 MmCard(
                   padding: EdgeInsets.zero,

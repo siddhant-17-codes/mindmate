@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
+import 'package:mindmate/screens/screening/screening_choice_page.dart';
 import 'package:mindmate/screens/screening/screening_page.dart';
 import 'package:mindmate/screens/screening/screening_result_page.dart';
 import 'package:mindmate/widgets/help_card.dart';
@@ -97,5 +98,16 @@ void main() {
     expect(find.text('7 of 21'), findsOneWidget);
     expect(find.text('Not saved to your account this time.'), findsOneWidget);
   });
-}
 
+  testWidgets('the choice screen says what PHQ-9 and GAD-7 are', (tester) async {
+    await tester.pumpWidget(_app(const ScreeningChoicePage()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Patient Health Questionnaire-9'), findsOneWidget);
+    expect(
+      find.textContaining('Generalized Anxiety Disorder-7'),
+      findsOneWidget,
+    );
+    expect(find.text('Low-mood check'), findsOneWidget);
+    expect(find.text('Worry check'), findsOneWidget);
+  });
+}

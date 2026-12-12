@@ -13,12 +13,16 @@ class HelpCard extends StatelessWidget {
     super.key,
     this.line = HelpLine.teleManas,
     this.message = "You don't have to go through this alone.",
+    this.heading = false,
   });
 
   final HelpLine line;
 
   /// The first line, in bold.
   final String message;
+
+  /// Shows [message] as a section heading (on Me) instead of a sentence.
+  final bool heading;
 
   Future<void> _call(String number, String name) async {
     final ok = await launchUrl(Uri(scheme: 'tel', path: number));
@@ -27,12 +31,9 @@ class HelpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final round = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(23),
-    );
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
         color: _amber,
         borderRadius: BorderRadius.circular(22),
@@ -41,66 +42,109 @@ class HelpCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment:
+                heading ? CrossAxisAlignment.center : CrossAxisAlignment.start,
             children: [
               const Icon(Icons.support_outlined, color: _ink, size: 24),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   message,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    height: 1.4,
-                  ),
+                  style: heading
+                      ? const TextStyle(
+                          color: _ink,
+                          fontFamily: 'Fraunces',
+                          fontSize: 21,
+                          height: 1.2,
+                        )
+                      : const TextStyle(
+                          color: _ink,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          height: 1.4,
+                        ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            '${line.name} · ${line.phone}'
-            '${line.note.isEmpty ? '' : '\n${line.note}'}',
+            '${line.name} ${line.phone}'
+            '${line.note.isEmpty ? '' : ' · ${line.note}'}',
             style: const TextStyle(color: _ink, fontSize: 13, height: 1.5),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
-                child: FilledButton(
+                child: _CallButton(
+                  label: 'Call ${line.phone}',
+                  filled: true,
                   onPressed: () => _call(line.phone, line.name),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _ink,
-                    foregroundColor: const Color(0xFFFFE7A8),
-                    minimumSize: const Size.fromHeight(46),
-                    shape: round,
-                  ),
-                  child: Text(
-                    'Call ${line.phone}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
-                child: OutlinedButton(
+                child: _CallButton(
+                  label: 'Emergency 112',
+                  filled: false,
                   onPressed: () => _call('112', 'Emergency'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _ink,
-                    side: const BorderSide(color: _ink, width: 2),
-                    minimumSize: const Size.fromHeight(46),
-                    shape: round,
-                  ),
-                  child: const Text(
-                    'Emergency 112',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
                 ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One of the two call buttons. Both have the same size and shape; the label
+/// stays on one line and shrinks a little on narrow phones instead of
+/// wrapping.
+class _CallButton extends StatelessWidget {
+  const _CallButton({
+    required this.label,
+    required this.filled,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool filled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(24);
+    return SizedBox(
+      height: 48,
+      child: Material(
+        color: filled ? _ink : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(color: _ink, width: 2),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: filled ? const Color(0xFFFFE7A8) : _ink,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

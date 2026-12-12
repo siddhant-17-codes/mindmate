@@ -10,6 +10,19 @@ import 'screening_page.dart';
 String screeningName(Instrument i) =>
     i == Instrument.phq9 ? 'Low-mood check' : 'Worry check';
 
+/// What the short code stands for.
+String screeningFullName(Instrument i) => i == Instrument.phq9
+    ? 'Patient Health Questionnaire-9'
+    : 'Generalized Anxiety Disorder-7';
+
+/// One or two plain sentences on what the questionnaire is.
+String screeningAbout(Instrument i) => i == Instrument.phq9
+    ? 'PHQ-9 stands for Patient Health Questionnaire-9. Doctors around the '
+          'world use these 9 questions to check for signs of low mood and '
+          'depression.'
+    : 'GAD-7 stands for Generalized Anxiety Disorder-7. Doctors use these 7 '
+          'questions to check for signs of anxiety and constant worry.';
+
 /// A small header row used by the screening screens: back, name, instrument.
 class ScreeningTopBar extends StatelessWidget {
   const ScreeningTopBar({
@@ -100,9 +113,9 @@ class ScreeningChoicePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Two short questionnaires that doctors use. They '
-                          'help you notice how you have been. They are not '
-                          'a diagnosis.',
+                          'Two short, well-known questionnaires that doctors '
+                          'use. They help you notice how you have been. They '
+                          'are not a diagnosis.',
                           style: TextStyle(
                             color: c.muted,
                             fontSize: 15,
@@ -162,6 +175,7 @@ class _ChoiceCard extends StatelessWidget {
         ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 44,
@@ -186,6 +200,11 @@ class _ChoiceCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 8),
+                Text(
+                  screeningAbout(instrument),
+                  style: TextStyle(fontSize: 13, height: 1.45, color: c.text),
+                ),
               ],
             ),
           ),
