@@ -1,12 +1,13 @@
 """Makes MindMate's soundscapes from scratch, so the app owns every sound.
 
 Each sound is synthesised here (noise, filters and sine tones), made into a
-seamless loop and saved as OGG Vorbis in assets/sounds/. Nothing is sampled
+seamless loop and saved in stereo as AAC (.m4a, 192 kbps) in
+assets/sounds/, a format every phone, tablet and desktop can play. Nothing is sampled
 from anyone else's recordings, so no credit or licence is needed.
 
 Run from the repository root:
     python3 tools/sounds/make_sounds.py
-Needs numpy, scipy and ffmpeg (with libvorbis).
+Needs numpy, scipy, pyloudnorm and ffmpeg.
 """
 
 import os
@@ -16,6 +17,7 @@ import tempfile
 import wave
 
 import numpy as np
+import pyloudnorm
 from scipy import signal
 
 RATE = 44100
@@ -193,40 +195,78 @@ def chime():
     return norm(x * fade, 0.6)
 
 
+def cue(f0, f1, seconds):
+    """A soft glass-like tone gliding from f0 to f1: the breath cues. Rising
+    means breathe in, falling means breathe out."""
+    n = int(seconds * RATE)
+    t = np.arange(n) / RATE
+    k = t / seconds
+    f = f0 + (f1 - f0) * (k * k * (3 - 2 * k))
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    x = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)
+    env = np.minimum(1, t / 0.08) * np.exp(-2.2 * t)
+    return norm(x * env, 0.6)
+
+
 # ---------- saving ----------
 
 
-def save(name, x, quality=3):
+def stereo(make, noisy):
+    """Noise-based sounds: two independent takes, blended, so the sound
+    is wide and natural. Tonal sounds: the same take with a tiny delay
+    on one side, so it is wide but still in tune with itself."""
+    a = make()
+    if noisy:
+        b = make()
+        m = min(len(a), len(b))
+        a, b = a[:m], b[:m]
+        return np.stack([0.8 * a + 0.2 * b, 0.2 * a + 0.8 * b], axis=1)
+    d = int(0.011 * RATE)
+    right = np.concatenate([a[-d:], a[:-d]])  # wraps, so the loop stays seamless
+    return np.stack([a, 0.85 * right + 0.15 * a], axis=1)
+
+
+def save(name, x, lufs=-20.0):
     os.makedirs(OUT, exist_ok=True)
-    pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    meter = pyloudnorm.Meter(RATE)
+    x = pyloudnorm.normalize.loudness(x, meter.integrated_loudness(x), lufs)
+    peak = np.max(np.abs(x))
+    if peak > 0.89:  # 1 dB of headroom: never clips on any speaker
+        x *= 0.89 / peak
+    pcm = (x * 32767).astype(np.int16)
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, name + ".wav")
         with wave.open(wav, "wb") as w:
-            w.setnchannels(1)
+            w.setnchannels(2)
             w.setsampwidth(2)
             w.setframerate(RATE)
             w.writeframes(pcm.tobytes())
-        out = os.path.join(OUT, name + ".ogg")
+        out = os.path.join(OUT, name + ".m4a")
         subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a",
-             "libvorbis", "-q:a", str(quality), out],
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "aac",
+             "-b:a", "192k", "-movflags", "+faststart", out],
             check=True,
         )
     print(f"{out}: {os.path.getsize(out) // 1024} KB")
 
 
 def main():
-    sounds = {
-        "rain": lambda: rain(60),
-        "ocean": lambda: ocean(72),
-        "night": lambda: night(60),
-        "drone": lambda: drone(60),
-        "bowls": lambda: bowls(72),
-        "brown": lambda: brown_noise(45),
+    sounds = {  # name: (maker, noise-based?)
+        "rain": (lambda: rain(60), True),
+        "ocean": (lambda: ocean(72), True),
+        "night": (lambda: night(60), True),
+        "brown": (lambda: brown_noise(45), True),
+        "drone": (lambda: drone(60), False),
+        "bowls": (lambda: bowls(72), False),
+        "chime": (chime, False),
+        "cue_in": (lambda: cue(349.23, 523.25, 1.1), False),
+        "cue_out": (lambda: cue(523.25, 349.23, 1.4), False),
     }
-    wanted = sys.argv[1:] or list(sounds) + ["chime"]
-    for name in wanted:
-        save(name, chime() if name == "chime" else sounds[name]())
+    for name in sys.argv[1:] or list(sounds):
+        make, noisy = sounds[name]
+        save(name, stereo(make, noisy),
+             -18.0 if name == "chime" else -24.0 if name.startswith("cue")
+             else -20.0)
 
 
 if __name__ == "__main__":

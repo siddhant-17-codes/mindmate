@@ -4,7 +4,7 @@ import 'package:mindmate_core/mindmate_core.dart';
 import '../../app/theme/mm_colors.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
-import 'pose_figure.dart';
+import 'pose_image.dart';
 import 'practices_page.dart';
 
 /// Every yoga pose, two to a row, with its figure.
@@ -50,8 +50,15 @@ class PosesPage extends StatelessWidget {
                               colors: [c.skyTop, c.surface2],
                             ),
                           ),
-                          padding: const EdgeInsets.all(8),
-                          child: Center(child: PoseFigure(pose: p.id)),
+                          child: LayoutBuilder(
+                            builder: (context, box) => Center(
+                              child: PoseImage(
+                                pose: p.id,
+                                size: box.maxHeight,
+                                playing: false,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -62,7 +69,11 @@ class PosesPage extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(
-                        '${p.otherName} · ${p.durationLabel}',
+                        [
+                          if (p.otherName != null) p.otherName!,
+                          if (p.moves) 'With the breath',
+                          p.durationLabel,
+                        ].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12, color: c.muted),

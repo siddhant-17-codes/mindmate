@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate/app/clock.dart';
 import 'package:mindmate/features/circle/check_on_me.dart';
 import 'package:mindmate/features/pattern/pattern_data.dart';
 import 'package:mindmate/features/practices/practice_data.dart';
-import 'package:mindmate/features/practices/sound_player.dart';
+import 'package:mindmate/features/practices/audio.dart';
+import 'package:mindmate/features/practices/moment_page.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 class FakeScreenings implements ScreeningHistory {
@@ -85,17 +88,66 @@ class FakeSessions implements SessionStore {
   }
 }
 
-class FakeSound implements SoundPlayer {
+/// Records what would have played.
+class FakeAudio implements AudioBackend {
   final calls = <String>[];
+  final _position = StreamController<Duration>.broadcast();
+  final _duration = StreamController<Duration>.broadcast();
+  final _complete = StreamController<void>.broadcast();
+
+  /// Ends the current track, as the player does.
+  void complete() => _complete.add(null);
 
   @override
-  Future<void> loop(String name) async => calls.add('loop $name');
+  Future<void> playMusic(String asset, double volume) async =>
+      calls.add('music $asset');
+  @override
+  Future<void> pauseMusic() async => calls.add('pause');
+  @override
+  Future<void> resumeMusic() async => calls.add('resume');
+  @override
+  Future<void> stopMusic() async => calls.add('stop music');
+  @override
+  Future<void> seekMusic(Duration to) async => calls.add('seek ${to.inSeconds}');
+  @override
+  Future<void> setMusicVolume(double v) async {}
+  @override
+  Stream<Duration> get musicPosition => _position.stream;
+  @override
+  Stream<Duration> get musicDuration => _duration.stream;
+  @override
+  Stream<void> get musicComplete => _complete.stream;
+  @override
+  Future<void> startLayer(String asset, double volume) async =>
+      calls.add('layer $asset');
+  @override
+  Future<void> setLayerVolume(double v) async {}
+  @override
+  Future<void> stopLayer() async => calls.add('stop layer');
+  @override
+  Future<void> oneShot(String asset, double volume) async =>
+      calls.add('shot $asset');
+  @override
+  void dispose() {}
+}
+
+class FakeJournal implements JournalStore {
+  final added = <String>[];
 
   @override
-  Future<void> stop({bool fade = true}) async => calls.add('stop');
+  Future<List<JournalEntry>> load() async => const [];
 
   @override
-  Future<void> chime() async => calls.add('chime');
+  Future<JournalEntry> add(String text, DateTime createdAt) async {
+    added.add(text);
+    return JournalEntry(id: 'j${added.length}', text: text, createdAt: createdAt);
+  }
+
+  @override
+  Future<void> restore(JournalEntry entry) async {}
+
+  @override
+  Future<void> remove(String id) async {}
 }
 
 /// Overrides for the stores the main screens read, plus a fixed clock.
@@ -106,10 +158,12 @@ List<Override> dataOverrides({
   FakeCircle? circle,
   FakeSteps? steps,
   FakeSessions? sessions,
-  FakeSound? sound,
+  FakeAudio? audio,
+  FakeJournal? journal,
   List<Uri>? launched,
 }) => [
-  soundPlayerProvider.overrideWithValue(sound ?? FakeSound()),
+  audioBackendProvider.overrideWithValue(audio ?? FakeAudio()),
+  journalBookProvider.overrideWithValue(JournalBook(journal ?? FakeJournal())),
   stepStoreProvider.overrideWithValue(steps ?? FakeSteps()),
   sessionStoreProvider.overrideWithValue(sessions ?? FakeSessions()),
   clockProvider.overrideWith((ref) => Stream.value(now)),

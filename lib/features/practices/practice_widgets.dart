@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
-import '../../ui/lunar_moon.dart';
+import '../../ui/moon_image.dart';
 import '../../ui/mm_themed.dart';
 import '../checkin/checkin_store.dart';
 import 'practice_data.dart';
-import 'pose_figure.dart';
+import 'pose_image.dart';
 
 /// Today's mood, if the person has checked in today.
 Future<int?> todaysMood(WidgetRef ref, {DateTime? now}) async {
@@ -31,7 +31,7 @@ Future<int?> todaysMood(WidgetRef ref, {DateTime? now}) async {
 Future<MoodChange?> finishPractice(
   BuildContext context,
   WidgetRef ref,
-  Practice practice, {
+  String tool, {
   int? seconds,
 }) async {
   final mood = todaysMood(ref);
@@ -46,7 +46,7 @@ Future<MoodChange?> finishPractice(
     await ref
         .read(sessionStoreProvider)
         .add(
-          practice.id,
+          tool,
           seconds: seconds,
           moodBefore: await mood,
           change: change?.value,
@@ -176,30 +176,21 @@ IconData goalIcon(PracticeGoal g) => switch (g) {
   PracticeGoal.focus => Icons.center_focus_strong_outlined,
 };
 
-/// The icon for a practice that has no figure or moon.
-IconData practiceIcon(Practice p) => switch (p.id) {
-  'sound_rain' => Icons.water_drop_outlined,
-  'sound_ocean' => Icons.waves,
-  'sound_night' => Icons.nightlight_outlined,
-  'sound_drone' => Icons.graphic_eq,
-  'sound_bowls' => Icons.radio_button_unchecked,
-  'sound_brown' => Icons.blur_on,
-  'journal' => Icons.edit_outlined,
-  'walk' => Icons.directions_walk,
-  'hydrate' => Icons.local_drink_outlined,
-  'gratitude' => Icons.favorite_border,
-  'music' => Icons.music_note_outlined,
-  'unplug' => Icons.phonelink_off,
-  'read' => Icons.menu_book_outlined,
-  'nap' => Icons.hotel_outlined,
-  'declutter' => Icons.inventory_2_outlined,
-  'detox' => Icons.do_not_disturb_on_outlined,
-  'stretch' => Icons.accessibility_new,
-  _ => goalIcon(p.goal),
+/// The icon for a moment.
+IconData momentIcon(String id) => switch (id) {
+  'cant_sleep' => Icons.bedtime_outlined,
+  'mind_racing' => Icons.cyclone_rounded,
+  'pressure' => Icons.menu_book_outlined,
+  'feeling_low' => Icons.cloud_outlined,
+  'angry' => Icons.local_fire_department_outlined,
+  'panic' => Icons.favorite_border_rounded,
+  'body_tense' => Icons.accessibility_new_rounded,
+  'cant_focus' => Icons.center_focus_strong_outlined,
+  _ => Icons.circle_outlined,
 };
 
-/// The picture for a practice: its figure for yoga, the first pose for a
-/// flow, the moon for breathing and quiet, an icon for the rest. Sits on a
+/// The picture for a practice: its 3D figure for yoga, the first pose for
+/// a flow, the moon for breathing and quiet, a pen for writing. Sits on a
 /// small piece of night sky.
 class PracticeArt extends StatelessWidget {
   const PracticeArt({
@@ -223,16 +214,15 @@ class PracticeArt extends StatelessWidget {
       _ => null,
     };
     final Widget art = switch (p.kind) {
-      PracticeKind.yoga || PracticeKind.flow => Padding(
-        padding: EdgeInsets.all(size * 0.06),
-        child: Center(child: PoseFigure(pose: pose!)),
+      PracticeKind.yoga || PracticeKind.flow => Center(
+        child: PoseImage(pose: pose!, size: size, playing: false),
       ),
       PracticeKind.breathing => Center(
         child: _Rings(size: size * 0.7, color: c.moonLit),
       ),
-      PracticeKind.quiet => Center(child: LunarMoon(size: size * 0.9)),
-      _ => Center(
-        child: Icon(practiceIcon(p), color: c.moonLit, size: size * 0.42),
+      PracticeKind.quiet => Center(child: MoonImage(size: size * 0.62)),
+      PracticeKind.journal => Center(
+        child: Icon(Icons.edit_outlined, color: c.moonLit, size: size * 0.42),
       ),
     };
     return ClipRRect(

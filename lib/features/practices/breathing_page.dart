@@ -4,17 +4,101 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
-import '../../ui/lunar_moon.dart';
-import '../../ui/mm_button.dart';
-import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
+import '../../ui/moon_image.dart';
+import 'audio.dart';
 import 'practice_widgets.dart';
 import 'session_widgets.dart';
-import 'sound_player.dart';
 
-/// Guided breathing: pick a pattern, a pace and how long, read why it
-/// works, then follow the moon. It grows as you breathe in, rests on a
-/// hold and shrinks as you breathe out.
+/// The moon that breathes: it grows as you breathe in, rests on a hold and
+/// shrinks as you breathe out, with the word and a count under it.
+class BreathView extends StatelessWidget {
+  const BreathView({
+    super.key,
+    required this.pattern,
+    required this.steps,
+    required this.elapsed,
+    this.maxMoon = 300,
+  });
+
+  final String pattern;
+  final List<BreathStep> steps;
+  final double elapsed;
+  final double maxMoon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final still = MediaQuery.of(context).disableAnimations;
+    final (step, progress) = breathAt(steps, elapsed);
+    final s = steps[step];
+    final lungs = lungsAt(steps, elapsed);
+    final left = (s.seconds * (1 - progress)).ceil();
+    final small = maxMoon * 0.5;
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: MoonImage(
+              size: still ? maxMoon * 0.8 : small + (maxMoon - small) * lungs,
+              glow: 0.25 + 0.75 * lungs,
+              turn: elapsed / 600,
+            ),
+          ),
+        ),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            breathLabel(s.move, pattern),
+            textAlign: TextAlign.center,
+            style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '$left',
+          style: TextStyle(
+            fontSize: 40,
+            height: 1.1,
+            fontWeight: FontWeight.w300,
+            color: c.muted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Plays a soft tone and a light buzz each time the breath changes, so it
+/// can be followed with eyes closed.
+class BreathCues {
+  BreathCues(this.sound);
+  final SoundPlayer sound;
+  int _last = -1;
+  bool tones = true;
+
+  void reset() => _last = -1;
+
+  void at(List<BreathStep> steps, double elapsed) {
+    final (step, _) = breathAt(steps, elapsed);
+    if (step == _last) return;
+    _last = step;
+    HapticFeedback.lightImpact();
+    if (!tones) return;
+    switch (steps[step].move) {
+      case BreathMove.inhale || BreathMove.topUp:
+        sound.cue(inhale: true);
+      case BreathMove.exhale:
+        sound.cue(inhale: false);
+      case BreathMove.hold:
+        break;
+    }
+  }
+}
+
+/// Guided breathing. It starts at once with three seconds to get ready;
+/// how long, an easier pace and the tones can be changed while it runs.
 class BreathingPage extends ConsumerStatefulWidget {
   const BreathingPage({super.key, required this.practice});
 
@@ -26,256 +110,211 @@ class BreathingPage extends ConsumerStatefulWidget {
 
 class _BreathingPageState extends ConsumerState<BreathingPage>
     with SingleTickerProviderStateMixin {
-  late String _pattern = widget.practice.pattern ?? 'calm_sigh';
-  late int _minutes = widget.practice.minutes;
+  late final String _pattern = widget.practice.pattern ?? 'calm_sigh';
+  late int _minutes = widget.practice.minutes.clamp(1, 5);
   bool _easy = false;
-  String? _sound;
-  bool _running = false;
-  int _lastStep = -1;
-  late final SoundPlayer _player;
+  bool _finishing = false;
+  late final SoundPlayer _sound;
+  late final BreathCues _cues;
 
-  late final AnimationController _clock = AnimationController(vsync: this)
-    ..addListener(_tick)
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) _finish();
-    });
+  /// Counts the whole session in seconds, with 3 seconds to get ready.
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    upperBound: 3600,
+  )..addListener(_tick);
+
+  static const _ready = 3.0;
 
   BreathPattern get _p => breathPattern(_pattern);
   List<BreathStep> get _steps => _p.stepsFor(easy: _easy);
-  int get _total => _minutes * 60;
-  double get _elapsed => _clock.value * _total;
+  double get _total => _minutes * 60.0;
+  double get _breathing => (_clock.value - _ready).clamp(0, _total);
 
   @override
   void initState() {
     super.initState();
-    _player = ref.read(soundPlayerProvider);
-    _clock.value; // Create the clock now, never first in dispose().
+    _sound = ref.read(soundPlayerProvider);
+    _cues = BreathCues(_sound);
+    _run();
+  }
+
+  void _run() {
+    final left = (_total + _ready) - _clock.value;
+    _clock.animateTo(
+      _total + _ready,
+      duration: Duration(milliseconds: (left * 1000).round()),
+    );
   }
 
   @override
   void dispose() {
     _clock.dispose();
-    if (_running) _player.stop(fade: false);
     super.dispose();
   }
 
   void _tick() {
-    final (step, _) = breathAt(_steps, _elapsed);
-    if (step != _lastStep) {
-      _lastStep = step;
-      HapticFeedback.selectionClick();
+    if (_clock.value >= _ready) _cues.at(_steps, _breathing);
+    if (_clock.value >= _total + _ready && !_finishing) _finish();
+  }
+
+  void _pause() => setState(() {
+    if (_clock.isAnimating) {
+      _clock.stop();
+    } else {
+      _run();
     }
-  }
+  });
 
-  void _start() {
-    setState(() => _running = true);
-    _lastStep = -1;
-    _clock.duration = Duration(seconds: _total);
-    _clock.forward(from: 0);
-    final s = _sound;
-    if (s != null) _player.loop(s);
+  void _setMinutes(int m) {
+    setState(() => _minutes = m);
+    if (_clock.isAnimating) _run();
   }
-
-  void _pause() {
-    setState(() {
-      if (_clock.isAnimating) {
-        _clock.stop();
-      } else {
-        _clock.forward();
-      }
-    });
-  }
-
-  bool _finishing = false;
 
   Future<void> _finish() async {
     if (_finishing) return;
     _finishing = true;
-    final seconds = _elapsed.round();
+    final seconds = _breathing.round();
     _clock.stop();
-    setState(() => _running = false);
-    _player.stop();
-    _player.chime();
-    final practice = practiceById(_pattern) ?? widget.practice;
-    await finishPractice(context, ref, practice, seconds: seconds);
+    _sound.chime();
+    await finishPractice(context, ref, widget.practice, seconds: seconds);
     if (mounted) Navigator.of(context).pop(true);
+  }
+
+  void _why() {
+    final p = _p;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => MmThemed(
+        child: InfoSheet(
+          title: 'Why ${p.name.toLowerCase()} works',
+          body: p.why,
+          source: p.source,
+          note: breathCaution,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return MmThemed(
       child: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: Text(_running ? _p.name : 'Breathe')),
-          body: SafeArea(child: _running ? _session(context) : _setup(context)),
-        ),
-      ),
-    );
-  }
-
-  Widget _setup(BuildContext context) {
-    final c = MmColors.of(context);
-    final text = Theme.of(context).textTheme;
-    final p = _p;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Center(child: LunarMoon(size: 150, glow: 0.4)),
-        const SizedBox(height: 4),
-        OptionRow<String>(
-          label: 'Pattern',
-          options: [for (final b in breathPatterns) (b.id, b.name)],
-          value: _pattern,
-          onChanged: (v) => setState(() => _pattern = v),
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(child: Text(p.name, style: text.headlineSmall)),
-            if (p.harder) const Tag('Harder'),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${_paceSummary(p)} · ${p.perMinute(easy: _easy)} breaths a minute',
-          style: TextStyle(color: c.muted),
-        ),
-        const SizedBox(height: 18),
-        OptionRow<bool>(
-          label: 'Pace',
-          options: const [(false, 'Normal'), (true, 'Easier')],
-          value: _easy,
-          onChanged: (v) => setState(() => _easy = v),
-        ),
-        const SizedBox(height: 18),
-        OptionRow<int>(
-          label: 'How long',
-          options: const [(2, '2 min'), (3, '3 min'), (5, '5 min')],
-          value: _minutes,
-          onChanged: (v) => setState(() => _minutes = v),
-        ),
-        const SizedBox(height: 18),
-        SoundOption(value: _sound, onChanged: (v) => setState(() => _sound = v)),
-        const SizedBox(height: 22),
-        MmCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.lightbulb_outline, size: 18, color: c.accent),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Why this works',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(p.why, style: const TextStyle(height: 1.55)),
-              if (p.source != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  'Source: ${p.source}',
-                  style: TextStyle(fontSize: 12, color: c.faint),
-                ),
+        builder: (context) {
+          final c = MmColors.of(context);
+          final p = _p;
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(p.name),
+              actions: [
+                TextButton(onPressed: _why, child: const Text('Why?')),
               ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          breathCaution,
-          style: TextStyle(fontSize: 12, color: c.faint, height: 1.5),
-        ),
-        const SizedBox(height: 20),
-        MmButton.primary(label: 'Start', onPressed: _start),
-      ],
+            ),
+            body: SafeArea(
+              child: AnimatedBuilder(
+                animation: _clock,
+                builder: (context, _) {
+                  final ready = _clock.value < _ready;
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    child: Column(
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final m in const [1, 3, 5])
+                              SmallChip(
+                                label: '$m min',
+                                selected: _minutes == m,
+                                onTap: () => _setMinutes(m),
+                              ),
+                            SmallChip(
+                              label: 'Easier pace',
+                              selected: _easy,
+                              onTap: () => setState(() => _easy = !_easy),
+                            ),
+                            SmallChip(
+                              label: 'Tones',
+                              icon: _cues.tones
+                                  ? Icons.volume_up_rounded
+                                  : Icons.volume_off_rounded,
+                              selected: _cues.tones,
+                              onTap: () =>
+                                  setState(() => _cues.tones = !_cues.tones),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        LinearProgressIndicator(
+                          value: _breathing / _total,
+                          minHeight: 3,
+                          color: c.ring,
+                          backgroundColor: c.line,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${clockText((_total - _breathing).round())} left · '
+                          '${p.perMinute(easy: _easy)} breaths a minute',
+                          style: TextStyle(color: c.muted, fontSize: 13),
+                        ),
+                        Expanded(
+                          child: ready
+                              ? _GetReady(
+                                  seconds: (_ready - _clock.value).ceil(),
+                                  line: p.howTo,
+                                )
+                              : BreathView(
+                                  pattern: _pattern,
+                                  steps: _steps,
+                                  elapsed: _breathing,
+                                ),
+                        ),
+                        const SizedBox(height: 20),
+                        SessionControls(
+                          paused: !_clock.isAnimating,
+                          onPause: _pause,
+                          onFinish: _finish,
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
       ),
     );
   }
+}
 
-  String _paceSummary(BreathPattern p) {
-    String n(double s) => s == s.roundToDouble() ? '${s.round()}' : '$s';
-    final steps = p.stepsFor(easy: _easy);
-    return steps
-        .map(
-          (s) =>
-              '${n(s.seconds)} ${switch (s.move) {
-                BreathMove.inhale => 'in',
-                BreathMove.topUp => 'more',
-                BreathMove.hold => 'hold',
-                BreathMove.exhale => 'out',
-              }}',
-        )
-        .join(' · ');
-  }
+class _GetReady extends StatelessWidget {
+  const _GetReady({required this.seconds, required this.line});
+  final int seconds;
+  final String line;
 
-  Widget _session(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    final text = Theme.of(context).textTheme;
-    final still = MediaQuery.of(context).disableAnimations;
-    return AnimatedBuilder(
-      animation: _clock,
-      builder: (context, _) {
-        final e = _elapsed;
-        final (step, progress) = breathAt(_steps, e);
-        final s = _steps[step];
-        final lungs = lungsAt(_steps, e);
-        final secondsLeft = (s.seconds * (1 - progress)).ceil();
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            children: [
-              LinearProgressIndicator(
-                value: _clock.value,
-                minHeight: 3,
-                color: c.ring,
-                backgroundColor: c.line,
-                borderRadius: BorderRadius.circular(2),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${clockText(_total - e.round())} left',
-                style: TextStyle(color: c.muted, fontSize: 13),
-              ),
-              Expanded(
-                child: Center(
-                  child: LunarMoon(
-                    size: still ? 240 : 170 + 120 * lungs,
-                    glow: lungs,
-                  ),
-                ),
-              ),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  breathLabel(s.move, _pattern),
-                  textAlign: TextAlign.center,
-                  style: text.headlineMedium,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '$secondsLeft',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: c.muted,
-                ),
-              ),
-              const SizedBox(height: 22),
-              SessionControls(
-                paused: !_clock.isAnimating,
-                onPause: _pause,
-                onFinish: _finish,
-              ),
-            ],
-          ),
-        );
-      },
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const MoonImage(size: 150, glow: 0.3),
+        const SizedBox(height: 28),
+        Text(
+          'Get ready… $seconds',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 10),
+        Text(
+          line,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: c.muted, height: 1.5),
+        ),
+      ],
     );
   }
 }

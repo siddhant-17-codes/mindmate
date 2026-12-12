@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
-import 'sound_player.dart';
 
 /// "4:05".
 String clockText(int seconds) {
@@ -82,8 +82,61 @@ class OptionRow<T> extends StatelessWidget {
   }
 }
 
-/// Background sound choices for a guided practice: none or one of
-/// [backgroundSounds].
+/// A small on/off or pick-one chip used inside sessions.
+class SmallChip extends StatelessWidget {
+  const SmallChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final fg = selected ? c.onButton : c.text;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? c.button : c.surface2,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 15, color: fg),
+                  const SizedBox(width: 5),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Background sound choices for a guided practice: none or a nature sound.
 class SoundOption extends StatelessWidget {
   const SoundOption({super.key, required this.value, required this.onChanged});
 
@@ -96,10 +149,77 @@ class SoundOption extends StatelessWidget {
       label: 'Sound',
       options: [
         (null, 'None'),
-        for (final e in backgroundSounds.entries) (e.key, e.value),
+        for (final l in natureLayers.take(5)) (l.id, l.name),
       ],
       value: value,
       onChanged: onChanged,
+    );
+  }
+}
+
+/// A bottom sheet with a title, a short explanation, where it comes from,
+/// and a small note.
+class InfoSheet extends StatelessWidget {
+  const InfoSheet({
+    super.key,
+    required this.title,
+    required this.body,
+    this.source,
+    this.note,
+  });
+
+  final String title;
+  final String body;
+  final String? source;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).bottomSheetTheme.backgroundColor ?? c.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 32,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 16),
+                  decoration: BoxDecoration(
+                    color: c.faint,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 10),
+              Text(body, style: const TextStyle(height: 1.55)),
+              if (source != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Source: $source',
+                  style: TextStyle(fontSize: 12, color: c.faint),
+                ),
+              ],
+              if (note != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  note!,
+                  style: TextStyle(fontSize: 12, color: c.muted, height: 1.5),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

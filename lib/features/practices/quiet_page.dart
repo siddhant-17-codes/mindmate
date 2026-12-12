@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
-import '../../ui/lunar_moon.dart';
+import '../../ui/moon_image.dart';
 import '../../ui/mm_button.dart';
 import '../../ui/mm_themed.dart';
 import 'practice_widgets.dart';
 import 'session_widgets.dart';
-import 'sound_player.dart';
+import 'audio.dart';
 
 /// Gentle words to come back to while sitting, one every 40 seconds.
 const quietPrompts = [
@@ -84,7 +84,7 @@ class _QuietPageState extends ConsumerState<QuietPage>
     setState(() => _running = false);
     _player.stop();
     _player.chime();
-    await finishPractice(context, ref, widget.practice, seconds: seconds);
+    await finishPractice(context, ref, widget.practice.id, seconds: seconds);
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -113,7 +113,7 @@ class _QuietPageState extends ConsumerState<QuietPage>
                       children: [
                         Expanded(
                           child: Center(
-                            child: LunarMoon(size: 280, glow: glow),
+                            child: MoonImage(size: 260, glow: glow, turn: e / 600),
                           ),
                         ),
                         if (_running) ...[

@@ -6,10 +6,10 @@ import '../../app/theme/mm_colors.dart';
 import '../../ui/mm_button.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
-import 'pose_figure.dart';
+import 'pose_image.dart';
 import 'practice_widgets.dart';
 import 'session_widgets.dart';
-import 'sound_player.dart';
+import 'audio.dart';
 
 /// One timed part of a yoga session: a pose, or one side of it.
 class MoveSegment {
@@ -137,7 +137,7 @@ class _MovePageState extends ConsumerState<MovePage>
     setState(() => _running = false);
     _player.stop();
     _player.chime();
-    await finishPractice(context, ref, widget.practice, seconds: seconds);
+    await finishPractice(context, ref, widget.practice.id, seconds: seconds);
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -192,8 +192,11 @@ class _MovePageState extends ConsumerState<MovePage>
                     colors: [c.skyTop, c.ground],
                   ),
                 ),
-                child: PoseFigure(
-                  pose: flow ? p.flow.first.pose : p.id,
+                child: Center(
+                  child: PoseImage(
+                    pose: flow ? p.flow.first.pose : p.id,
+                    size: 260,
+                  ),
                 ),
               ),
               Padding(
@@ -341,13 +344,29 @@ class _MovePageState extends ConsumerState<MovePage>
               const SizedBox(height: 16),
               Expanded(
                 child: Center(
-                  child: Transform.flip(
-                    flipX: seg.mirrored,
-                    child: PoseFigure(pose: seg.pose.id),
+                  child: LayoutBuilder(
+                    builder: (context, box) => PoseImage(
+                      pose: seg.pose.id,
+                      size: (box.maxWidth < box.maxHeight
+                              ? box.maxWidth
+                              : box.maxHeight)
+                          .clamp(120.0, 320.0),
+                      mirrored: seg.mirrored,
+                      playing: _clock.isAnimating,
+                    ),
                   ),
                 ),
               ),
               Text(seg.pose.name, style: text.headlineMedium),
+              if (seg.pose.steps.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    seg.pose.steps[(into ~/ 10) % seg.pose.steps.length],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: c.muted, height: 1.45),
+                  ),
+                ),
               if (seg.side != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),

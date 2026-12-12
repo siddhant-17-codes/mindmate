@@ -54,6 +54,21 @@ class BreathPattern {
       (600 / cycleSeconds(easy: easy)).round() / 10;
 }
 
+extension BreathHowTo on BreathPattern {
+  /// One line to read before starting.
+  String get howTo => switch (id) {
+    'calm_sigh' =>
+      'Follow the moon. Breathe in through your nose, sip a little more '
+          'air, then let it all out slowly through your mouth.',
+    'box_breathing' =>
+      'Follow the moon and the count: in, hold, out, hold. If a hold is '
+          'too long, switch on Easier pace.',
+    _ =>
+      'Follow the moon: it grows as you breathe in and shrinks as you '
+          'breathe out. Close your eyes if you like; the tones will guide you.',
+  };
+}
+
 /// What to say for each move.
 String breathLabel(BreathMove m, String patternId) => switch (m) {
   BreathMove.inhale =>

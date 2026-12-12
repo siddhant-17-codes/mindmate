@@ -4,13 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
 import 'package:mindmate/features/checkin/checkin_store.dart';
 import 'package:mindmate/features/practices/breathing_page.dart';
+import 'package:mindmate/features/practices/moment_page.dart';
 import 'package:mindmate/features/practices/move_page.dart';
-import 'package:mindmate/features/practices/plan_page.dart';
+import 'package:mindmate/features/practices/music_widgets.dart';
 import 'package:mindmate/features/practices/practice_data.dart';
 import 'package:mindmate/features/practices/practices_page.dart';
 import 'package:mindmate/features/practices/quiet_page.dart';
-import 'package:mindmate/features/practices/small_act_page.dart';
-import 'package:mindmate/features/practices/sound_page.dart';
 import 'package:mindmate/features/today/today_page.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
@@ -38,12 +37,14 @@ const _today = '2026-12-12';
 void main() {
   late FakeSteps steps;
   late FakeSessions sessions;
-  late FakeSound sound;
+  late FakeAudio audio;
+  late FakeJournal journal;
 
   setUp(() {
     steps = FakeSteps();
     sessions = FakeSessions();
-    sound = FakeSound();
+    audio = FakeAudio();
+    journal = FakeJournal();
   });
 
   Future<void> show(
@@ -64,7 +65,8 @@ void main() {
             now: _now,
             steps: steps,
             sessions: sessions,
-            sound: sound,
+            audio: audio,
+            journal: journal,
           ),
         ],
         child: MaterialApp(home: page),
@@ -183,225 +185,226 @@ void main() {
     });
   });
 
+  /// Ends the test with no timers left running.
+  Future<void> leave(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  }
+
   group('Practices tab', () {
-    testWidgets('feel plans first, then a pick, then the sections', (
-      tester,
-    ) async {
+    testWidgets('starts with real moments; the hour picks one', (tester) async {
       await show(tester, PracticesPage(now: _now));
-      expect(find.text('HOW DO YOU WANT TO FEEL?'), findsOneWidget);
-      for (final p in feelPlans) {
-        expect(find.text(p.label), findsOneWidget);
+      expect(find.text("What's happening right now?"), findsOneWidget);
+      for (final m in moments) {
+        expect(find.text(m.title), findsOneWidget, reason: m.id);
       }
-      expect(find.text('PICKED FOR YOU'), findsOneWidget);
-      expect(find.text('Three minutes to settle · 3 min'), findsOneWidget);
-      for (final s in PracticeSection.values) {
-        await tester.scrollUntilVisible(
-          find.text(s.title),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text(s.title), findsOneWidget);
-      }
-      expect(find.text('Take a walk'), findsOneWidget);
+      // 3 pm: a working hour.
+      expect(find.text('Right now · ${momentById('cant_focus')!.durationLabel}'),
+          findsOneWidget);
+      expect(find.textContaining('Still learning'), findsOneWidget);
+      expect(find.text('Moonlit piano'), findsOneWidget);
+      expect(find.text('Calm sigh'), findsOneWidget);
     });
 
-    testWidgets('what has helped is picked and marked', (tester) async {
+    testWidgets('what worked shows first among practices', (tester) async {
       sessions.items.addAll([
         for (var i = 0; i < 3; i++)
-          const PracticeSession('calm_sigh', change: 1),
-        const PracticeSession('calm_sigh', change: 0),
+          const PracticeSession('moment_angry', change: 1),
+        for (var i = 0; i < 3; i++) const PracticeSession('cobra', change: 0),
       ]);
       await show(tester, PracticesPage(now: _now));
-      expect(find.text('Helped you 3 times · 3 min'), findsOneWidget);
-      expect(find.text('Helped you 3 times'), findsOneWidget);
+      expect(find.text('You felt better 3 times'), findsOneWidget);
+      expect(find.text('Cobra'), findsNothing);
     });
 
-    testWidgets('a feel plan lists its steps in order', (tester) async {
-      await show(tester, PlanPage(plan: feelPlan(PracticeGoal.sleep)));
-      expect(find.text('Wind down for sleep'), findsOneWidget);
-      expect(find.text('Slow breathing'), findsOneWidget);
-      expect(find.text('Wind-down flow'), findsOneWidget);
-      expect(find.text('Rain'), findsOneWidget);
-      expect(find.text('Start with Slow breathing'), findsOneWidget);
+    testWidgets('a track plays and opens the player', (tester) async {
+      await show(tester, PracticesPage(now: _now));
+      await tapVisible(tester, find.text('Moonlit piano'));
+      expect(audio.calls, contains('music music/moonlit_piano.m4a'));
+      expect(find.byType(NowPlayingPage), findsOneWidget);
+      expect(find.text('Now playing'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Next'));
+      await tester.pump();
+      expect(audio.calls.last, 'music music/${tracks[1].id}.m4a');
+
+      await tapVisible(tester, find.text('Rain').first);
+      expect(audio.calls, contains('layer sounds/rain.m4a'));
+      await tapVisible(tester, find.text('30 min'));
+      expect(find.textContaining('left'), findsWidgets);
+      await leave(tester);
+    });
+
+    testWidgets('the next track plays when one ends', (tester) async {
+      await show(tester, PracticesPage(now: _now));
+      await tapVisible(tester, find.text('Deep focus'));
+      audio.complete();
+      await tester.pump();
+      final i = tracks.indexWhere((t) => t.id == 'deep_focus');
+      expect(audio.calls.last, 'music music/${tracks[i + 1].id}.m4a');
+      await leave(tester);
+    });
+
+    testWidgets('a nature sound plays on its own', (tester) async {
+      await show(tester, PracticesPage(now: _now));
+      await tapVisible(tester, find.text('Ocean'));
+      expect(audio.calls.last, 'layer sounds/ocean.m4a');
+      await tapVisible(tester, find.text('Ocean'));
+      expect(audio.calls.last, 'stop layer');
+    });
+  });
+
+  group('Moments', () {
+    testWidgets('mind racing: write, then breathe, then rate it', (
+      tester,
+    ) async {
+      await showPushed(tester, MomentPage(moment: momentById('mind_racing')!));
+      expect(find.text(momentById('mind_racing')!.intro), findsOneWidget);
+      expect(find.text('Empty your head'), findsOneWidget);
+      await start(tester, find.text('Begin · 4 min'));
+      expect(audio.calls, contains('music music/rainy_window.m4a'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('TAKE YOUR TIME'), findsOneWidget);
+
+      // Writing waits for the person.
+      await tester.pump(const Duration(minutes: 5));
+      expect(find.text('Empty your head'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'exam, rent, mum');
+      await tester.tap(find.text('Done, next step'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(journal.added, ['exam, rent, mum']);
+      expect(find.text('Now slow your breath'), findsOneWidget);
+
+      await tester.tap(find.text('Finish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Better'));
+      await tester.pumpAndSettle();
+      expect(sessions.added.single.tool, 'moment_mind_racing');
+      expect(sessions.added.single.change, 1);
+      await leave(tester);
+    });
+
+    testWidgets('panic starts at once, with help a tap away', (tester) async {
+      await showPushed(tester, MomentPage(moment: momentById('panic')!));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Breathe out long'), findsOneWidget);
+      expect(audio.calls, contains('layer sounds/ocean.m4a'));
+      await tester.tap(find.text('Feel unsafe? Talk to someone now'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('talk to someone'), findsWidgets);
+      await leave(tester);
+    });
+
+    testWidgets('moves through steps on its own, and Next skips', (
+      tester,
+    ) async {
+      await showPushed(tester, MomentPage(moment: momentById('body_tense')!));
+      await start(tester, find.text('Begin · 5 min'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Release your neck'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 61));
+      expect(find.text('Open your chest'), findsOneWidget);
+      expect(audio.calls.where((c) => c == 'shot sounds/chime.m4a').length, 2);
+      await tester.tap(find.text('Next'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Roll your spine'), findsOneWidget);
+      await leave(tester);
     });
   });
 
   group('Breathing', () {
-    testWidgets('explains why, follows the pattern, asks how it went', (
+    testWidgets('starts at once with three seconds to get ready', (
       tester,
     ) async {
       await showPushed(
         tester,
         BreathingPage(practice: practiceById('calm_sigh')!),
-        checkins: const [Checkin(day: _today, mood: 2)],
       );
-      expect(find.text('Why this works'), findsOneWidget);
-      expect(find.textContaining('Balban'), findsOneWidget);
-      expect(find.text('2 in · 1 more · 6 out · 6.7 breaths a minute'),
-          findsOneWidget);
-
-      await tapVisible(tester, find.text('Easier'));
-      expect(find.textContaining('1.5 in'), findsOneWidget);
-      await tapVisible(tester, find.text('Normal'));
-
-      await start(tester, find.text('Start'));
+      expect(find.text('Get ready… 3'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 3200));
       expect(find.text('Breathe in through your nose'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 2200));
-      expect(find.text('A little more air'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 1));
+      expect(audio.calls, contains('shot sounds/cue_in.m4a'));
+      await tester.pump(const Duration(seconds: 3));
       expect(find.text('Slowly out through your mouth'), findsOneWidget);
+      expect(audio.calls, contains('shot sounds/cue_out.m4a'));
 
-      await tester.tap(find.text('Finish'));
-      await tester.pumpAndSettle();
-      expect(find.text('Compared to before, how do you feel?'), findsOneWidget);
-      await tester.tap(find.text('Better'));
-      await tester.pumpAndSettle();
-      final s = sessions.added.single;
-      expect(s.tool, 'calm_sigh');
-      expect(s.change, 1);
-      expect(s.moodBefore, 2);
-      expect(sessions.seconds.single, inInclusiveRange(3, 4));
-      expect(find.text('open'), findsOneWidget); // back where it started
-    });
+      await tester.tap(find.text('Tones'));
+      await tester.tap(find.text('Easier pace'));
+      await tester.tap(find.text('5 min'));
+      await tester.pump();
+      expect(find.textContaining('breaths a minute'), findsOneWidget);
 
-    testWidgets('switching pattern saves under that pattern', (tester) async {
-      await showPushed(
-        tester,
-        BreathingPage(practice: practiceById('calm_sigh')!),
-      );
-      await tapVisible(tester, find.text('Box breathing'));
-      expect(find.text('Harder'), findsOneWidget);
-      await tapVisible(tester, find.text('Rain'));
-      await start(tester, find.text('Start'));
-      expect(sound.calls, contains('loop rain'));
-      await tester.pump(const Duration(seconds: 5));
-      expect(find.text('Hold gently'), findsOneWidget);
       await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
-      expect(sessions.added.single.tool, 'box_breathing');
+      expect(sessions.added.single.tool, 'calm_sigh');
       expect(sessions.added.single.change, isNull);
-      expect(sound.calls, containsAllInOrder(['loop rain', 'stop', 'chime']));
+      await leave(tester);
+    });
+
+    testWidgets('explains why it works', (tester) async {
+      await showPushed(
+        tester,
+        BreathingPage(practice: practiceById('slow_breathing')!),
+      );
+      await tester.tap(find.text('Why?'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Steffen'), findsOneWidget);
+      await leave(tester);
     });
   });
 
   group('Move', () {
-    test('a pose on both sides is split in two', () {
-      final segs = segmentsFor(practiceById('warrior_pose')!);
-      expect(segs.map((s) => s.side), ['Right side', 'Left side']);
-      expect(segs.fold(0, (a, s) => a + s.seconds), 60);
-      final flow = segmentsFor(practiceById('wind_down')!);
-      expect(flow, hasLength(7)); // the twist counts twice
-    });
-
-    testWidgets('a pose shows how to do it, then plays with a timer', (
+    testWidgets('a pose shows how, then plays with a countdown', (
       tester,
     ) async {
-      await showPushed(
-        tester,
-        MovePage(practice: practiceById('warrior_pose')!),
-      );
-      expect(find.text('Warrior I'), findsOneWidget);
-      expect(find.text('Virabhadrasana I'), findsOneWidget);
+      await showPushed(tester, MovePage(practice: practiceById('cat_cow')!));
       expect(find.text('How to do it'), findsOneWidget);
-      expect(find.text(yogaCaution), findsOneWidget);
-
-      await tester.tap(find.text('Start · 1 min'));
-      await tester.pump();
-      expect(find.text('Right side'), findsOneWidget);
-      expect(find.text('Next: switch sides'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 31));
-      expect(find.text('Left side'), findsOneWidget);
+      await start(tester, find.text('Start · 45 sec'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Cat–cow'), findsWidgets);
       expect(find.text('Last pose. Breathe slowly.'), findsOneWidget);
-      expect(sound.calls.where((c) => c == 'chime').length, 2);
-
-      await tester.pump(const Duration(seconds: 30));
-      await tester.pumpAndSettle();
-      expect(find.text('Compared to before, how do you feel?'), findsOneWidget);
-      await tester.tap(find.text('Same'));
-      await tester.pumpAndSettle();
-      expect(sessions.added.single.tool, 'warrior_pose');
-      expect(sessions.added.single.change, 0);
-    });
-
-    testWidgets('a flow lists its poses and can skip ahead', (tester) async {
-      await showPushed(
-        tester,
-        MovePage(practice: practiceById('desk_reset')!),
-      );
-      expect(find.text('The flow'), findsOneWidget);
-      expect(find.text('Eagle pose'), findsOneWidget);
-      await start(tester, find.text('Start flow'));
-      expect(find.text('Next: Eagle pose'), findsOneWidget);
-      await tester.tap(find.text('Next'));
-      await tester.pump();
-      expect(find.text('Eagle pose'), findsOneWidget);
-      expect(find.text('Right side'), findsOneWidget);
       await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Skip'));
+      await tester.tap(find.text('Same'));
       await tester.pumpAndSettle();
-      expect(sessions.added.single.tool, 'desk_reset');
+      expect(sessions.added.single.tool, 'cat_cow');
+      await leave(tester);
+    });
+
+    testWidgets('a two-sided pose switches sides', (tester) async {
+      await showPushed(
+        tester,
+        MovePage(practice: practiceById('seated_twist')!),
+      );
+      await start(tester, find.text('Start · 1 min'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Right side'), findsOneWidget);
+      expect(find.text('Next: switch sides'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(find.text('Left side'), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('every pose is in the poses list', (tester) async {
+      await show(tester, PracticesPage(now: _now));
+      await tapVisible(tester, find.text('See all'));
+      expect(find.text('15 yoga poses'), findsOneWidget);
     });
   });
 
-  group('Listen and rest', () {
-    testWidgets('a sound loops, can switch, and fades out on its timer', (
-      tester,
-    ) async {
-      await showPushed(
-        tester,
-        SoundPage(practice: practiceById('sound_rain')!),
-      );
-      await tapVisible(tester, find.text('10 min'));
-      await tester.tap(find.bySemanticsLabel('Play'));
-      await tester.pump();
-      expect(sound.calls, ['loop rain']);
-      expect(find.text('Stops in 10:00'), findsOneWidget);
-
-      await tester.tap(find.bySemanticsLabel('Ocean waves'));
-      await tester.pump();
-      expect(sound.calls.last, 'loop ocean');
-
-      await tester.pump(const Duration(minutes: 10, seconds: 1));
-      await tester.pumpAndSettle();
-      expect(sound.calls.last, 'stop');
-      expect(find.text('Sleep well.'), findsOneWidget);
-      // Saved quietly, without asking: you may be asleep.
-      expect(find.text('Compared to before, how do you feel?'), findsNothing);
-      expect(sessions.added.single.tool, 'sound_ocean');
-      expect(sessions.seconds.single, 600);
-    });
-
-    testWidgets('quiet minutes ring a bowl at the start and end', (
-      tester,
-    ) async {
+  group('Quiet minutes', () {
+    testWidgets('sits with the moon and gentle prompts', (tester) async {
       await showPushed(tester, QuietPage(practice: practiceById('quiet')!));
-      await tapVisible(tester, find.text('1 min'));
       await start(tester, find.text('Start'));
-      expect(sound.calls, ['chime', 'loop bowls']);
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text(quietPrompts.first), findsOneWidget);
-      await tester.pump(const Duration(seconds: 61));
-      await tester.pumpAndSettle();
-      expect(sound.calls, ['chime', 'loop bowls', 'stop', 'chime']);
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
-      expect(sessions.added.single.tool, 'quiet');
-    });
-
-    testWidgets('a small act has no timer, just "I did this"', (tester) async {
-      await showPushed(
-        tester,
-        SmallActPage(practice: practiceById('hydrate')!),
-      );
-      expect(find.text('How to do it'), findsOneWidget);
-      await tester.tap(find.text('I did this'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Better'));
-      await tester.pumpAndSettle();
-      expect(sessions.added.single.tool, 'hydrate');
-      expect(sessions.added.single.change, 1);
+      expect(audio.calls, contains('shot sounds/chime.m4a'));
+      await tester.pump(const Duration(seconds: 41));
+      expect(find.text(quietPrompts[1]), findsOneWidget);
+      await leave(tester);
     });
   });
 }
