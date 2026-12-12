@@ -65,23 +65,31 @@ final todayStepProvider = StreamProvider.family<SavedStep?, String>(
 
 // ---------- practice sessions ----------
 
-/// One time a practice was done, with mood before and after when given.
+/// One time a practice was done: how the person felt afterwards compared to
+/// before ([change], -1 to 1), and the day's mood when they had checked in.
+/// Older sessions saved a mood before and after instead.
 class PracticeSession {
-  const PracticeSession(this.tool, {this.moodBefore, this.moodAfter});
+  const PracticeSession(
+    this.tool, {
+    this.change,
+    this.moodBefore,
+    this.moodAfter,
+  });
   final String tool;
+  final int? change;
   final int? moodBefore;
   final int? moodAfter;
+
+  /// The change in mood, from either way of saving it.
+  int? get delta =>
+      change ??
+      (moodBefore != null && moodAfter != null ? moodAfter! - moodBefore! : null);
 }
 
-/// `users/{uid}/sessions`: the data behind "what helps you".
+/// `users/{uid}/sessions`: the data behind "Helped you N times".
 abstract interface class SessionStore {
   Stream<List<PracticeSession>> watchRecent();
-  Future<void> add(
-    String tool, {
-    int? seconds,
-    int? moodBefore,
-    int? moodAfter,
-  });
+  Future<void> add(String tool, {int? seconds, int? moodBefore, int? change});
 }
 
 class FirestoreSessionStore implements SessionStore {
@@ -95,6 +103,7 @@ class FirestoreSessionStore implements SessionStore {
           if (d.data()['tool'] is String)
             PracticeSession(
               d.data()['tool'] as String,
+              change: d.data()['change'] as int?,
               moodBefore: d.data()['moodBefore'] as int?,
               moodAfter: d.data()['moodAfter'] as int?,
             ),
@@ -107,7 +116,7 @@ class FirestoreSessionStore implements SessionStore {
     String tool, {
     int? seconds,
     int? moodBefore,
-    int? moodAfter,
+    int? change,
   }) async {
     final col = _mine('sessions');
     if (col == null) return;
@@ -116,7 +125,7 @@ class FirestoreSessionStore implements SessionStore {
           'tool': tool,
           if (seconds != null) 'seconds': seconds.clamp(0, 7200).toInt(),
           if (moodBefore != null) 'moodBefore': moodBefore,
-          if (moodAfter != null) 'moodAfter': moodAfter,
+          if (change != null) 'change': change,
           'createdAt': FieldValue.serverTimestamp(),
         })
         .timeout(const Duration(seconds: 8));
@@ -131,13 +140,20 @@ final sessionsProvider = StreamProvider<List<PracticeSession>>(
   (ref) => ref.watch(sessionStoreProvider).watchRecent(),
 );
 
-/// Practice id to (sessions with before and after, average change).
+/// Practice id to (times it made the person feel better, average change),
+/// for practices with at least three rated sessions.
 final practiceEffectsProvider = Provider<Map<String, (int, double)>>((ref) {
   final sessions = ref.watch(sessionsProvider).valueOrNull ?? const [];
-  final effects = const Insights().toolEffects([
+  final rated = [
     for (final s in sessions)
-      if (s.moodBefore != null && s.moodAfter != null)
-        ToolSession(s.tool, s.moodBefore!, s.moodAfter!),
-  ]);
-  return {for (final e in effects) e.tool: (e.sessions, e.meanDelta)};
+      if (s.delta case final d?) ToolSession(s.tool, 0, d),
+  ];
+  final better = <String, int>{};
+  for (final s in rated) {
+    if (s.delta > 0) better[s.tool] = (better[s.tool] ?? 0) + 1;
+  }
+  return {
+    for (final e in const Insights().toolEffects(rated))
+      e.tool: (better[e.tool] ?? 0, e.meanDelta),
+  };
 });

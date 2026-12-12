@@ -7,43 +7,47 @@ import '../../constants/themes.dart';
 import '../../screens/balance/journaling_page.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
-import '../../ui/moon_phase.dart';
 import '../../ui/sky_header.dart';
-import '../../utils/sized_image.dart';
 import '../checkin/checkin_store.dart';
 import '../shell/dock.dart';
-import 'guided_page.dart';
+import 'breathing_page.dart';
+import 'move_page.dart';
+import 'plan_page.dart';
+import 'pose_figure.dart';
+import 'poses_page.dart';
 import 'practice_data.dart';
-import 'practice_detail_page.dart';
 import 'practice_widgets.dart';
+import 'quiet_page.dart';
+import 'small_act_page.dart';
+import 'sound_page.dart';
 
-/// Opens [p] in the right screen for its kind.
-void openPractice(BuildContext context, Practice p) {
+/// Opens [p] in the right screen for its kind. Completes with true when
+/// the practice was finished.
+Future<bool?> openPractice(BuildContext context, Practice p) {
   final Widget page = switch (p.kind) {
-    PracticeKind.breathing || PracticeKind.quiet => GuidedPage(practice: p),
+    PracticeKind.breathing => BreathingPage(practice: p),
+    PracticeKind.quiet => QuietPage(practice: p),
+    PracticeKind.sound => SoundPage(practice: p),
+    PracticeKind.yoga || PracticeKind.flow => MovePage(practice: p),
     // The journal keeps its own screen (with its safety check) for now.
     PracticeKind.journal => Theme(
       data: AppThemes.lightTheme,
       child: const JournalingPage(),
     ),
-    PracticeKind.yoga || PracticeKind.selfCare => PracticeDetailPage(
-      practice: p,
-    ),
+    PracticeKind.smallAct => SmallActPage(practice: p),
   };
-  Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+  return Navigator.of(
+    context,
+  ).push<bool>(MaterialPageRoute(builder: (_) => page));
 }
 
-/// The goal filter on Practices (null = all).
-final practiceGoalProvider = StateProvider.autoDispose<PracticeGoal?>(
-  (ref) => null,
-);
-
-/// Practices: one suggestion picked for how the person has been, then the
-/// library, filtered by goal.
+/// Practices. "How do you want to feel?" first (a short plan for each
+/// goal), one practice picked for you, then everything in sections:
+/// Breathe, Move, Listen, Rest and reflect, Small acts.
 class PracticesPage extends ConsumerWidget {
   const PracticesPage({super.key, this.now});
 
-  /// Today, for tests.
+  /// Now, for tests.
   final DateTime? now;
 
   @override
@@ -56,10 +60,10 @@ class PracticesPage extends ConsumerWidget {
   Widget _build(BuildContext context, WidgetRef ref) {
     final c = MmColors.of(context);
     final text = Theme.of(context).textTheme;
-    final goal = ref.watch(practiceGoalProvider);
+    final at = now ?? DateTime.now();
     final effects = ref.watch(practiceEffectsProvider);
     final checkins = ref.watch(recentCheckinsProvider).valueOrNull ?? const [];
-    final todayKey = checkinDay(now ?? DateTime.now());
+    final todayKey = checkinDay(at);
     final todays = checkins.where((x) => x.day == todayKey).toList();
     final lastSleep = [
       for (final x in checkins.reversed)
@@ -69,10 +73,23 @@ class PracticesPage extends ConsumerWidget {
       effects: effects,
       lastSleepHours: lastSleep.isEmpty ? null : lastSleep.first,
       todayMood: todays.isEmpty ? null : todays.first.mood,
+      hour: at.hour,
     );
-    final list = [
-      for (final p in practiceLibrary)
-        if (goal == null || p.goal == goal) p,
+    String? helped(Practice p) {
+      final e = effects[p.id];
+      return e != null && e.$1 >= 3 && e.$2 > 0
+          ? 'Helped you ${e.$1} times'
+          : null;
+    }
+
+    final move = practicesIn(PracticeSection.move);
+    final flows = [
+      for (final p in move)
+        if (p.kind == PracticeKind.flow) p,
+    ];
+    final poses = [
+      for (final p in move)
+        if (p.kind == PracticeKind.yoga) p,
     ];
 
     return Scaffold(
@@ -88,7 +105,7 @@ class PracticesPage extends ConsumerWidget {
                 Text('Practices', style: text.headlineMedium),
                 const SizedBox(height: 6),
                 Text(
-                  'Small things that help. Pick one that fits right now.',
+                  'Start with how you want to feel, or pick anything below.',
                   style: TextStyle(color: c.muted, fontSize: 14),
                 ),
               ],
@@ -102,36 +119,79 @@ class PracticesPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const _FeelCard(),
+                  const SizedBox(height: 12),
                   _Featured(suggestion: suggestion),
-                  const SizedBox(height: 16),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final g in [null, ...PracticeGoal.values])
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: _GoalChip(
-                              label: g?.label ?? 'All',
-                              selected: goal == g,
-                              onTap: () =>
-                                  ref.read(practiceGoalProvider.notifier).state =
-                                      g,
-                            ),
-                          ),
-                      ],
+                  SectionHeading(
+                    title: PracticeSection.breathe.title,
+                    subtitle: PracticeSection.breathe.subtitle,
+                  ),
+                  _Carousel(
+                    height: 168,
+                    children: [
+                      for (final p in practicesIn(PracticeSection.breathe))
+                        _BreathCard(practice: p, helped: helped(p)),
+                    ],
+                  ),
+                  SectionHeading(
+                    title: PracticeSection.move.title,
+                    subtitle: PracticeSection.move.subtitle,
+                    onSeeAll: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PosesPage()),
                     ),
                   ),
+                  _Carousel(
+                    height: 196,
+                    children: [
+                      for (final p in flows)
+                        _FlowCard(practice: p, helped: helped(p)),
+                    ],
+                  ),
                   const SizedBox(height: 12),
+                  _Carousel(
+                    height: 132,
+                    children: [
+                      for (final p in poses) _PoseCard(practice: p),
+                    ],
+                  ),
+                  SectionHeading(
+                    title: PracticeSection.listen.title,
+                    subtitle: PracticeSection.listen.subtitle,
+                  ),
+                  _Carousel(
+                    height: 120,
+                    children: [
+                      for (final p in practicesIn(PracticeSection.listen))
+                        _SoundCard(practice: p),
+                    ],
+                  ),
+                  SectionHeading(
+                    title: PracticeSection.rest.title,
+                    subtitle: PracticeSection.rest.subtitle,
+                  ),
+                  Row(
+                    children: [
+                      for (final (i, p)
+                          in practicesIn(PracticeSection.rest).indexed) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        Expanded(child: _RestCard(practice: p)),
+                      ],
+                    ],
+                  ),
+                  SectionHeading(
+                    title: PracticeSection.smallActs.title,
+                    subtitle: PracticeSection.smallActs.subtitle,
+                  ),
                   MmCard(
                     padding: EdgeInsets.zero,
                     child: Column(
                       children: [
-                        for (var i = 0; i < list.length; i++)
-                          _Row(
-                            practice: list[i],
+                        for (final (i, p)
+                            in practicesIn(PracticeSection.smallActs).indexed)
+                          _ActRow(
+                            practice: p,
                             first: i == 0,
-                            helped: effects[list[i].id],
+                            helped: helped(p),
                           ),
                       ],
                     ),
@@ -146,95 +206,43 @@ class PracticesPage extends ConsumerWidget {
   }
 }
 
-class _Featured extends StatelessWidget {
-  const _Featured({required this.suggestion});
-
-  final Suggestion suggestion;
+/// "How do you want to feel?": four goals, each opening a short plan.
+class _FeelCard extends StatelessWidget {
+  const _FeelCard();
 
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    final night = c.shadow.isEmpty;
-    final p = suggestion.practice;
-    final fg = night ? c.text : const Color(0xFF15162E);
-    return Container(
-      height: 190,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: night
-              ? const [Color(0xFF1F1C4E), Color(0xFF3B2F6E)]
-              : const [Color(0xFFD9D4F6), Color(0xFFFBD8C3)],
+    Widget tile(FeelPlan plan) => Material(
+      color: c.surface2,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => PlanPage(plan: plan)),
         ),
-        boxShadow: c.shadow,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(26),
-          onTap: () => openPractice(context, p),
-          child: Stack(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+          child: Row(
             children: [
-              const Positioned(
-                right: 26,
-                top: 22,
-                child: MoonPhase(level: 4, size: 50),
-              ),
-              Positioned(
-                left: 18,
-                right: 18,
-                bottom: 16,
+              Icon(goalIcon(plan.goal), size: 22, color: c.accent),
+              const SizedBox(width: 10),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      suggestion.reason.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.4,
-                        color: fg.withValues(alpha: 0.75),
+                      plan.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 6),
                     Text(
-                      p.name,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineMedium?.copyWith(color: fg),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${p.minutes} min · ${p.goal.label}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: fg.withValues(alpha: 0.75),
-                            ),
-                          ),
-                        ),
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: night
-                                ? const Color(0xFFF1EFFF)
-                                : const Color(0xFF1C1D45),
-                          ),
-                          child: Icon(
-                            Icons.play_arrow_rounded,
-                            semanticLabel: 'Start ${p.name}',
-                            color: night
-                                ? const Color(0xFF0E0F22)
-                                : Colors.white,
-                          ),
-                        ),
-                      ],
+                      '${(plan.seconds / 60).round()} min plan',
+                      style: TextStyle(fontSize: 12, color: c.muted),
                     ),
                   ],
                 ),
@@ -244,94 +252,393 @@ class _Featured extends StatelessWidget {
         ),
       ),
     );
+    return MmCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'HOW DO YOU WANT TO FEEL?',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.3,
+              color: c.faint,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var row = 0; row < 2; row++) ...[
+            if (row > 0) const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: tile(feelPlans[row * 2])),
+                const SizedBox(width: 8),
+                Expanded(child: tile(feelPlans[row * 2 + 1])),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 
-class _GoalChip extends StatelessWidget {
-  const _GoalChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+/// One practice picked for the person, with why.
+class _Featured extends StatelessWidget {
+  const _Featured({required this.suggestion});
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final Suggestion suggestion;
 
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Material(
-        color: selected ? c.button : c.surface,
-        shape: StadiumBorder(
-          side: BorderSide(color: selected ? c.button : c.line),
-        ),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: selected ? c.onButton : c.text,
-              ),
+    final p = suggestion.practice;
+    return MmCard(
+      padding: const EdgeInsets.all(12),
+      onTap: () => openPractice(context, p),
+      child: Row(
+        children: [
+          PracticeArt(practice: p, size: 64, radius: 18),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PICKED FOR YOU · ${suggestion.reason.toUpperCase()}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.1,
+                    color: c.accent,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  p.name,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${p.kind.section.title} · ${p.durationLabel}',
+                  style: TextStyle(fontSize: 13, color: c.muted),
+                ),
+              ],
             ),
           ),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: c.button),
+            child: Icon(
+              Icons.play_arrow_rounded,
+              color: c.onButton,
+              semanticLabel: 'Start ${p.name}',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A sideways list that runs to the screen edges.
+class _Carousel extends StatelessWidget {
+  const _Carousel({required this.height, required this.children});
+
+  final double height;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: OverflowBox(
+        maxWidth: MediaQuery.sizeOf(context).width,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: children.length,
+          separatorBuilder: (context, i) => const SizedBox(width: 12),
+          itemBuilder: (_, i) => children[i],
         ),
       ),
     );
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({required this.practice, required this.first, this.helped});
+class _BreathCard extends StatelessWidget {
+  const _BreathCard({required this.practice, this.helped});
 
   final Practice practice;
-  final bool first;
-  final (int, double)? helped;
+  final String? helped;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final b = breathPattern(practice.pattern!);
+    return SizedBox(
+      width: 178,
+      child: MmCard(
+        padding: const EdgeInsets.all(14),
+        onTap: () => openPractice(context, practice),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                PracticeArt(practice: practice, size: 44, radius: 14),
+                const Spacer(),
+                if (b.harder) const Tag('Harder'),
+              ],
+            ),
+            const Spacer(),
+            Text(
+              practice.name,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              b.summary,
+              maxLines: 2,
+              style: TextStyle(fontSize: 12.5, color: c.muted, height: 1.35),
+            ),
+            if (helped != null) ...[
+              const SizedBox(height: 6),
+              Tag(helped!, strong: true),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FlowCard extends StatelessWidget {
+  const _FlowCard({required this.practice, this.helped});
+
+  final Practice practice;
+  final String? helped;
 
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     final p = practice;
-    final details = [
-      if (p.otherName != null) p.otherName!,
-      p.goal.label,
-      '${p.minutes} min',
-    ].join(' · ');
-    final h = helped;
+    return SizedBox(
+      width: 236,
+      child: MmCard(
+        padding: EdgeInsets.zero,
+        onTap: () => openPractice(context, p),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
+                  ),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [c.skyTop, c.surface2],
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(24, 10, 24, 4),
+                child: Row(
+                  children: [
+                    // The first three poses, side by side.
+                    for (final s in p.flow.take(3))
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: PoseFigure(pose: s.pose),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    helped ??
+                        '${p.flow.length} poses · ${p.durationLabel} · '
+                            '${p.goal.label}',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: helped != null ? c.accent : c.muted,
+                      fontWeight: helped != null ? FontWeight.w700 : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PoseCard extends StatelessWidget {
+  const _PoseCard({required this.practice});
+
+  final Practice practice;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return SizedBox(
+      width: 112,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => openPractice(context, practice),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PracticeArt(practice: practice, size: 112, radius: 16),
+            const SizedBox(height: 6),
+            Text(
+              practice.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            Text(
+              practice.durationLabel,
+              style: TextStyle(fontSize: 11.5, color: c.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SoundCard extends StatelessWidget {
+  const _SoundCard({required this.practice});
+
+  final Practice practice;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return SizedBox(
+      width: 84,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => openPractice(context, practice),
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                PracticeArt(practice: practice, size: 84, radius: 42),
+                Positioned(
+                  right: 2,
+                  bottom: 2,
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.button,
+                    ),
+                    child: Icon(
+                      Icons.play_arrow_rounded,
+                      size: 18,
+                      color: c.onButton,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              practice.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RestCard extends StatelessWidget {
+  const _RestCard({required this.practice});
+
+  final Practice practice;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return MmCard(
+      padding: const EdgeInsets.all(14),
+      onTap: () => openPractice(context, practice),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PracticeArt(practice: practice, size: 48, radius: 14),
+          const SizedBox(height: 12),
+          Text(
+            practice.name,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            practice.kind == PracticeKind.quiet
+                ? '1 to 10 min'
+                : practice.durationLabel,
+            style: TextStyle(fontSize: 12.5, color: c.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActRow extends StatelessWidget {
+  const _ActRow({required this.practice, required this.first, this.helped});
+
+  final Practice practice;
+  final bool first;
+  final String? helped;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final p = practice;
     return InkWell(
       onTap: () => openPractice(context, p),
       child: Container(
         decoration: BoxDecoration(
           border: first ? null : Border(top: BorderSide(color: c.line)),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: p.image != null
-                    ? Image(
-                        image: sizedAsset(context, p.image!, 44),
-                        fit: BoxFit.cover,
-                      )
-                    : ColoredBox(
-                        color: c.surface2,
-                        child: Icon(goalIcon(p.goal), color: c.accent),
-                      ),
-              ),
-            ),
-            const SizedBox(width: 12),
+            Icon(practiceIcon(p), color: c.accent, size: 22),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,32 +647,26 @@ class _Row extends StatelessWidget {
                     p.name,
                     style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 3),
                   Text(
-                    details,
+                    helped ?? p.description,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, color: c.muted),
-                  ),
-                  if (h != null && h.$1 >= 3 && h.$2 > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(
-                        'Lifted your mood ${h.$1} times',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: c.accent,
-                        ),
-                      ),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: helped != null ? c.accent : c.muted,
                     ),
+                  ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: c.faint),
+            const SizedBox(width: 8),
+            Text(
+              p.durationLabel,
+              style: TextStyle(fontSize: 12, color: c.faint),
+            ),
           ],
         ),
       ),

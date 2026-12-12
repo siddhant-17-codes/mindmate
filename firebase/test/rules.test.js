@@ -149,6 +149,19 @@ describe('trusted circle', () => {
   });
 });
 
+describe('practice sessions', () => {
+  test('change after a practice is -1, 0 or 1', async () => {
+    const col = 'users/alice/sessions';
+    const base = { tool: 'calm_sigh', seconds: 180, createdAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(alice(), `${col}/a`), { ...base, change: 1, moodBefore: 3 }));
+    await assertSucceeds(setDoc(doc(alice(), `${col}/b`), { ...base, change: -1 }));
+    await assertSucceeds(setDoc(doc(alice(), `${col}/c`), base));
+    await assertFails(setDoc(doc(alice(), `${col}/d`), { ...base, change: 2 }));
+    await assertFails(setDoc(doc(alice(), `${col}/e`), { ...base, change: 'better' }));
+    await assertFails(setDoc(doc(bob(), `${col}/f`), { ...base, change: 1 }));
+  });
+});
+
 describe('journal', () => {
   const entry = (over = {}) => ({
     text: 'A quiet day.',

@@ -37,6 +37,8 @@ dependencies:
   #UI & Icons
   flutter_svg: ^2.0.17
   font_awesome_flutter: ^10.8.0
+  # Plays MindMate's own soundscapes (assets/sounds).
+  audioplayers: ^6.1.0
 
   # state management
   get: ^4.6.3
@@ -116,6 +118,7 @@ flutter:
     - assets/
     - assets/text/
     - assets/elements/
+    - assets/sounds/
     - assets/logo.svg
     - assets/oval1.svg
     - assets/memphisBg.svg

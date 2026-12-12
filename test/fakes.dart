@@ -3,6 +3,7 @@ import 'package:mindmate/app/clock.dart';
 import 'package:mindmate/features/circle/check_on_me.dart';
 import 'package:mindmate/features/pattern/pattern_data.dart';
 import 'package:mindmate/features/practices/practice_data.dart';
+import 'package:mindmate/features/practices/sound_player.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 class FakeScreenings implements ScreeningHistory {
@@ -70,15 +71,31 @@ class FakeSessions implements SessionStore {
   @override
   Stream<List<PracticeSession>> watchRecent() => Stream.value(items);
 
+  final seconds = <int?>[];
+
   @override
   Future<void> add(
     String tool, {
     int? seconds,
     int? moodBefore,
-    int? moodAfter,
-  }) async => added.add(
-    PracticeSession(tool, moodBefore: moodBefore, moodAfter: moodAfter),
-  );
+    int? change,
+  }) async {
+    added.add(PracticeSession(tool, moodBefore: moodBefore, change: change));
+    this.seconds.add(seconds);
+  }
+}
+
+class FakeSound implements SoundPlayer {
+  final calls = <String>[];
+
+  @override
+  Future<void> loop(String name) async => calls.add('loop $name');
+
+  @override
+  Future<void> stop({bool fade = true}) async => calls.add('stop');
+
+  @override
+  Future<void> chime() async => calls.add('chime');
 }
 
 /// Overrides for the stores the main screens read, plus a fixed clock.
@@ -89,8 +106,10 @@ List<Override> dataOverrides({
   FakeCircle? circle,
   FakeSteps? steps,
   FakeSessions? sessions,
+  FakeSound? sound,
   List<Uri>? launched,
 }) => [
+  soundPlayerProvider.overrideWithValue(sound ?? FakeSound()),
   stepStoreProvider.overrideWithValue(steps ?? FakeSteps()),
   sessionStoreProvider.overrideWithValue(sessions ?? FakeSessions()),
   clockProvider.overrideWith((ref) => Stream.value(now)),
