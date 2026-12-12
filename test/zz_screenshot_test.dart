@@ -72,6 +72,8 @@ void main() {
     String name,
     Widget page, {
     String theme = 'night',
+    Future<void> Function()? before,
+    double height = 1600,
   }) async {
     tester.view.physicalSize = Size(720, height);
     tester.view.devicePixelRatio = 2;
@@ -116,6 +118,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    if (before != null) {
+      await before();
+      await tester.pumpAndSettle();
+    }
     final boundary =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final bytes = await tester.runAsync(() async {
