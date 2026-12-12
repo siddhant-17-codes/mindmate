@@ -5,7 +5,7 @@ with Flutter for Android. A signed-in user can:
 
 - chat with an AI companion (Gemini, behind our own backend) that has a
   fixed crisis response pointing to Tele-MANAS (14416)
-- answer mood surveys, night check-ins and mood assessments
+- answer mood surveys and night check-ins, and take the PHQ-9 and GAD-7 screenings
 - use "Balance" tools: breathing, yoga, self-care, journaling and meditation
   (a sound library of owned or public-domain audio is planned)
 - keep a daily priority task and a task list

@@ -49,9 +49,9 @@ class _SurveyOptionsScreenState extends State<SurveyOptionsScreen> {
               route: '/night-checkin-intro',
             ),
             SurveyOptionCard(
-              title: 'Mood-Based Assessment',
-              description: 'Assess your emotional health across key areas',
-              route: '/mood-assessment-options',
+              title: 'Low mood and worry check',
+              description: 'PHQ-9 and GAD-7, the standard screenings',
+              route: '/screening',
             ),
           ],
         ),
