@@ -109,8 +109,7 @@ DateTime _date(String day) {
   return DateTime.utc(p[0], p[1], p[2]);
 }
 
-int _daysBetween(String a, String b) =>
-    _date(b).difference(_date(a)).inDays;
+int _daysBetween(String a, String b) => _date(b).difference(_date(a)).inDays;
 
 /// The last seven days ending [today], oldest first, as moods (0 = no
 /// check-in that day).
@@ -231,7 +230,7 @@ Mirror mirrorFor(Checkin today, List<Checkin> history) {
     return Mirror(
       lower ? '$label days weigh on you.' : '$label days tend to lift you.',
       'On days you tag ${e.tag}, your mood is usually '
-          '${phases(e.difference)} ${lower ? 'lower' : 'higher'}.',
+      '${phases(e.difference)} ${lower ? 'lower' : 'higher'}.',
       n,
     );
   }

@@ -185,9 +185,11 @@ class _CheckinPageState extends ConsumerState<CheckinPage> {
       );
     }
 
-    return ListView(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
@@ -343,7 +345,8 @@ class _CheckinPageState extends ConsumerState<CheckinPage> {
           busy: _saving,
           onPressed: _save,
         ),
-      ],
+        ],
+      ),
     );
   }
 

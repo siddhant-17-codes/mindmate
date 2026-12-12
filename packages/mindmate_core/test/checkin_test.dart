@@ -24,20 +24,21 @@ void main() {
         'tags': ['work'],
         'note': 'long day',
       });
-      expect(
-        const Checkin(day: '2026-12-12', mood: 1, note: '  ').toFields(),
-        {'mood': 1, 'tags': <String>[]},
-      );
+      expect(const Checkin(day: '2026-12-12', mood: 1, note: '  ').toFields(), {
+        'mood': 1,
+        'tags': <String>[],
+      });
     });
 
     test('reads back a saved document and rejects a broken one', () {
-      final c = Checkin.fromFields('2026-12-12', {
-        'mood': 4,
-        'energy': 9,
-        'sleepHours': 7,
-        'tags': ['family', 3],
-        'source': 'tap',
-      })!;
+      final c =
+          Checkin.fromFields('2026-12-12', {
+            'mood': 4,
+            'energy': 9,
+            'sleepHours': 7,
+            'tags': ['family', 3],
+            'source': 'tap',
+          })!;
       expect(c.mood, 4);
       expect(c.energy, isNull);
       expect(c.sleepHours, 7.0);
@@ -135,10 +136,7 @@ void main() {
       );
       expect(mirrorFor(_c(7, 3), steady).title, 'Close to your usual.');
       final good = [for (var i = 0; i < 7; i++) _c(i, 4)];
-      expect(
-        mirrorFor(_c(7, 2), good).title,
-        'A heavier day than your usual.',
-      );
+      expect(mirrorFor(_c(7, 2), good).title, 'A heavier day than your usual.');
     });
   });
 
