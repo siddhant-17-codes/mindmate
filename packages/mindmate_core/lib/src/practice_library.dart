@@ -100,7 +100,7 @@ const practiceLibrary = <Practice>[
     description: 'A restful pose that stretches the lower back.',
     steps: [
       'Kneel on the mat and bring your big toes together.',
-      'Separate your knees about hip-width apart.',
+      'Open your knees hip-width apart, or wider if that feels better.',
       'Sit back on your heels.',
       'Stretch your arms forward and rest your forehead on the mat.',
       'Breathe deeply and relax your body.',
@@ -215,7 +215,7 @@ const practiceLibrary = <Practice>[
       'Lie on your back with knees bent and feet flat, hip-width apart.',
       'Rest your arms by your sides, palms down.',
       'Press into your feet and lift your hips.',
-      'Keep your knees in line with your feet.',
+      'Keep your knees over your ankles. Head and shoulders stay down.',
       'Breathe, then lower slowly, one part of the back at a time.',
     ],
     benefits: [
