@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
 import 'package:mindmate/features/checkin/checkin_store.dart';
+import 'package:mindmate/features/practices/audio.dart';
 import 'package:mindmate/features/practices/breathing_page.dart';
 import 'package:mindmate/features/practices/moment_page.dart';
 import 'package:mindmate/features/practices/move_page.dart';
@@ -33,6 +34,34 @@ class _Store implements CheckinStore {
 
 final _now = DateTime(2026, 12, 12, 15, 0);
 const _today = '2026-12-12';
+
+/// A page that starts a sound as it opens and stops it as it closes, the way
+/// the Move and Quiet pages do. Both happen while the widget tree is busy.
+class _SoundWhileBusy extends ConsumerStatefulWidget {
+  const _SoundWhileBusy();
+  @override
+  ConsumerState<_SoundWhileBusy> createState() => _SoundWhileBusyState();
+}
+
+class _SoundWhileBusyState extends ConsumerState<_SoundWhileBusy> {
+  late final SoundPlayer _player;
+
+  @override
+  void initState() {
+    super.initState();
+    _player = ref.read(soundPlayerProvider);
+    _player.loop('rain');
+  }
+
+  @override
+  void dispose() {
+    _player.stop(fade: false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const Text('busy');
+}
 
 void main() {
   late FakeSteps steps;
@@ -376,6 +405,17 @@ void main() {
   });
 
   group('Move', () {
+    testWidgets('sound can start and stop while pages open and close', (
+      tester,
+    ) async {
+      await pushRunning(tester, const _SoundWhileBusy());
+      expect(find.text('busy'), findsOneWidget);
+      await leave(tester);
+      expect(tester.takeException(), isNull);
+      expect(audio.calls, contains('layer sounds/rain.m4a'));
+      expect(audio.calls.last, 'stop layer');
+    });
+
     testWidgets('a pose shows how, then plays with a countdown', (
       tester,
     ) async {

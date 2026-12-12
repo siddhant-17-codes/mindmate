@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
@@ -218,6 +219,31 @@ class MusicController extends ChangeNotifier implements SoundPlayer {
 
   final AudioBackend _audio;
   final _subs = <StreamSubscription<void>>[];
+  bool _closed = false;
+  bool _notifyQueued = false;
+
+  /// Riverpod does not allow a provider to change while the widget tree is
+  /// being built or taken down. A page that stops its sound as it closes does
+  /// exactly that, so a change made then waits until the frame is done.
+  @override
+  void notifyListeners() {
+    if (_closed) return;
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase != SchedulerPhase.persistentCallbacks) {
+      super.notifyListeners();
+      return;
+    }
+    if (_notifyQueued) return;
+    _notifyQueued = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _notifyQueued = false;
+      _tell();
+    });
+  }
+
+  void _tell() {
+    if (!_closed) super.notifyListeners();
+  }
 
   Track? track;
   bool playing = false;
@@ -401,6 +427,7 @@ class MusicController extends ChangeNotifier implements SoundPlayer {
 
   @override
   void dispose() {
+    _closed = true;
     _sleep?.cancel();
     _fade?.cancel();
     for (final s in _subs) {
