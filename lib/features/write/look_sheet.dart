@@ -87,8 +87,8 @@ class _LookSheetState extends State<_LookSheet> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Caveat, Poem and Typewriter show Hindi in your phone\'s font. '
-                'Hindi hand shows it in handwriting.',
+                'Hindi looks best in Hindi hand. The other fonts show Hindi in '
+                "your phone's own Hindi font.",
                 style: TextStyle(color: c.faint, fontSize: 11.5, height: 1.4),
               ),
               const SizedBox(height: 18),
