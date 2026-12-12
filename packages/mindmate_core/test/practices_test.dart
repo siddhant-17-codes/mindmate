@@ -75,6 +75,8 @@ void main() {
       expect(plan.items, hasLength(3), reason: g.name);
       expect(plan.seconds, greaterThan(0));
     }
+    // The rain plays on as you fall asleep; it is not part of the time.
+    expect(feelPlan(PracticeGoal.sleep).seconds, 12 * 60);
   });
 
   group('breathing', () {

@@ -4,6 +4,7 @@ import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
 import '../../ui/lunar_moon.dart';
+import '../../ui/mm_themed.dart';
 import '../checkin/checkin_store.dart';
 import 'practice_data.dart';
 import 'pose_figure.dart';
@@ -34,10 +35,12 @@ Future<MoodChange?> finishPractice(
   int? seconds,
 }) async {
   final mood = todaysMood(ref);
+  // Themed here, as it can be opened from above a screen's own theme.
   final change = await showModalBottomSheet<MoodChange>(
     context: context,
-    showDragHandle: true,
-    builder: (context) => const _ChangeSheet(),
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    builder: (context) => const MmThemed(child: _ChangeSheet()),
   );
   try {
     await ref
@@ -60,13 +63,29 @@ class _ChangeSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    return SafeArea(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).bottomSheetTheme.backgroundColor ?? c.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Center(
+              child: Container(
+                width: 32,
+                height: 4,
+                margin: const EdgeInsets.symmetric(vertical: 16),
+                decoration: BoxDecoration(
+                  color: c.faint,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
             Text(
               'Well done.',
               style: Theme.of(context).textTheme.headlineSmall,
@@ -97,6 +116,7 @@ class _ChangeSheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

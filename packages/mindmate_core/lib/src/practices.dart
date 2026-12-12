@@ -161,7 +161,11 @@ class FeelPlan {
       if (practiceById(id) case final p?) p,
   ];
 
-  int get seconds => items.fold(0, (a, p) => a + p.seconds);
+  /// How long the plan takes. A sound plays on in the background (as you
+  /// fall asleep or work), so it does not count.
+  int get seconds => items
+      .where((p) => p.kind != PracticeKind.sound)
+      .fold(0, (a, p) => a + p.seconds);
 }
 
 const feelPlans = <FeelPlan>[

@@ -192,10 +192,8 @@ void main() {
       for (final p in feelPlans) {
         expect(find.text(p.label), findsOneWidget);
       }
-      expect(
-        find.text('PICKED FOR YOU · THREE MINUTES TO SETTLE'),
-        findsOneWidget,
-      );
+      expect(find.text('PICKED FOR YOU'), findsOneWidget);
+      expect(find.text('Three minutes to settle · 3 min'), findsOneWidget);
       for (final s in PracticeSection.values) {
         await tester.scrollUntilVisible(
           find.text(s.title),
@@ -214,10 +212,7 @@ void main() {
         const PracticeSession('calm_sigh', change: 0),
       ]);
       await show(tester, PracticesPage(now: _now));
-      expect(
-        find.text('PICKED FOR YOU · HELPED YOU 3 TIMES'),
-        findsOneWidget,
-      );
+      expect(find.text('Helped you 3 times · 3 min'), findsOneWidget);
       expect(find.text('Helped you 3 times'), findsOneWidget);
     });
 

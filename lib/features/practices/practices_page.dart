@@ -127,7 +127,7 @@ class PracticesPage extends ConsumerWidget {
                     subtitle: PracticeSection.breathe.subtitle,
                   ),
                   _Carousel(
-                    height: 190,
+                    height: 176,
                     children: [
                       for (final p in practicesIn(PracticeSection.breathe))
                         _BreathCard(practice: p, helped: helped(p)),
@@ -141,7 +141,7 @@ class PracticesPage extends ConsumerWidget {
                     ),
                   ),
                   _Carousel(
-                    height: 196,
+                    height: 206,
                     children: [
                       for (final p in flows)
                         _FlowCard(practice: p, helped: helped(p)),
@@ -305,9 +305,7 @@ class _Featured extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'PICKED FOR YOU · ${suggestion.reason.toUpperCase()}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  'PICKED FOR YOU',
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
@@ -325,7 +323,9 @@ class _Featured extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${p.kind.section.title} · ${p.durationLabel}',
+                  '${suggestion.reason} · ${p.durationLabel}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 13, color: c.muted),
                 ),
               ],
@@ -397,7 +397,7 @@ class _BreathCard extends StatelessWidget {
                 if (b.harder) const Tag('Harder'),
               ],
             ),
-            const Spacer(),
+            const SizedBox(height: 14),
             Text(
               practice.name,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -430,7 +430,7 @@ class _FlowCard extends StatelessWidget {
     final c = MmColors.of(context);
     final p = practice;
     return SizedBox(
-      width: 236,
+      width: 272,
       child: MmCard(
         padding: EdgeInsets.zero,
         onTap: () => openPractice(context, p),
@@ -449,7 +449,7 @@ class _FlowCard extends StatelessWidget {
                     colors: [c.skyTop, c.surface2],
                   ),
                 ),
-                padding: const EdgeInsets.fromLTRB(24, 10, 24, 4),
+                padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
                 child: Row(
                   children: [
                     // The first three poses, side by side.
