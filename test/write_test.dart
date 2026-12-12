@@ -373,7 +373,11 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('pages-search')), '');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Poem or shayari'));
+      // The chips scroll sideways; this one starts off screen.
+      final chip = find.widgetWithText(ChoiceChip, 'Poem or shayari');
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
       await tester.pumpAndSettle();
       expect(find.text('Moonlit lines'), findsOneWidget);
       expect(find.text('Old note'), findsNothing);
