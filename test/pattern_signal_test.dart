@@ -327,7 +327,7 @@ void main() {
       await show(tester, const MePage());
       await tester.tap(find.text('Rakesh'));
       await tester.pumpAndSettle();
-      expect(find.text('(you can change it)'), findsOneWidget);
+      expect(find.textContaining('(you can change it)', findRichText: true), findsOneWidget);
       expect(find.byIcon(FontAwesomeIcons.whatsapp), findsOneWidget);
 
       await tester.ensureVisible(find.text('Write my own'));

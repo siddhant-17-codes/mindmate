@@ -400,15 +400,21 @@ class _SendSheetState extends ConsumerState<_SendSheet> {
         },
       ),
       const SizedBox(height: 18),
-      Row(
-        children: [
-          const _Label('Your message'),
-          const SizedBox(width: 6),
-          Text(
-            '(you can change it)',
-            style: TextStyle(fontSize: 13, color: MmColors.of(context).muted),
-          ),
-        ],
+      Text.rich(
+        TextSpan(
+          text: 'Your message ',
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          children: [
+            TextSpan(
+              text: '(you can change it)',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: MmColors.of(context).muted,
+              ),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 8),
       TextField(
