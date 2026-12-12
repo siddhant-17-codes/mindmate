@@ -1,19 +1,18 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/nav.dart';
 import '../../constants/themes.dart';
 import '../../screens/main/balance_page.dart';
-import '../../screens/main/profile_page.dart';
 import '../../ui/mm_themed.dart';
+import '../me/me_page.dart';
 import '../pattern/pattern_page.dart';
 import '../today/today_page.dart';
 import 'dock.dart';
 
 /// The signed-in home: Today, Pattern, Practices and Me, with the dock.
 ///
-/// Practices and Me are the older screens and keep their old look until
-/// they are redesigned.
+/// Practices is the older screen and keeps its old look until it is
+/// redesigned.
 class MainShell extends StatefulWidget {
   const MainShell({super.key, this.initial = DockTab.today, this.pages});
 
@@ -39,16 +38,13 @@ class _MainShellState extends State<MainShell> {
         data: AppThemes.lightTheme,
         child: const BalancePage(),
       ),
-      DockTab.me => Theme(
-        data: AppThemes.lightTheme,
-        child: ProfilePage(user: FirebaseAuth.instance.currentUser),
-      ),
+      DockTab.me => const MePage(),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final redesigned = _tab == DockTab.today || _tab == DockTab.pattern;
+    final redesigned = _tab != DockTab.practices;
     return MmThemed(
       child: PopScope(
         canPop: _tab == DockTab.today,

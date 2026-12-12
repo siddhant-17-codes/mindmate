@@ -6,7 +6,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:mindmate/services/custom_colors.dart';
 import 'package:mindmate/services/firebase/account_service.dart';
 import 'package:mindmate/utils/indicator.dart';
 import 'package:mindmate_core/mindmate_core.dart';
@@ -213,34 +212,6 @@ Future<void> deleteMyAccount() async {
       'Something went wrong',
       'Check your connection and try again. If your data was already '
           'removed, deleting again will finish the job.',
-    );
-  }
-}
-
-/// The two buttons shown at the bottom of the profile page.
-class AccountDataSection extends StatelessWidget {
-  const AccountDataSection({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-      child: Column(
-        children: [
-          OutlinedButton.icon(
-            onPressed: exportMyData,
-            icon: Icon(Icons.download_outlined, color: CustomColors.appGreen),
-            label: const Text('Export my data'),
-          ),
-          TextButton(
-            onPressed: deleteMyAccount,
-            child: const Text(
-              'Delete my account',
-              style: TextStyle(color: Color(0xFFB4513F)),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

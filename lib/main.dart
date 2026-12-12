@@ -1,6 +1,5 @@
 import 'package:mindmate/bindings/auth_binding.dart';
 import 'package:mindmate/bindings/onboarding_binding.dart';
-import 'package:mindmate/bindings/profile_binding.dart';
 //import 'package:mindmate/bindings/specialist_binding.dart';
 import 'package:mindmate/bindings/survey_binding.dart';
 
@@ -41,7 +40,6 @@ void loadDependencies() {
   SurveyBinding().dependencies();
   TaskListBinding().dependencies();
   //SpecialistBinding().dependencies();
-  ProfileBinding().dependencies();
 }
 
 class MyApp extends StatelessWidget {

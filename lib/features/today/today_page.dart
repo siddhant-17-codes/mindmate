@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
+import '../../app/clock.dart';
 import '../../app/nav.dart';
 import '../../app/theme/mm_colors.dart';
 import '../../ui/irene_moon.dart';
@@ -101,7 +102,8 @@ class TodayPage extends ConsumerWidget {
   Widget _build(BuildContext context, WidgetRef ref) {
     final c = MmColors.of(context);
     final text = Theme.of(context).textTheme;
-    final time = now ?? DateTime.now();
+    final time =
+        now ?? ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final name = ref.watch(firstNameProvider).valueOrNull;
     final checkins = ref.watch(recentCheckinsProvider).valueOrNull ?? const [];
     final todayKey = checkinDay(time);
@@ -134,7 +136,6 @@ class TodayPage extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const ThemeSwitch(),
                     _HelpButton(onTap: () => showHelpSheet(context)),
                   ],
                 ),
