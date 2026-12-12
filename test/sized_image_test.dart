@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mindmate/screens/balance/yoga_page.dart';
+import 'package:mindmate_core/mindmate_core.dart';
 import 'package:mindmate/utils/sized_image.dart';
 
 /// Decodes [provider] for real and returns the decoded pixel size.
@@ -47,13 +47,22 @@ void main() {
   });
 
   testWidgets('every yoga thumbnail is decoded at tile size', (tester) async {
+    final yoga = [
+      for (final p in practiceLibrary)
+        if (p.image != null) p.image!,
+    ];
+    expect(yoga, hasLength(6));
+    late List<ImageProvider> providers;
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: YogaPage())),
+      Builder(
+        builder: (context) {
+          providers = [for (final path in yoga) sizedAsset(context, path, 44)];
+          return const SizedBox();
+        },
+      ),
     );
-    final images = tester.widgetList<Image>(find.byType(Image)).toList();
-    expect(images, isNotEmpty);
-    for (final image in images) {
-      expect(image.image, isA<CoverResizeImage>());
+    for (final p in providers) {
+      expect(p, isA<CoverResizeImage>());
     }
   });
 

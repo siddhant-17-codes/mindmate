@@ -15,3 +15,5 @@ export 'src/journal.dart';
 export 'src/planner.dart';
 export 'src/checkin.dart';
 export 'src/circle.dart';
+export 'src/practices.dart';
+export 'src/small_steps.dart';
