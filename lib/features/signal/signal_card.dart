@@ -49,9 +49,8 @@ class SignalCard extends ConsumerWidget {
     final s = shown.signal;
     Widget link(String label, VoidCallback onTap) => InkWell(
       onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
-        alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Text(
           label,
           style: TextStyle(

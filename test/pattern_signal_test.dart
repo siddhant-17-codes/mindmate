@@ -83,20 +83,18 @@ void main() {
       tester,
     ) async {
       await show(tester, TodayPage(now: _now), checkins: _heavyWeek());
-      expect(find.text('EARLY SIGNAL'), findsNWidgets(2));
+      // Two signals are due; Today shows the more serious one.
+      expect(find.text('EARLY SIGNAL'), findsOneWidget);
       expect(
         find.textContaining('below your usual on 7 of your last 7'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('much lower than your usual'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('much lower than your usual'), findsNothing);
       expect(signals.recorded.toSet(), {
         '${_ago(0)}_drift',
         '${_ago(0)}_drop',
       });
-      expect(find.text('See why'), findsNWidgets(2));
+      expect(find.text('See why'), findsOneWidget);
     });
 
     testWidgets('a dismissed signal stays hidden today', (tester) async {

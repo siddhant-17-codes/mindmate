@@ -6,6 +6,7 @@ import 'package:mindmate_core/mindmate_core.dart';
 import '../../app/nav.dart';
 import '../../app/theme/mm_colors.dart';
 import '../../ui/mm_card.dart';
+import '../../ui/mm_themed.dart';
 import '../../ui/moon_phase.dart';
 import '../../ui/sky_header.dart';
 import '../checkin/checkin_store.dart';
@@ -24,6 +25,12 @@ class PatternPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    return MmThemed(
+      child: Builder(builder: (context) => _build(context, ref)),
+    );
+  }
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     final c = MmColors.of(context);
     final text = Theme.of(context).textTheme;
     final checkins = ref.watch(recentCheckinsProvider).valueOrNull ?? const [];
@@ -32,7 +39,8 @@ class PatternPage extends ConsumerWidget {
     final today = now ?? DateTime.now();
     final left = patternAfter - checkins.length;
 
-    return ListView(
+    return Scaffold(
+      body: ListView(
       padding: const EdgeInsets.only(bottom: Dock.height + 24),
       children: [
         SkyHeader(
@@ -70,6 +78,7 @@ class PatternPage extends ConsumerWidget {
           ),
         ),
       ],
+      ),
     );
   }
 

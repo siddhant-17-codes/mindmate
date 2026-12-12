@@ -112,7 +112,9 @@ class TodayPage extends ConsumerWidget {
     final match = checkins.where((x) => x.day == todayKey).toList();
     final todays = match.isEmpty ? null : match.first;
     final week = weekMoods(checkins, time);
-    final signals = ref.watch(earlySignalProvider).visible;
+    // Today shows the most important signal; Pattern lists them all.
+    final signals = [...ref.watch(earlySignalProvider).visible]
+      ..sort((a, b) => b.signal.level.index.compareTo(a.signal.level.index));
     final letters = [
       for (var i = 6; i >= 0; i--)
         DateFormat('E').format(time.subtract(Duration(days: i)))[0],
@@ -180,7 +182,7 @@ class TodayPage extends ConsumerWidget {
                   todays == null
                       ? const _AskCard()
                       : _DoneCard(today: todays, history: checkins),
-                  for (final shown in signals) ...[
+                  for (final shown in signals.take(1)) ...[
                     const SizedBox(height: 12),
                     SignalCard(
                       shown: shown,
