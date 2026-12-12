@@ -153,7 +153,8 @@ String entryTitle(JournalEntry e, {int max = 60}) {
   if (title.isNotEmpty) return title;
   for (final line in e.text.split('\n')) {
     final t = line.trim();
-    if (t.isNotEmpty) return t.length <= max ? t : '${t.substring(0, max - 1)}…';
+    if (t.isNotEmpty)
+      return t.length <= max ? t : '${t.substring(0, max - 1)}…';
   }
   return 'Untitled';
 }
@@ -284,9 +285,10 @@ class JournalBook {
     if (trimmed != null && trimmed.length > journalMaxChars) {
       return const JournalSave(JournalSaveStatus.tooLong);
     }
-    final risk = trimmed == null
-        ? RiskLevel.none
-        : rules?.check(trimmed).level ?? RiskLevel.none;
+    final risk =
+        trimmed == null
+            ? RiskLevel.none
+            : rules?.check(trimmed).level ?? RiskLevel.none;
     final next = _entries[index].copyWith(
       text: trimmed,
       title: title == null ? null : _cleanTitle(title),
@@ -320,12 +322,13 @@ class JournalBook {
   /// ones first, then newest first.
   List<JournalEntry> find({String query = '', String? kind}) {
     final q = query.trim().toLowerCase();
-    final out = _entries.where((e) {
-      if (kind != null && e.kind != kind) return false;
-      if (q.isEmpty) return true;
-      return e.text.toLowerCase().contains(q) ||
-          e.title.toLowerCase().contains(q);
-    }).toList();
+    final out =
+        _entries.where((e) {
+          if (kind != null && e.kind != kind) return false;
+          if (q.isEmpty) return true;
+          return e.text.toLowerCase().contains(q) ||
+              e.title.toLowerCase().contains(q);
+        }).toList();
     // Stable: the list is already newest first.
     return [...out.where((e) => e.pinned), ...out.where((e) => !e.pinned)];
   }

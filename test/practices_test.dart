@@ -155,6 +155,16 @@ void main() {
     await tester.pump();
   }
 
+  /// Plays the track in the middle of the music carousel. (The carousel is
+  /// scrolled into view by itself: `ensureVisible` on a track would also
+  /// slide the carousel sideways.)
+  Future<void> playMiddleTrack(WidgetTester tester) async {
+    await tester.ensureVisible(find.byKey(const Key('music-carousel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tracks[0].title));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tapVisible(WidgetTester tester, Finder f) async {
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();
@@ -268,7 +278,7 @@ void main() {
 
     testWidgets('a track plays and opens the player', (tester) async {
       await show(tester, PracticesPage(now: _now));
-      await tapVisible(tester, find.text('Moonlit piano'));
+      await playMiddleTrack(tester);
       expect(audio.calls, contains('music music/moonlit_piano.m4a'));
       expect(find.byType(NowPlayingPage), findsOneWidget);
       expect(find.text('Now playing'), findsOneWidget);
@@ -286,7 +296,7 @@ void main() {
 
     testWidgets('the next track plays when one ends', (tester) async {
       await show(tester, PracticesPage(now: _now));
-      await tapVisible(tester, find.text('Moonlit piano'));
+      await playMiddleTrack(tester);
       audio.complete();
       await tester.pump();
       expect(audio.calls.last, 'music music/${tracks[1].id}.m4a');

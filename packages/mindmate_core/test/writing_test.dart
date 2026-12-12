@@ -34,10 +34,7 @@ void main() {
 
     final text = composeWriting(p, ['Tired', '  ', 'Sleep']);
 
-    expect(
-      text,
-      'What I am feeling\nTired\n\nWhat it might need\nSleep',
-    );
+    expect(text, 'What I am feeling\nTired\n\nWhat it might need\nSleep');
     expect(composeWriting(p, ['', '', '']), isEmpty);
   });
 

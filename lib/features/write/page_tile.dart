@@ -22,7 +22,13 @@ class PageTile extends StatelessWidget {
     final paper = paperOf(entry.style.paper);
     final purpose = purposeById(entry.kind);
     final center = entry.style.align == 'center';
-    final preview = entry.text.replaceAll(RegExp(r'\n{2,}'), '\n');
+    // With no title of its own, the first line already is the title.
+    var preview = entry.text.trim();
+    if (entry.title.trim().isEmpty) {
+      final at = preview.indexOf('\n');
+      preview = at < 0 ? '' : preview.substring(at + 1).trim();
+    }
+    preview = preview.replaceAll(RegExp(r'\n{2,}'), '\n');
     final time = _time(entry.createdAt);
     return MmCard(
       onTap: onTap,
@@ -61,18 +67,19 @@ class PageTile extends StatelessWidget {
               menu ?? const SizedBox(width: 10, height: 36),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 10, top: 2),
-            child: Text(
-              preview,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              textAlign: center ? TextAlign.center : TextAlign.start,
-              style: pageText(entry.style, c.text, scale: 0.88).copyWith(
-                height: 1.4,
+          if (preview.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 10, top: 2),
+              child: Text(
+                preview,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textAlign: center ? TextAlign.center : TextAlign.start,
+                style: pageText(entry.style, c.text, scale: 0.88).copyWith(
+                  height: 1.4,
+                ),
               ),
             ),
-          ),
           const SizedBox(height: 8),
           Text(
             '${purpose.title} · $time${entry.updatedAt != null ? ' · edited' : ''}',

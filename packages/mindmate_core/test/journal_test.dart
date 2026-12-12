@@ -228,7 +228,10 @@ void main() {
 
       final risky = await book.update(e.id, text: 'I want to die');
       final empty = await book.update(e.id, text: '  ');
-      final tooLong = await book.update(e.id, text: 'a' * (journalMaxChars + 1));
+      final tooLong = await book.update(
+        e.id,
+        text: 'a' * (journalMaxChars + 1),
+      );
 
       expect(risky.risk, RiskLevel.crisis);
       expect(empty.status, JournalSaveStatus.empty);

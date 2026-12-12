@@ -82,7 +82,10 @@ const writingPurposes = <WritingPurpose>[
     icon: 'swap',
     sections: [
       WritingSection('The worry', 'What are you worried about?'),
-      WritingSection('What my mind says', 'The thought that keeps coming back.'),
+      WritingSection(
+        'What my mind says',
+        'The thought that keeps coming back.',
+      ),
       WritingSection('The facts', 'What is true, for and against it?'),
       WritingSection(
         'Another way to see it',
@@ -96,7 +99,10 @@ const writingPurposes = <WritingPurpose>[
     blurb: 'Notice what went right, even small.',
     icon: 'sun',
     sections: [
-      WritingSection('Something small that went well', 'Even a warm cup of tea.'),
+      WritingSection(
+        'Something small that went well',
+        'Even a warm cup of tea.',
+      ),
       WritingSection('Someone I am glad to have', 'Who, and why?'),
       WritingSection('Something I did well', 'It can be tiny.'),
     ],
@@ -151,7 +157,10 @@ const writingPurposes = <WritingPurpose>[
     icon: 'hourglass',
     sections: [
       WritingSection('Right now I feel', 'Be honest, it is just for you.'),
-      WritingSection('I hope that by then', 'What do you want to be different?'),
+      WritingSection(
+        'I hope that by then',
+        'What do you want to be different?',
+      ),
       WritingSection('Remember this', 'One thing to carry with you.'),
     ],
     style: PageStyle(font: 'hand', size: 2),

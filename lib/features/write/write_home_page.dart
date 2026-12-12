@@ -245,22 +245,27 @@ class _SparkCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 4,
             children: [
               TextButton.icon(
                 key: const Key('spark-another'),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: onAnother,
                 icon: const Icon(Icons.shuffle_rounded, size: 18),
                 label: const Text('Another'),
               ),
-              const Spacer(),
               FilledButton(
                 key: const Key('spark-write'),
                 style: FilledButton.styleFrom(
                   backgroundColor: c.button,
                   foregroundColor: c.onButton,
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                 ),
                 onPressed: onWrite,
