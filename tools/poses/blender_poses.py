@@ -50,6 +50,21 @@ def lerp(a, b, t):
     return a * (1 - t) + b * t
 
 
+THIGH, SHIN, HIP_SIDE = 0.375, 0.405, 0.097  # the mannequin's, in pose units
+
+
+def knee_poles(P, ankles, knees, sg=1):
+    """Pole vectors that bend each knee toward where it should be, so a knee
+    on the mat stays on the mat. sg is -1 when lying on the back."""
+    out = []
+    for i in range(2):
+        hip = P + F(-0.008, -0.009, sg * HIP_SIDE * (1 if i == 0 else -1))
+        axis = (ankles[i] - hip).normalized()
+        v = knees[i] - hip
+        out.append(v - axis * v.dot(axis))
+    return out
+
+
 # ---------- the poses (in a 1.60 m body's units; scaled to the mannequin) ----
 # Every pose is a function of t from 0 to 1: a held pose moves from a
 # starting position into the pose; a movement (cat-cow) goes between its two
@@ -94,8 +109,8 @@ CROSSED = dict(ankles=[F(0.17, 0.07, -0.10), F(0.12, 0.12, 0.12)],
 ON_KNEES = dict(ankles=sym(-0.39, 0.06, 0.1), leg_poles=sym(1, -1, 0),
                 toes=sym(-0.56, 0.03, 0.1), soles="up")
 SUPINE = Vector((-1, 0, 0))  # lying on the back: the body's left is world right
-KNEES_UP = dict(ankles=sym(-0.36, 0.07, -0.1), leg_poles=sym(0, 1, 0),
-                toes=sym(-0.18, 0.03, -0.1), soles="down")
+KNEES_UP = dict(ankles=sym(-0.30, 0.07, -0.1), leg_poles=sym(0, 1, 0),
+                toes=sym(-0.47, 0.03, -0.1), soles="down")
 
 
 def mountain(t):
@@ -152,21 +167,29 @@ def forward_fold(t):
 
 
 def child_pose(t):
-    knees = dict(ankles=sym(-0.03, 0.05, 0.09), leg_poles=sym(1, -0.2, 0),
-                 toes=sym(-0.2, 0.03, 0.08), soles="up")
-    a = dict(P=F(0, 0.20, 0), s1=d(86), s2=d(90), head=d(88),
-             wrists=sym(0.3, 0.22, 0.12), arm_poles=sym(-1, 0, 0.3),
-             hands=sym(1, -0.4, 0), contacts=SHINS, view=(22, 12), **knees)
-    b = dict(a, s1=d(-4), s2=d(-24), head=d(-55),
-             wrists=sym(0.86, 0.035, 0.14), arm_poles=sym(0, 1, 0.2),
-             hands=sym(1, 0, 0),
-             contacts=SHINS + ["Head", "LeftHand", "RightHand",
-                               "LeftForeArm", "RightForeArm"])
+    """From hands and knees, the hips sit back onto the heels, the knees slide
+    apart, the chest settles between the thighs and the forehead and hands
+    rest on the mat (shins, tops of the feet and knees stay on the floor)."""
     k = ease(t)
-    out = mix(a, b, k)
-    out["wrists"] = [bez(a["wrists"][i], F(0.65, 0.4, 0.2 * (1 - 2 * i)),
-                         b["wrists"][i], k) for i in range(2)]
-    return out
+    ank = -0.41
+    kx = lerp(0.10, 0.17, k)                 # knees: hip width, then apart
+    knee_f = ank + math.sqrt(SHIN ** 2 - (kx - 0.07) ** 2)
+    hz = lerp(0.43, 0.205, k)                # hip joint height
+    dx = math.sqrt(max(THIGH ** 2 - (hz - 0.06) ** 2 - (kx - HIP_SIDE) ** 2, 0))
+    P = F(knee_f - dx + 0.008, hz + 0.009, 0)
+    ankles = sym(ank, 0.06, 0.07)
+    knees = sym(knee_f, 0.06, kx)
+    wr_f = lerp(0.42, 0.50, k)
+    return dict(P=P, s1=d(lerp(11, -1, k)), s2=d(lerp(5, -8, k)),
+                head=d(lerp(-20, -70, k)),
+                wrists=sym(wr_f, 0.035, 0.16),
+                arm_poles=[F(-1, 0, 0).lerp(F(0, 1, 0.2), k),
+                           F(-1, 0, 0).lerp(F(0, 1, -0.2), k)],
+                hands=sym(1, 0, 0), ankles=ankles,
+                leg_poles=knee_poles(P, ankles, knees),
+                toes=sym(ank - 0.17, 0.03, 0.05), soles="up", dzw=2.0,
+                contacts=SHINS + HANDS_FLOOR + (["Head"] if k > 0.8 else []),
+                view=(32, 10))
 
 
 def cobra(t):
@@ -193,19 +216,26 @@ def cat_cow(t):
 
 
 def bridge(t):
+    """Feet flat, hip width apart and parallel, heels about a foot from the
+    hips; the hips lift until the knees are over the ankles and the body is a
+    ramp from the shoulders to the knees. Head, shoulders and arms stay down."""
     up = ease(t)
-    arms = dict(wrists=sym(-0.05, 0.035, -0.22), arm_poles=sym(0, 1, 0),
+    ank = -0.26
+    hz = lerp(0.10, 0.40, up)
+    pitch = -math.degrees(math.asin(max(0.0, min(1.0, (hz - 0.11) / 0.43))))
+    hf = 0.43 - 0.43 * math.cos(math.radians(pitch))   # shoulders stay put
+    P = F(hf + 0.008, hz + 0.009, 0)
+    ankles = sym(ank, 0.07, -0.10)
+    arms = dict(wrists=sym(-0.02, 0.035, -0.22), arm_poles=sym(0, 1, 0),
                 hands=sym(-1, 0, 0))
     floor = ["Head", "Spine2", "LeftFoot", "RightFoot", "LeftForeArm",
              "RightForeArm"]
-    return dict(side=SUPINE, P=F(0, lerp(0.10, 0.38, up), 0),
-                # Lifted: the chest slopes down to the shoulders, and the head
-                # lies flat on the mat with the chin toward the chest.
-                s1=d(lerp(-2, -32, up)), s2=d(lerp(0, -30, up)),
-                head=d(lerp(-3, 14, up)),
-                ankles=sym(-0.42, 0.07, -0.11), leg_poles=sym(0, 1, 0),
-                toes=sym(-0.25, 0.03, -0.11), soles="down",
-                contacts=floor + (["Hips"] if up < 0.5 else []),
+    return dict(side=SUPINE, P=P,
+                s1=d(0.85 * pitch), s2=d(1.1 * pitch),
+                head=d(lerp(-3, 4, up)),
+                ankles=ankles, leg_poles=sym(0, 1, 0),
+                toes=sym(ank - 0.17, 0.03, -0.10), soles="down",
+                contacts=floor + (["Hips"] if up < 0.3 else []),
                 view=(20, 14), **arms)
 
 
@@ -235,13 +265,20 @@ def supine_twist(t):
 
 
 def legs_up_wall(t):
+    """Lying on the back with the hips near the wall; the feet walk up the
+    wall until the legs rest against it. The wall is drawn at the back of
+    the legs (wall=True)."""
+    k = ease(t)
     arms = dict(wrists=sym(0.12, 0.03, -0.62), arm_poles=sym(0, -0.3, -1),
                 hands=sym(0.2, 0, -1))
-    a = dict(side=SUPINE, P=F(0, 0.0, 0), s1=d(0), s2=d(0), head=d(-2),
-             contacts=LYING + HANDS_FLOOR, view=(20, 12), **arms, **KNEES_UP)
-    b = dict(a, ankles=sym(-0.2, 0.76, -0.08), leg_poles=sym(-1, 0, 0),
-             toes=sym(-0.16, 0.94, -0.09), soles=None)
-    return mix(a, b, ease(t))
+    a = dict(ankles=sym(-0.10, 0.45, -0.10), toes=sym(-0.02, 0.50, -0.10))
+    b = dict(ankles=sym(-0.13, 0.87, -0.10), toes=sym(-0.03, 0.94, -0.10))
+    return dict(side=SUPINE, P=F(0, 0.0, 0), s1=d(0), s2=d(0), head=d(-2),
+                contacts=LYING + HANDS_FLOOR, view=(42, 10), wall=True,
+                leg_poles=sym(1, 0.2, 0), soles=None,
+                ankles=[x.lerp(y, k) for x, y in zip(a["ankles"], b["ankles"])],
+                toes=[x.lerp(y, k) for x, y in zip(a["toes"], b["toes"])],
+                **arms)
 
 
 def rest_pose(t):
@@ -395,7 +432,18 @@ def setup_scene():
     bpy.ops.mesh.primitive_plane_add(size=20, location=(0, 0, -0.013))
     sc = bpy.context.object
     sc.is_shadow_catcher = True
-    return co, mo
+
+    wm = bpy.data.materials.new("wall")
+    wm.use_nodes = True
+    wb = wm.node_tree.nodes["Principled BSDF"]
+    wb.inputs["Base Color"].default_value = (0.03, 0.034, 0.08, 1)
+    wb.inputs["Roughness"].default_value = 0.9
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    wall = bpy.context.object
+    wall.name = "wall"
+    wall.data.materials.append(wm)
+    wall.hide_render = True
+    return co, mo, wall
 
 
 # ---------- posing ----------
@@ -569,6 +617,7 @@ def solve(rig, spec, scale, groups, start):
         c += 2e-6 * (x[1] ** 2 + x[2] ** 2)
         c += 1e-5 * sum((a - b) ** 2 for a, b in zip(x[1:3], start[1:3]))
         c += 1e-3 * (x[3] ** 2 + x[4] ** 2)
+        c += spec.get("dzw", 0.0) * x[0] ** 2
         return c
 
     x = list(start)
@@ -617,10 +666,25 @@ def camera_for(cam, pts_list, view):
     cam.data.clip_end = 30
 
 
-def place_mat(mat, pts_list):
+def place_wall(wall, pts, on):
+    """A wall touching the back of the legs: the mat stops at its foot."""
+    wall.hide_render = not on
+    if not on:
+        return None
+    legs = pts[pts[:, 2] > 0.35]
+    y = float(legs[:, 1].max()) + 0.004
+    top = float(pts[:, 2].max()) + 0.12
+    wall.scale = (1.5, 0.05, top)
+    wall.location = (float(pts[:, 0].mean()), y + 0.025, top / 2 - 0.013)
+    return y
+
+
+def place_mat(mat, pts_list, y_max=None):
     allp = np.vstack(pts_list)
     x0, y0 = allp[:, 0].min() - 0.15, allp[:, 1].min() - 0.15
     x1, y1 = allp[:, 0].max() + 0.15, allp[:, 1].max() + 0.15
+    if y_max is not None:
+        y1 = y_max
     w = max(x1 - x0, 0.62)
     h = max(y1 - y0, 0.62)
     mat.scale = (w, h, 0.012)
@@ -633,7 +697,7 @@ def main():
     wanted = argv[2:] or list(POSES)
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    cam, mat = setup_scene()
+    cam, mat, wall = setup_scene()
     rig = Rig(*load(glb))
     groups, _ = contact_groups(rig.body)
     scale = 1.66 / 1.60
@@ -646,8 +710,12 @@ def main():
             adj, p = solve(rig, s, scale, groups, adj)
             specs[i] = dict(s, adj=adj)
             pts.append(p)
-        camera_for(cam, pts, specs[0]["view"])
-        place_mat(mat, pts)
+        view = specs[0]["view"]
+        if os.environ.get("VIEW"):  # debugging: VIEW="yaw,pitch"
+            view = tuple(float(v) for v in os.environ["VIEW"].split(","))
+        camera_for(cam, pts, view)
+        wall_y = place_wall(wall, pts[-1], bool(specs[0].get("wall")))
+        place_mat(mat, pts, wall_y)
         for i, s in enumerate(specs):
             rig.pose(s, scale)
             rig.ground()
