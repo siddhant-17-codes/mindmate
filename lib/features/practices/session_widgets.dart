@@ -199,21 +199,37 @@ class InfoSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: c.text),
+              ),
               const SizedBox(height: 10),
-              Text(body, style: const TextStyle(height: 1.55)),
+              // Colours are set here: a sheet does not take the page's text
+              // colour, so without them the text is dark on dark at night.
+              Text(
+                body,
+                style: TextStyle(fontSize: 15, height: 1.55, color: c.text),
+              ),
               if (source != null) ...[
                 const SizedBox(height: 12),
                 Text(
                   'Source: $source',
-                  style: TextStyle(fontSize: 12, color: c.faint),
+                  style: TextStyle(fontSize: 12.5, color: c.muted),
                 ),
               ],
               if (note != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  note!,
-                  style: TextStyle(fontSize: 12, color: c.muted, height: 1.5),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: c.surface2,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    note!,
+                    style: TextStyle(fontSize: 13, color: c.text, height: 1.5),
+                  ),
                 ),
               ],
             ],

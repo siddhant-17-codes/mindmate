@@ -100,19 +100,19 @@ for lo, la, rad, dark in MARIA:
 lat, lon = lat0, lon0
 field = field + 0.06 * fbm(40, 3, 12)
 mare = np.clip((field - 0.29) / 0.18, 0, 1) ** 1.15
-mare = ndimage.gaussian_filter(mare, N / 1100)
-inner = np.clip(darkness / (field.max() + 1e-6), 0.6, 1.0)  # darker cores
+mare = ndimage.gaussian_filter(mare, N / 70) * 0.85  # soft, watercolour edges
+inner = ndimage.gaussian_filter(np.clip(darkness / (field.max() + 1e-6), 0.6, 1.0), N / 60)
 
 # --- albedo ---
-highland = 0.86 + 0.09 * fbm(16, 6, 21) + 0.05 * fbm(70, 4, 22)
-sea = (0.30 + 0.07 * fbm(9, 5, 23) + 0.03 * fbm(60, 4, 24)) / inner * 0.85
-sea += 0.05 * np.clip(fbm(5, 3, 25), 0, 1)  # lighter patches like real seas
+highland = 0.88 + 0.05 * fbm(10, 4, 21)
+sea = (0.44 + 0.04 * fbm(8, 4, 23)) / inner * 0.92
+sea += 0.04 * np.clip(fbm(5, 3, 25), 0, 1)
 alb = highland * (1 - mare) + sea * mare
 
 # Small craters: power-law sizes; bright rims and dark floors, mostly
 # visible as texture on the highlands.
 height = np.zeros((N, N), np.float32)
-count = 4200
+count = 0  # no craters: a smooth, soft moon
 spots = np.zeros((N, N), np.float32)
 for _ in range(count):
     rad_px = N * 0.0012 * (rng.pareto(1.9) + 1)
@@ -134,18 +134,12 @@ for _ in range(count):
     spots[y0:y1, x0:x1] += halo * (0.06 + 0.25 * fresh) - 0.03 * (d < 0.8)
 height = ndimage.gaussian_filter(height, 0.8)
 spots = ndimage.gaussian_filter(spots, 1.0)
-alb = alb + spots * (0.6 + 0.4 * (1 - mare))
+
 
 # --- named bright craters and rays: (lon, lat, radius deg, brightness) ---
 BRIGHT = [(-11, -43, 2.2, .30), (-20, 10, 2.0, .16), (-38, 8, 1.0, .12),
           (-47, 24, 1.0, .30), (-2, -16, 1.0, .12), (-60, -6, 1.2, .12),
           (61, -9, 1.4, .1), (37, -42, 1.2, .1)]
-for lo, la, rad, b in BRIGHT:
-    d = ang_dist(lo, la)
-    alb += b * np.exp(-(d / rad) ** 2)
-    alb += b * 0.5 * np.exp(-(d / (rad * 3)) ** 2)
-
-
 def rays(lo, la, count, length, strength, seed):
     g = np.random.default_rng(seed)
     d = ang_dist(lo, la)
@@ -166,14 +160,11 @@ def rays(lo, la, count, length, strength, seed):
     return out * strength * np.clip((d - 2) / 3, 0, 1)
 
 
-alb += ndimage.gaussian_filter(rays(-11, -43, 30, 45, 0.09, 5), 2)   # Tycho
-alb += ndimage.gaussian_filter(rays(-20, 10, 20, 14, 0.045, 6), 2)    # Copernicus
-alb += ndimage.gaussian_filter(rays(-38, 8, 12, 8, 0.03, 7), 2)     # Kepler
 
 # --- shading: near-full moon, light a little from the left ---
 gy, gx = np.gradient(height)
 nx, ny = -gx * 3, gy * 3  # height bumps tilt the surface normal
-light = np.array([-0.35, 0.12, 0.93])
+light = np.array([-0.16, 0.12, 0.98])
 light /= np.linalg.norm(light)
 mu0 = np.clip(u * light[0] + v * light[1] + z * light[2] +
               (nx * light[0] + ny * light[1]) * z, 0, 1)
@@ -181,12 +172,12 @@ mu = z
 # Lommel-Seeliger blended with Lambert: the Moon's flat full-moon look.
 ls = mu0 / (mu0 + mu + 1e-6) * 2
 lam = mu0
-shade = 0.72 * ls + 0.28 * lam
+shade = 0.55 * ls + 0.45 * lam  # a soft, rounded glow toward the edge
 img = alb * shade
 img = img / np.percentile(img[inside], 99.7)
 
 # A faint warm-cool cast, like a real photo of the Moon.
-rgb = np.stack([img * 1.0, img * 0.985, img * 0.955], -1)
+rgb = np.stack([img * 0.99, img * 0.985, img * 1.0], -1)  # a cool, pearly white
 rgb = np.clip(rgb, 0, 1) ** (1 / 1.12)
 
 # Soft anti-aliased edge.

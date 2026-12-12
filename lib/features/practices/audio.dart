@@ -32,9 +32,17 @@ abstract interface class AudioBackend {
 class AudioPlayersBackend implements AudioBackend {
   AudioPlayersBackend() {
     // Music takes audio focus (other apps pause); the layer and cues mix
-    // in with it instead of stopping it.
+    // in with it instead of stopping it. Both keep playing with the screen
+    // off, for falling asleep.
+    _music.setAudioContext(
+      AudioContextConfig(
+        focus: AudioContextConfigFocus.gain,
+        stayAwake: true,
+      ).build(),
+    );
     final mix = AudioContextConfig(
       focus: AudioContextConfigFocus.mixWithOthers,
+      stayAwake: true,
     ).build();
     for (final p in [..._legs, _shot]) {
       p.setAudioContext(mix);

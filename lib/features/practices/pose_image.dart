@@ -28,7 +28,7 @@ class PoseImage extends StatefulWidget {
   /// For the left side of a two-sided pose.
   final bool mirrored;
 
-  static const frames = 12;
+  static const frames = 10;
 
   static String assetFor(String pose) => 'assets/poses/$pose.webp';
 

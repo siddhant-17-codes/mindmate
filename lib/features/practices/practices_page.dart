@@ -241,19 +241,23 @@ class _MomentTile extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => openMoment(context, moment),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+          // Every tile the same height, whatever the length of its name.
+          child: Container(
+            height: 72,
+            padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
             child: Row(
               children: [
                 Icon(momentIcon(moment.id), color: c.moonLit, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         moment.title,
                         maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,

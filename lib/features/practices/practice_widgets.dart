@@ -88,7 +88,8 @@ class _ChangeSheet extends StatelessWidget {
             ),
             Text(
               'Well done.',
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(color: c.text),
             ),
             const SizedBox(height: 6),
             Text(
@@ -158,7 +159,7 @@ class _ChangeButton extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 change.label,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: FontWeight.w700, color: c.text),
               ),
             ],
           ),
