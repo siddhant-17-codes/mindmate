@@ -176,10 +176,25 @@ class ScreeningChoicePage extends StatelessWidget {
                           style: text.headlineMedium,
                         ),
                         const SizedBox(height: 10),
-                        Text(
-                          'Two short, well-known questionnaires that doctors '
-                          'use. They help you notice how you have been. They '
-                          'are not a diagnosis. Tap ⓘ to learn more.',
+                        Text.rich(
+                          TextSpan(
+                            text:
+                                'Two short, well-known questionnaires that '
+                                'doctors use. They help you notice how you '
+                                'have been. They are not a diagnosis. Tap ',
+                            children: [
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Icon(
+                                  Icons.info_outline,
+                                  size: 17,
+                                  color: c.accent,
+                                  semanticLabel: 'the info button',
+                                ),
+                              ),
+                              const TextSpan(text: ' to learn more.'),
+                            ],
+                          ),
                           style: TextStyle(
                             color: c.muted,
                             fontSize: 15,

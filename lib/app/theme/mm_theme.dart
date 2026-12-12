@@ -82,6 +82,12 @@ abstract final class MmTheme {
         centerTitle: false,
       ),
       dividerTheme: DividerThemeData(color: c.line, thickness: 1),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        modalBackgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: c.faint,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surface2,

@@ -119,7 +119,6 @@ void main() {
     print('SHOT-END $name');
   }
 
-  testWidgets('screenshot: Me, Night', (t) => shoot(t, 'me_night', const MePage()));
   testWidgets(
     'screenshot: screening choice',
     (t) => shoot(t, 'choice_night', const ScreeningChoicePage()),
@@ -131,6 +130,16 @@ void main() {
       'info_night',
       const ScreeningChoicePage(),
       before: () => t.tap(find.byTooltip('What is PHQ-9?')),
+    ),
+  );
+  testWidgets(
+    'screenshot: help sheet, Day',
+    (t) => shoot(
+      t,
+      'help_day',
+      TodayPage(now: DateTime(2026, 12, 12, 11, 30)),
+      theme: 'day',
+      before: () => t.tap(find.text('Help')),
     ),
   );
 }
