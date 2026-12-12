@@ -13,3 +13,4 @@ export 'src/local_data.dart';
 export 'src/daily_priority.dart';
 export 'src/journal.dart';
 export 'src/planner.dart';
+export 'src/checkin.dart';

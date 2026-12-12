@@ -2,7 +2,6 @@ import 'package:mindmate/app/nav.dart';
 import 'dart:developer';
 
 import 'package:mindmate/controllers/task_controller.dart';
-import 'package:mindmate/screens/main/home_page.dart';
 import 'package:mindmate/services/firebase/firebase_functions.dart';
 import 'package:mindmate/utils/indicator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -65,7 +64,6 @@ class OnboardingController extends GetxController {
               getPhone.clear();
               dateInput.clear();
               FocusManager.instance.primaryFocus?.unfocus();
-              MaterialPageRoute(builder: (context) => HomePage());
             });
       }
     } else {
