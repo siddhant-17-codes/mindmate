@@ -95,6 +95,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Starts a timed session: taps [f] and lets one frame pass, without
+  /// settling (settling would run the whole session).
+  Future<void> start(WidgetTester tester, Finder f) async {
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await tester.pump();
+  }
+
   Future<void> tapVisible(WidgetTester tester, Finder f) async {
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();
@@ -240,7 +249,7 @@ void main() {
       expect(find.textContaining('1.5 in'), findsOneWidget);
       await tapVisible(tester, find.text('Normal'));
 
-      await tapVisible(tester, find.text('Start'));
+      await start(tester, find.text('Start'));
       expect(find.text('Breathe in through your nose'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 2200));
       expect(find.text('A little more air'), findsOneWidget);
@@ -268,7 +277,7 @@ void main() {
       await tapVisible(tester, find.text('Box breathing'));
       expect(find.text('Harder'), findsOneWidget);
       await tapVisible(tester, find.text('Rain'));
-      await tapVisible(tester, find.text('Start'));
+      await start(tester, find.text('Start'));
       expect(sound.calls, contains('loop rain'));
       await tester.pump(const Duration(seconds: 5));
       expect(find.text('Hold gently'), findsOneWidget);
@@ -328,7 +337,7 @@ void main() {
       );
       expect(find.text('The flow'), findsOneWidget);
       expect(find.text('Eagle pose'), findsOneWidget);
-      await tapVisible(tester, find.text('Start flow'));
+      await start(tester, find.text('Start flow'));
       expect(find.text('Next: Eagle pose'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pump();
@@ -375,7 +384,7 @@ void main() {
     ) async {
       await showPushed(tester, QuietPage(practice: practiceById('quiet')!));
       await tapVisible(tester, find.text('1 min'));
-      await tapVisible(tester, find.text('Start'));
+      await start(tester, find.text('Start'));
       expect(sound.calls, ['chime', 'loop bowls']);
       expect(find.text(quietPrompts.first), findsOneWidget);
       await tester.pump(const Duration(seconds: 61));

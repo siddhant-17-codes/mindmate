@@ -49,6 +49,7 @@ class _BreathingPageState extends ConsumerState<BreathingPage>
   void initState() {
     super.initState();
     _player = ref.read(soundPlayerProvider);
+    _clock.value; // Create the clock now, never first in dispose().
   }
 
   @override
@@ -116,8 +117,10 @@ class _BreathingPageState extends ConsumerState<BreathingPage>
     final c = MmColors.of(context);
     final text = Theme.of(context).textTheme;
     final p = _p;
-    return ListView(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Center(child: LunarMoon(size: 150, glow: 0.4)),
         const SizedBox(height: 4),
@@ -190,6 +193,7 @@ class _BreathingPageState extends ConsumerState<BreathingPage>
         const SizedBox(height: 20),
         MmButton.primary(label: 'Start', onPressed: _start),
       ],
+      ),
     );
   }
 

@@ -34,8 +34,10 @@ class SmallActPage extends ConsumerWidget {
             body: Column(
               children: [
                 Expanded(
-                  child: ListView(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
@@ -114,6 +116,7 @@ class SmallActPage extends ConsumerWidget {
                           ),
                       ],
                     ],
+                    ),
                   ),
                 ),
                 SafeArea(

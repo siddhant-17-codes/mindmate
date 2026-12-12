@@ -149,7 +149,7 @@ class PracticesPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   _Carousel(
-                    height: 132,
+                    height: 160,
                     children: [
                       for (final p in poses) _PoseCard(practice: p),
                     ],

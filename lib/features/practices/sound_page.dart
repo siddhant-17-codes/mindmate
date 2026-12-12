@@ -45,6 +45,7 @@ class _SoundPageState extends ConsumerState<SoundPage>
   void initState() {
     super.initState();
     _player = ref.read(soundPlayerProvider);
+    _clock.value; // Create the clock now, never first in dispose().
   }
 
   @override

@@ -86,6 +86,7 @@ class _MovePageState extends ConsumerState<MovePage>
   void initState() {
     super.initState();
     _player = ref.read(soundPlayerProvider);
+    _clock.value; // Create the clock now, never first in dispose().
   }
 
   @override
@@ -173,8 +174,9 @@ class _MovePageState extends ConsumerState<MovePage>
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
+          child: SingleChildScrollView(
+            child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
                 padding: EdgeInsets.fromLTRB(
@@ -287,6 +289,7 @@ class _MovePageState extends ConsumerState<MovePage>
                 ),
               ),
             ],
+            ),
           ),
         ),
         SafeArea(

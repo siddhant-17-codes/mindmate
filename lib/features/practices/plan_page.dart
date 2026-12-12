@@ -42,8 +42,10 @@ class _PlanPageState extends State<PlanPage> {
             body: Column(
               children: [
                 Expanded(
-                  child: ListView(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
                         children: [
@@ -79,6 +81,7 @@ class _PlanPageState extends State<PlanPage> {
                         ),
                       ],
                     ],
+                    ),
                   ),
                 ),
                 SafeArea(

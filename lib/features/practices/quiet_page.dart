@@ -53,6 +53,7 @@ class _QuietPageState extends ConsumerState<QuietPage>
   void initState() {
     super.initState();
     _player = ref.read(soundPlayerProvider);
+    _clock.value; // Create the clock now, never first in dispose().
   }
 
   @override
