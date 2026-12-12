@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmate/screens/balance/yoga_page.dart';
-import 'package:mindmate/screens/welcome/splash_page.dart';
 import 'package:mindmate/utils/sized_image.dart';
 
 /// Decodes [provider] for real and returns the decoded pixel size.
@@ -45,18 +44,6 @@ void main() {
       final s = coverDecodeSize(168, 300, 180);
       expect([s.width, s.height], [168, 300]);
     });
-  });
-
-  testWidgets('the 4267x4267 splash logo is decoded at its drawn size', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const MaterialApp(home: SplashPage()));
-    final image = tester.widget<Image>(find.byType(Image));
-    final size = await decodedSize(tester, image.image);
-    // 88 dp at the test's device pixel ratio (3.0) = 264 px, not 4267.
-    final dpr = tester.view.devicePixelRatio;
-    expect(size.width, (88 * dpr).ceil());
-    expect(size.height, (88 * dpr).ceil());
   });
 
   testWidgets('every yoga thumbnail is decoded at tile size', (tester) async {

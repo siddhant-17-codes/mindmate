@@ -6,7 +6,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
-import 'package:mindmate/controllers/sign_up_controller.dart';
 import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
@@ -51,9 +50,6 @@ class AuthController extends GetxController {
     _routedUid = user?.uid;
 
     if (user == null) {
-      if (Get.isRegistered<SignUpController>()) {
-        SignUpController.to.isLoggedInThroughEmail.value = false;
-      }
       Nav.clearTo('/');
       return;
     }

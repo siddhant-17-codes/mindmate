@@ -12,64 +12,6 @@ class FirebaseFunctions {
   final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  Future<void> createUserCredential(String email, {String? name}) async {
-    try {
-      final uid = _auth.currentUser?.uid;
-      if (uid == null) throw Exception("User is not authenticated.");
-
-      final snapshot =
-          await _firebaseFirestore.collection('users').doc(uid).get();
-
-      if (snapshot.exists) {
-        //await Indicator.closeLoading();
-        Get.snackbar(
-          'Error',
-          'Email address already in use by another account',
-        );
-      } else {
-        await _firebaseFirestore.collection('users').doc(uid).set({
-          "uid": uid,
-          "email": email,
-          "timestamp": Timestamp.now(),
-        });
-        //await Indicator.closeLoading();
-        _logger.i("User credential created successfully.");
-      }
-    } catch (e) {
-      //await Indicator.closeLoading();
-      _logger.e("Error creating user credential:", error: e);
-      Get.snackbar('Something went wrong', friendlyError(e));
-    }
-  }
-
-  Future<void> createUserCredentialForGoogleSignUp(
-    String email,
-    String name,
-  ) async {
-    try {
-      final uid = _auth.currentUser?.uid;
-      if (uid == null) throw Exception("User is not authenticated.");
-
-      final snapshot =
-          await _firebaseFirestore.collection('users').doc(uid).get();
-
-      if (!snapshot.exists) {
-        await _firebaseFirestore.collection('users').doc(uid).set({
-          "uid": uid,
-          "name": name,
-          "email": email,
-          "timestamp": Timestamp.now(),
-        });
-        _logger.i("Google Sign-Up user credential created.");
-      }
-      //await Indicator.closeLoading();
-    } catch (e) {
-      //await Indicator.closeLoading();
-      _logger.e("Error during Google Sign-Up credential creation:", error: e);
-      Get.snackbar('Something went wrong', friendlyError(e));
-    }
-  }
-
   /* Future<bool> checkIfUserDetailsExist() async {
     try {
       final user = _auth.currentUser;
