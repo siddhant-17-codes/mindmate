@@ -1,7 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
+import '../../app/theme/mm_colors.dart';
+import '../../ui/mm_card.dart';
+import '../../ui/mm_themed.dart';
 import 'screening_page.dart';
+
+/// The friendly name of each screening.
+String screeningName(Instrument i) =>
+    i == Instrument.phq9 ? 'Low-mood check' : 'Worry check';
+
+/// A small header row used by the screening screens: back, name, instrument.
+class ScreeningTopBar extends StatelessWidget {
+  const ScreeningTopBar({
+    super.key,
+    required this.title,
+    this.detail,
+    required this.onBack,
+    this.close = false,
+  });
+
+  final String title;
+  final String? detail;
+  final VoidCallback onBack;
+  final bool close;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return Row(
+      children: [
+        IconButton(
+          tooltip: close ? 'Close' : 'Back',
+          onPressed: onBack,
+          icon: Icon(close ? Icons.close : Icons.arrow_back, color: c.text),
+        ),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+        if (detail != null)
+          Text(' · $detail', style: TextStyle(fontSize: 14, color: c.faint)),
+      ],
+    );
+  }
+}
+
+/// The soft sky behind the top of the screening screens.
+class ScreeningBackdrop extends StatelessWidget {
+  const ScreeningBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [c.skyTop, c.ground],
+          stops: const [0, 0.3],
+        ),
+      ),
+      child: SafeArea(child: child),
+    );
+  }
+}
 
 /// Lets the person pick a screening: PHQ-9 (low mood) or GAD-7 (worry).
 class ScreeningChoicePage extends StatelessWidget {
@@ -9,28 +75,66 @@ class ScreeningChoicePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Check in with yourself')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Text(
-            'These are standard screening questionnaires used by doctors. '
-            'They help you notice how you have been, but they are not a '
-            'diagnosis.',
-          ),
-          const SizedBox(height: 16),
-          _ChoiceCard(
-            instrument: Instrument.phq9,
-            title: 'Low mood check',
-            subtitle: 'PHQ-9 · 9 questions · about 2 minutes',
-          ),
-          _ChoiceCard(
-            instrument: Instrument.gad7,
-            title: 'Worry check',
-            subtitle: 'GAD-7 · 7 questions · about 2 minutes',
-          ),
-        ],
+    return MmThemed(
+      child: Builder(
+        builder: (context) {
+          final c = MmColors.of(context);
+          final text = Theme.of(context).textTheme;
+          return Scaffold(
+            body: ScreeningBackdrop(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
+                children: [
+                  ScreeningTopBar(
+                    title: 'Mood and worry check',
+                    onBack: () => Navigator.of(context).maybePop(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'How have the last two weeks been?',
+                          style: text.headlineMedium,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Two short questionnaires that doctors use. They '
+                          'help you notice how you have been. They are not '
+                          'a diagnosis.',
+                          style: TextStyle(
+                            color: c.muted,
+                            fontSize: 15,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const _ChoiceCard(
+                          instrument: Instrument.phq9,
+                          icon: Icons.cloud_outlined,
+                          subtitle: 'PHQ-9 · 9 questions · about 2 minutes',
+                        ),
+                        const SizedBox(height: 12),
+                        const _ChoiceCard(
+                          instrument: Instrument.gad7,
+                          icon: Icons.air,
+                          subtitle: 'GAD-7 · 7 questions · about 2 minutes',
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Taking one every two weeks shows how things '
+                          'change. Your answers stay in your account.',
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -39,29 +143,54 @@ class ScreeningChoicePage extends StatelessWidget {
 class _ChoiceCard extends StatelessWidget {
   const _ChoiceCard({
     required this.instrument,
-    required this.title,
+    required this.icon,
     required this.subtitle,
   });
 
   final Instrument instrument;
-  final String title;
+  final IconData icon;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ScreeningPage(instrument: instrument),
-          ),
+    final c = MmColors.of(context);
+    return MmCard(
+      padding: const EdgeInsets.all(16),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ScreeningPage(instrument: instrument),
         ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: c.accent.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: c.accent),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  screeningName(instrument),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: c.faint),
+        ],
       ),
     );
   }

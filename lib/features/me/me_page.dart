@@ -1,0 +1,277 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/theme/mm_colors.dart';
+import '../../app/theme/theme_mode.dart';
+import '../../screens/main/account_actions.dart';
+import '../../services/firebase/firebase_auth.dart';
+import '../../ui/mm_card.dart';
+import '../../ui/mm_themed.dart';
+import '../../ui/sky_header.dart';
+import '../../widgets/help_card.dart';
+import '../checkin/checkin_store.dart';
+import '../shell/dock.dart';
+import '../today/today_page.dart';
+
+/// What the Me screen can do. The app uses the real account actions; tests
+/// record the taps.
+class MeActions {
+  const MeActions({
+    this.exportData = exportMyData,
+    this.deleteAccount = deleteMyAccount,
+    this.signOut = _signOut,
+  });
+
+  final Future<void> Function() exportData;
+  final Future<void> Function() deleteAccount;
+  final Future<void> Function() signOut;
+
+  static Future<void> _signOut() => FirebaseAuthentication().logOut();
+}
+
+final meActionsProvider = Provider<MeActions>((ref) => const MeActions());
+
+/// The signed-in email, if any.
+final emailProvider = Provider<String?>(
+  (ref) => FirebaseAuth.instance.currentUser?.email,
+);
+
+/// Me: who you are, help, appearance, your data and signing out.
+class MePage extends ConsumerWidget {
+  const MePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MmThemed(
+      child: Builder(builder: (context) => _build(context, ref)),
+    );
+  }
+
+  Widget _build(BuildContext context, WidgetRef ref) {
+    final c = MmColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final name = ref.watch(firstNameProvider).valueOrNull;
+    final email = ref.watch(emailProvider);
+    final count = ref.watch(recentCheckinsProvider).valueOrNull?.length ?? 0;
+    final mode = ref.watch(themeModeProvider);
+    final actions = ref.watch(meActionsProvider);
+    final initial = (name ?? email ?? '?').substring(0, 1).toUpperCase();
+
+    Widget row(
+      String label,
+      IconData icon,
+      VoidCallback onTap, {
+      String? detail,
+      Color? color,
+      bool divider = true,
+    }) {
+      return InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: divider ? Border(top: BorderSide(color: c.line)) : null,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: color ?? c.muted),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: color ?? c.text,
+                  ),
+                ),
+              ),
+              if (detail != null)
+                Text(detail, style: TextStyle(fontSize: 12, color: c.muted)),
+              Icon(Icons.chevron_right, size: 20, color: c.faint),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: Dock.height + 24),
+        children: [
+          SkyHeader(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: c.accent.withValues(alpha: 0.14),
+                    border: Border.all(color: c.accent, width: 1.5),
+                  ),
+                  child: Text(
+                    initial,
+                    style: text.headlineSmall?.copyWith(fontSize: 24),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name ?? 'You',
+                        style: text.headlineSmall?.copyWith(fontSize: 25),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        count == 0
+                            ? 'No check-ins yet'
+                            : '$count check-in${count == 1 ? '' : 's'} in '
+                                'the last 3 months',
+                        style: TextStyle(fontSize: 13, color: c.muted),
+                      ),
+                      if (email != null)
+                        Text(
+                          email,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13, color: c.faint),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const HelpCard(message: 'Help, any time'),
+                const SizedBox(height: 12),
+                MmCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Appearance',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            _Segments(
+                              value: mode,
+                              onChanged: (m) =>
+                                  ref.read(themeModeProvider.notifier).set(m),
+                            ),
+                          ],
+                        ),
+                      ),
+                      row(
+                        'Export my data',
+                        Icons.download_outlined,
+                        actions.exportData,
+                        detail: 'JSON file',
+                      ),
+                      row(
+                        'Delete my account',
+                        Icons.delete_outline,
+                        actions.deleteAccount,
+                        color: const Color(0xFFE5484D),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MmCard(
+                  padding: EdgeInsets.zero,
+                  child: row(
+                    'Sign out',
+                    Icons.logout,
+                    actions.signOut,
+                    divider: false,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'MindMate · Irene is an AI, not a person.\n'
+                  'Screenings are not a diagnosis.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: c.faint, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Auto / Day / Night.
+class _Segments extends StatelessWidget {
+  const _Segments({required this.value, required this.onChanged});
+
+  final ThemeMode value;
+  final ValueChanged<ThemeMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    const options = [
+      (ThemeMode.system, 'Auto'),
+      (ThemeMode.light, 'Day'),
+      (ThemeMode.dark, 'Night'),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (mode, label) in options)
+            Semantics(
+              selected: value == mode,
+              button: true,
+              child: GestureDetector(
+                onTap: () => onChanged(mode),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: value == mode ? c.button : Colors.transparent,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: value == mode ? c.onButton : c.muted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

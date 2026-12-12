@@ -11,10 +11,10 @@ import '../features/auth/splash_page.dart';
 import '../features/auth/verify_email_page.dart';
 import '../features/auth/welcome_page.dart';
 import '../features/checkin/checkin_page.dart';
+import '../features/me/me_page.dart';
 import '../features/shell/main_shell.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/main/balance_page.dart';
-import '../screens/main/profile_page.dart';
 import '../screens/onboarding/anonymous.dart';
 import '../screens/onboarding/onboarding.dart';
 import '../screens/onboarding/personal_details.dart';
@@ -61,7 +61,7 @@ final List<GoRoute> appRoutes = [
       editing: s.extra is Checkin ? s.extra as Checkin : null,
     ),
   ),
-  _page('/profile', (s) => ProfilePage(user: s.extra is User ? s.extra as User : null)),
+  _page('/profile', (_) => const MePage()),
   _page('/balance', (_) => const BalancePage()),
   _page('/tasks', (_) => const TaskList()),
   _page(
