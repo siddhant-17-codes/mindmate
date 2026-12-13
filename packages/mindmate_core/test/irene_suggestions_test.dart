@@ -85,9 +85,6 @@ void main() {
     for (final o in ['better', 'same', 'worse', 'left', 'finished']) {
       expect(ireneFollowUps(o, stepId: 'cant_sleep'), hasLength(3));
     }
-    expect(
-      ireneFollowUps('worse'),
-      isNot(equals(ireneFollowUps('better'))),
-    );
+    expect(ireneFollowUps('worse'), isNot(equals(ireneFollowUps('better'))));
   });
 }

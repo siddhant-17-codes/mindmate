@@ -530,10 +530,11 @@ class StepCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(18),
           onTap: () async {
             final started = DateTime.now();
-            final done =
+            final opened =
                 moment != null
-                    ? await openMoment(context, moment)
-                    : await openPractice(context, practice!);
+                    ? openMoment(context, moment)
+                    : openPractice(context, practice!);
+            final done = await opened;
             final last = ref.read(lastFinishedProvider);
             final mine =
                 last != null &&

@@ -327,8 +327,7 @@ List<String> ireneShownSuggestions(IreneConversation conversation) => [
 /// latest thing Irene said: what to tell her with the next message, and
 /// when to show the follow-up choices.
 IreneEntry? ireneStepBack(IreneConversation conversation) {
-  final last =
-      conversation.entries.where((e) => !e.deleted).lastOrNull;
+  final last = conversation.entries.where((e) => !e.deleted).lastOrNull;
   return last != null &&
           !last.isUser &&
           last.suggest != null &&
@@ -348,10 +347,26 @@ List<String> ireneFollowUps(String? outcome, {String? stepId}) {
     _ => 'I feel a little calmer',
   };
   return switch (outcome) {
-    'better' => [first, 'Better, but something is still on my mind', "I'd like to talk"],
-    'same' => ['Not much changed', 'Something else is bothering me', 'Can we try something different?'],
-    'worse' => ["It's still hard", 'I feel worse than before', "I'd like to talk about it"],
-    'left' => ["I couldn't finish it", "It wasn't helping", "Not now, let's just talk"],
+    'better' => [
+      first,
+      'Better, but something is still on my mind',
+      "I'd like to talk",
+    ],
+    'same' => [
+      'Not much changed',
+      'Something else is bothering me',
+      'Can we try something different?',
+    ],
+    'worse' => [
+      "It's still hard",
+      'I feel worse than before',
+      "I'd like to talk about it",
+    ],
+    'left' => [
+      "I couldn't finish it",
+      "It wasn't helping",
+      "Not now, let's just talk",
+    ],
     _ => [first, 'Not much changed', 'Something else is bothering me'],
   };
 }
