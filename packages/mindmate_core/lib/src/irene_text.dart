@@ -63,7 +63,7 @@ final _quoteCredit = RegExp(r'^\s*[—–―~-]+\s*(\S.{0,58})$');
 
 /// "Words that stand alone." — Name, on one line.
 final _tailCredit = RegExp(
-  r'^(.{12,}?[.!?…"”’])\s+[—–―]\s*([A-Z\u0900-\u097F~][^.!?:;]{1,40})$',
+  r'^(.{12,}?[.!?…"”’])\s+[—–―]\s*([A-Z\u0900-\u097F~][^!?:;]{1,40})$',
 );
 
 /// A paragraph that is one quotation in quotation marks.
