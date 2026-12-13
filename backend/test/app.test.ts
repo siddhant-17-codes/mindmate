@@ -252,3 +252,33 @@ describe('a journal page as context', () => {
     expect(JSON.stringify(await res.json())).toContain(msg);
   });
 });
+
+describe('how Irene is told to write', () => {
+  test('the prompt names Irene, asks for plain text and for the user\'s own language', async () => {
+    const { SYSTEM_PROMPT } = await import('../src/companion/prompt');
+    expect(SYSTEM_PROMPT).toContain('You are Irene');
+    expect(SYSTEM_PROMPT).toMatch(/No markdown/);
+    expect(SYSTEM_PROMPT).toMatch(/Never switch language/);
+  });
+
+  const returning = (hours: unknown) => ({ messages: [{ role: 'user', text: 'hi again' }], context: { returningHours: hours } });
+
+  test('a return after a gap is passed to the model', async () => {
+    let system = '';
+    const model = {
+      async *stream(s: string) {
+        system = s;
+        yield { model: 'm', delta: 'ok' };
+      },
+    };
+    await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', returning(9)));
+    expect(system).toContain('coming back to this conversation after about 9 hours');
+    await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', returning(72)));
+    expect(system).toContain('about 3 days');
+  });
+
+  test.each([[0], [2.5], ['9'], [24 * 366]])('rejects returningHours %s', async (hours) => {
+    const res = await makeApp().app.fetch(post('/v1/chat', returning(hours)));
+    expect(res.status).toBe(400);
+  });
+});

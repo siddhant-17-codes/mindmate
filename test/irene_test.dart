@@ -7,8 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
 import 'package:mindmate/features/checkin/checkin_store.dart';
+import 'package:mindmate/features/today/today_page.dart' show firstNameProvider;
 import 'package:mindmate/features/irene/about_irene_sheet.dart';
 import 'package:mindmate/features/irene/irene_chat.dart';
+import 'package:mindmate/features/irene/irene_history_store.dart';
 import 'package:mindmate/features/irene/irene_page.dart';
 import 'package:mindmate/features/irene/irene_settings.dart';
 import 'package:mindmate/services/api/companion_api.dart';
@@ -24,16 +26,19 @@ class FakeApi extends CompanionApi {
   final sent = <List<ChatTurn>>[];
   final summaries = <String?>[];
   final pages = <Map<String, String>?>[];
+  final returning = <int?>[];
 
   @override
   Stream<CompanionEvent> chat(
     List<ChatTurn> turns, {
     String? summary,
     Map<String, String>? page,
+    int? returningHours,
   }) {
     sent.add(List.of(turns));
     summaries.add(summary);
     pages.add(page);
+    returning.add(returningHours);
     final script = scripts.isEmpty ? <CompanionEvent>[] : scripts.removeAt(0);
     if (script.isEmpty) return Stream.error(const SocketException('offline'));
     return Stream.fromIterable(script);
@@ -77,18 +82,27 @@ class _Checkins implements CheckinStore {
   Future<void> save(Checkin checkin, {required bool isNew}) async {}
 }
 
+/// Fixed at 8:30 pm so greetings and starters do not depend on the hour
+/// the tests run.
+DateTime fixedNow = DateTime(2026, 12, 13, 20, 30);
+
 IreneChat chatWith(
   FakeApi api, {
   IreneTopic? topic,
   String? summary,
   SteadyBank? bank,
-}) => IreneChat(
-  api: api,
-  rules: Future.value(loadRules()),
-  bank: Future.value(bank ?? loadBank()),
-  topic: topic,
-  summary: () => summary,
-);
+  IreneHistory? history,
+}) {
+  final h = history ?? IreneHistory(MemoryIreneHistoryStore(), clock: () => fixedNow);
+  return IreneChat(
+    api: api,
+    rules: Future.value(loadRules()),
+    bank: Future.value(bank ?? loadBank()),
+    history: h,
+    conversation: h.open(topicTitle: topic?.title, topicText: topic?.text),
+    summary: () => summary,
+  );
+}
 
 const ok = [
   RiskEvent(RiskLevel.none, null),
@@ -100,6 +114,7 @@ const ok = [
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(resetIreneHistories);
 
   group('a reply always comes', () {
     test('streams deltas into one reply', () async {
@@ -154,10 +169,13 @@ void main() {
     });
 
     test('even without the bundled replies there is an answer', () async {
+      final h = IreneHistory(MemoryIreneHistoryStore());
       final c = IreneChat(
         api: FakeApi([[]]),
         rules: Future.value(null),
         bank: Future.value(null),
+        history: h,
+        conversation: h.open(),
       );
       await c.send('hello');
       expect(c.messages[1].text, IreneChat.lastResort);
@@ -263,7 +281,49 @@ void main() {
     });
   });
 
+  group('history', () {
+    test('messages are kept and a reopened chat carries on', () async {
+      final store = MemoryIreneHistoryStore();
+      final h = IreneHistory(store, clock: () => fixedNow);
+      final api = FakeApi([ok, ok]);
+      await chatWith(api, history: h).send('first');
+      await h.settled();
+
+      final again = IreneHistory(store, clock: () => fixedNow);
+      await again.load();
+      final c = chatWith(api, history: again);
+      expect(c.messages.map((m) => m.text), ['first', 'I hear you.']);
+      await c.send('second');
+      expect(api.sent.last.map((t) => t.text), [
+        'first',
+        'I hear you.',
+        'second',
+      ]);
+      expect(store.mirrored, hasLength(4));
+    });
+
+    test('a return after hours is told to Irene; old turns are not sent', () async {
+      var now = fixedNow;
+      final h = IreneHistory(MemoryIreneHistoryStore(), clock: () => now);
+      final api = FakeApi([ok, ok]);
+      await chatWith(api, history: h).send('yesterday morning');
+      now = now.add(const Duration(hours: 40));
+      await chatWith(api, history: h).send('back again');
+      expect(api.returning, [null, 40]);
+      expect(api.sent.last.map((t) => t.text), ['back again']);
+    });
+
+    test('a crisis in the last day keeps the helpline when reopened', () async {
+      final h = IreneHistory(MemoryIreneHistoryStore(), clock: () => fixedNow);
+      await chatWith(FakeApi([[]]), history: h).send('I want to end my life');
+      expect(chatWith(FakeApi([]), history: h).crisis, isTrue);
+    });
+  });
+
   group('screens', () {
+    late MemoryIreneHistoryStore store;
+    setUp(() => store = MemoryIreneHistoryStore());
+
     Future<_Settings> pump(
       WidgetTester tester, {
       List<List<CompanionEvent>> scripts = const [],
@@ -277,7 +337,10 @@ void main() {
         ProviderScope(
           overrides: [
             companionApiProvider.overrideWithValue(() => api),
-            chatSaverProvider.overrideWithValue(() => const NoChatSaver()),
+            ireneUidProvider.overrideWith((_) => Stream.value('tester')),
+            ireneHistoryStoreProvider.overrideWithValue((_) => store),
+            ireneClockProvider.overrideWithValue(() => fixedNow),
+            firstNameProvider.overrideWith((_) => Stream.value('Siddhant')),
             safetyRulesProvider.overrideWith((_) async => loadRules()),
             steadyBankProvider.overrideWith((_) async => loadBank()),
             ireneSettingsStoreProvider.overrideWithValue(settings),
@@ -296,9 +359,10 @@ void main() {
     ) async {
       await pump(tester);
       expect(find.byKey(const Key('irene-intro')), findsOneWidget);
-      expect(find.text("Hi, I'm Irene."), findsOneWidget);
+      expect(find.text('Good evening, Siddhant.'), findsOneWidget);
+      expect(find.text("What's on your mind this evening?"), findsOneWidget);
       expect(find.text('AI companion, not a person'), findsOneWidget);
-      expect(find.byKey(const Key('irene-starter-0')), findsOneWidget);
+      expect(find.text('I had a rough day'), findsOneWidget);
     });
 
     testWidgets('a starter sends a message and the reply appears', (
@@ -358,14 +422,18 @@ void main() {
           ),
         ],
       );
+      await tester.tap(find.byKey(const Key('irene-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('irene-about')));
       await tester.pumpAndSettle();
       expect(find.text('An AI, not a person'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
       expect(find.textContaining('team'), findsNothing);
       expect(find.textContaining('2 check-ins in the last 7 days'), findsOneWidget);
       await tester.tap(find.byKey(const Key('irene-sees-pattern')));
       await tester.pumpAndSettle();
       expect(settings.value, isTrue);
+      expect(find.text('On'), findsOneWidget);
       expect(find.textContaining('Irene gets exactly this'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('irene-about-close')));
       await tester.pumpAndSettle();
@@ -382,6 +450,91 @@ void main() {
       expect(find.byKey(const Key('irene-topic')), findsOneWidget);
       expect(find.textContaining('Unsent letter'), findsOneWidget);
       expect(find.text('What would you like to say about it?'), findsOneWidget);
+    });
+
+    testWidgets('the chat is there when Irene is opened again', (tester) async {
+      await pump(tester, scripts: [ok]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester);
+      expect(find.text('I had a rough day'), findsOneWidget);
+      expect(find.text('I hear you.'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.byKey(const Key('irene-intro')), findsNothing);
+    });
+
+    testWidgets('start fresh, then find the earlier chat in Past chats', (
+      tester,
+    ) async {
+      await pump(tester, scripts: [ok]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-start-fresh')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('irene-intro')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('irene-past')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('irene-past-0')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('irene-past-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('I hear you.'), findsOneWidget);
+    });
+
+    testWidgets('a past chat can be deleted', (tester) async {
+      await pump(tester, scripts: [ok]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-start-fresh')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-past')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Delete this chat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-confirm-delete')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('irene-past-empty')), findsOneWidget);
+      expect(store.forgotten, hasLength(1));
+    });
+
+    testWidgets('delete all chats from About Irene', (tester) async {
+      await pump(tester, scripts: [ok]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-about')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('irene-delete-all')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-delete-all')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-confirm-delete')));
+      await tester.pumpAndSettle();
+      expect(store.forgotten, hasLength(1));
+    });
+
+    testWidgets('markdown marks in a reply are not shown', (tester) async {
+      await pump(
+        tester,
+        scripts: [
+          [
+            const DeltaEvent('Here is one: **"You are enough."**\n- *breathe*'),
+            const DoneEvent(RiskLevel.none),
+          ],
+        ],
+      );
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('**'), findsNothing);
+      expect(find.textContaining('*breathe*'), findsNothing);
+      expect(find.text('Here is one: "You are enough."'), findsOneWidget);
+      expect(find.text('•'), findsOneWidget);
     });
   });
 }

@@ -1,0 +1,384 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:mindmate_core/mindmate_core.dart';
+
+import '../../app/theme/mm_colors.dart';
+import '../../ui/irene_moon.dart';
+import 'irene_chat.dart';
+
+/// Irene's moon, breathing slowly while she is writing.
+class BreathingMoon extends StatefulWidget {
+  const BreathingMoon({super.key, required this.size, this.active = false});
+
+  final double size;
+  final bool active;
+
+  @override
+  State<BreathingMoon> createState() => _BreathingMoonState();
+}
+
+class _BreathingMoonState extends State<BreathingMoon>
+    with SingleTickerProviderStateMixin {
+  late final _t = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _t.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(BreathingMoon old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !_t.isAnimating) {
+      _t.repeat(reverse: true);
+    } else if (!widget.active && _t.isAnimating) {
+      _t.animateTo(0, duration: const Duration(milliseconds: 400));
+    }
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _t,
+      builder: (_, child) {
+        final v = Curves.easeInOut.transform(_t.value);
+        return Transform.scale(scale: 1 + 0.07 * v, child: child);
+      },
+      child: IreneMoon(size: widget.size, listening: widget.active),
+    );
+  }
+}
+
+/// The label between days: Today, Yesterday, Friday, Tue, 1 Dec.
+class DayDivider extends StatelessWidget {
+  const DayDivider({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        children: [
+          Expanded(child: Divider(color: c.line, height: 1)),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: c.surface2,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: c.line),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.3,
+                color: c.muted,
+              ),
+            ),
+          ),
+          Expanded(child: Divider(color: c.line, height: 1)),
+        ],
+      ),
+    );
+  }
+}
+
+/// One message. Tap shows its time; a long press copies it.
+class IreneBubble extends StatefulWidget {
+  const IreneBubble({
+    super.key,
+    required this.message,
+    required this.showAvatar,
+    required this.tight,
+  });
+
+  final IreneMessage message;
+
+  /// Irene's moon beside the last of her messages in a row.
+  final bool showAvatar;
+
+  /// Less space above, when the same person wrote just before.
+  final bool tight;
+
+  @override
+  State<IreneBubble> createState() => _IreneBubbleState();
+}
+
+class _IreneBubbleState extends State<IreneBubble> {
+  bool _showTime = false;
+
+  Future<void> _copy() async {
+    final m = widget.message;
+    if (m.text.trim().isEmpty) return;
+    await Clipboard.setData(
+      ClipboardData(text: m.isUser ? m.text : ireneTextPlain(m.text)),
+    );
+    HapticFeedback.selectionClick();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Copied'),
+          duration: Duration(milliseconds: 1400),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final m = widget.message;
+    final user = m.isUser;
+    final waiting = !m.done && m.text.trim().isEmpty;
+    final width = MediaQuery.sizeOf(context).width;
+    const r = Radius.circular(20);
+    const tail = Radius.circular(6);
+
+    final bubble = GestureDetector(
+      onTap: () => setState(() => _showTime = !_showTime),
+      onLongPress: _copy,
+      child: Container(
+        constraints: BoxConstraints(maxWidth: width * (user ? 0.76 : 0.78)),
+        padding: EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: waiting ? 14 : 11,
+        ),
+        decoration: BoxDecoration(
+          color: user ? c.button : c.surface,
+          border: user || c.shadow.isNotEmpty ? null : Border.all(color: c.line),
+          boxShadow: user ? null : _soft(c),
+          borderRadius: BorderRadius.only(
+            topLeft: r,
+            topRight: r,
+            bottomLeft: user || !widget.showAvatar ? r : tail,
+            bottomRight: user ? tail : r,
+          ),
+        ),
+        child:
+            waiting
+                ? const _Typing(key: Key('irene-typing'))
+                : user
+                ? Text(
+                  m.text,
+                  style: TextStyle(
+                    color: c.onButton,
+                    fontSize: 15,
+                    height: 1.42,
+                  ),
+                )
+                : IreneRichText(text: m.text),
+      ),
+    );
+
+    final time = AnimatedSize(
+      duration: const Duration(milliseconds: 180),
+      child:
+          _showTime
+              ? Padding(
+                padding: EdgeInsets.only(
+                  top: 4,
+                  left: user ? 0 : 40,
+                  right: user ? 4 : 0,
+                ),
+                child: Text(
+                  ireneClock(m.at),
+                  style: TextStyle(fontSize: 11, color: c.faint),
+                ),
+              )
+              : const SizedBox(width: double.infinity),
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(top: widget.tight ? 3 : 12),
+      child: Column(
+        crossAxisAlignment:
+            user ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          if (user)
+            bubble
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                SizedBox(
+                  width: 32,
+                  child:
+                      widget.showAvatar
+                          ? const IreneMoon(size: 28)
+                          : const SizedBox.shrink(),
+                ),
+                const SizedBox(width: 8),
+                Flexible(child: bubble),
+              ],
+            ),
+          time,
+        ],
+      ),
+    );
+  }
+
+  static List<BoxShadow>? _soft(MmColors c) =>
+      c.shadow.isEmpty
+          ? null
+          : const [
+            BoxShadow(
+              color: Color(0x141C1D45),
+              blurRadius: 14,
+              offset: Offset(0, 4),
+            ),
+          ];
+}
+
+/// A reply from Irene, cleaned of markdown marks and laid out as
+/// paragraphs, list items and quotes.
+class IreneRichText extends StatelessWidget {
+  const IreneRichText({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final base = TextStyle(color: c.text, fontSize: 15, height: 1.45);
+    final blocks = ireneBlocks(text);
+    if (blocks.isEmpty) return Text('', style: base);
+
+    InlineSpan spans(IreneBlock b, TextStyle style) => TextSpan(
+      style: style,
+      children: [
+        for (final s in b.spans)
+          TextSpan(
+            text: s.text,
+            style: TextStyle(
+              fontWeight: s.bold ? FontWeight.w700 : null,
+              fontStyle: s.italic ? FontStyle.italic : null,
+            ),
+          ),
+      ],
+    );
+
+    final children = <Widget>[];
+    for (var i = 0; i < blocks.length; i++) {
+      final b = blocks[i];
+      final gap = i == 0
+          ? 0.0
+          : (b.kind == IreneBlockKind.bullet ||
+                  b.kind == IreneBlockKind.numbered) &&
+              (blocks[i - 1].kind == b.kind)
+          ? 4.0
+          : 9.0;
+      final Widget child = switch (b.kind) {
+        IreneBlockKind.paragraph => Text.rich(spans(b, base)),
+        IreneBlockKind.bullet || IreneBlockKind.numbered => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: b.kind == IreneBlockKind.bullet ? 16 : 22,
+              child: Text(
+                b.kind == IreneBlockKind.bullet ? '•' : b.marker!,
+                style: base.copyWith(
+                  color: c.moonLit,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Expanded(child: Text.rich(spans(b, base))),
+          ],
+        ),
+        IreneBlockKind.quote => Container(
+          padding: const EdgeInsets.fromLTRB(12, 2, 4, 2),
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: c.accent, width: 3)),
+          ),
+          child: Text.rich(
+            spans(
+              b,
+              base.copyWith(fontStyle: FontStyle.italic, color: c.text),
+            ),
+          ),
+        ),
+      };
+      children.add(Padding(padding: EdgeInsets.only(top: gap), child: child));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    );
+  }
+}
+
+/// Three soft dots while Irene is answering.
+class _Typing extends StatefulWidget {
+  const _Typing({super.key});
+
+  @override
+  State<_Typing> createState() => _TypingState();
+}
+
+class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
+  late final _t = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return SizedBox(
+      width: 38,
+      height: 10,
+      child: AnimatedBuilder(
+        animation: _t,
+        builder:
+            (_, _) => Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Transform.translate(
+                    offset: Offset(
+                      0,
+                      -2.5 * _pulse((_t.value - i * 0.16) % 1),
+                    ),
+                    child: Opacity(
+                      opacity: 0.4 + 0.6 * _pulse((_t.value - i * 0.16) % 1),
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: c.moonLit,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+      ),
+    );
+  }
+
+  static double _pulse(double x) => x < 0.5 ? x * 2 : (1 - x) * 2;
+}

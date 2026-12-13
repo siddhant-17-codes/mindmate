@@ -40,11 +40,14 @@ class CompanionApi {
   static const _idleTimeout = Duration(seconds: 45);
 
   /// [summary] is the check-in summary the person allowed Irene to see;
-  /// [page] is one journal page they chose to talk about (`title`, `text`).
+  /// [page] is one journal page they chose to talk about (`title`, `text`);
+  /// [returningHours] is set when they come back to the conversation after
+  /// a gap.
   Stream<CompanionEvent> chat(
     List<ChatTurn> turns, {
     String? summary,
     Map<String, String>? page,
+    int? returningHours,
   }) async* {
     final user = _auth.currentUser;
     if (user == null) {
@@ -53,10 +56,13 @@ class CompanionApi {
     }
     final body = jsonEncode({
       'messages': turns.map((t) => t.toJson()).toList(),
-      if ((summary != null && summary.isNotEmpty) || page != null)
+      if ((summary != null && summary.isNotEmpty) ||
+          page != null ||
+          returningHours != null)
         'context': {
           if (summary != null && summary.isNotEmpty) 'summary': summary,
           if (page != null) 'page': page,
+          if (returningHours != null) 'returningHours': returningHours,
         },
     });
 

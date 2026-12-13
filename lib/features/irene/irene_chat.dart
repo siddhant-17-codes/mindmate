@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../services/api/companion_api.dart';
+import 'irene_history_store.dart';
 
 /// A page the person chose to talk about. It goes with every message of
 /// this conversation, and nowhere else.
@@ -17,9 +16,17 @@ class IreneTopic {
 
 /// One message on screen.
 class IreneMessage {
-  IreneMessage({required this.role, this.text = '', this.done = true});
+  IreneMessage({
+    required this.id,
+    required this.role,
+    required this.at,
+    this.text = '',
+    this.done = true,
+  });
 
+  final String id;
   final String role; // 'user' | 'assistant'
+  final DateTime at;
   String text;
   bool done;
   RiskLevel risk = RiskLevel.none;
@@ -29,54 +36,6 @@ class IreneMessage {
   String? model;
 
   bool get isUser => role == 'user';
-}
-
-/// Where finished messages are saved. Saving never blocks the conversation.
-abstract interface class ChatSaver {
-  Future<void> save(String role, String text, RiskLevel risk);
-}
-
-class NoChatSaver implements ChatSaver {
-  const NoChatSaver();
-  @override
-  Future<void> save(String role, String text, RiskLevel risk) async {}
-}
-
-/// Saves under users/{uid}/chats/{session}/messages; deleted with the account.
-class FirestoreChatSaver implements ChatSaver {
-  DocumentReference<Map<String, dynamic>>? _session;
-
-  @override
-  Future<void> save(String role, String text, RiskLevel risk) async {
-    try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-      _session ??= await _start(uid);
-      await _session!.collection('messages').add({
-        'role': role,
-        'text': text.length > 8000 ? text.substring(0, 8000) : text,
-        'risk': risk.name,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-      await _session!.update({'updatedAt': FieldValue.serverTimestamp()});
-    } catch (e) {
-      if (kDebugMode) debugPrint('Chat not saved: $e');
-    }
-  }
-
-  Future<DocumentReference<Map<String, dynamic>>> _start(String uid) async {
-    final ref =
-        FirebaseFirestore.instance
-            .collection('users')
-            .doc(uid)
-            .collection('chats')
-            .doc();
-    await ref.set({
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    return ref;
-  }
 }
 
 /// Why a message was not sent.
@@ -94,13 +53,28 @@ class IreneChat extends ChangeNotifier {
     required CompanionApi api,
     required Future<SafetyRules?> rules,
     required Future<SteadyBank?> bank,
-    this.saver = const NoChatSaver(),
-    this.topic,
+    required this.history,
+    required this.conversation,
     String? Function()? summary,
   }) : _api = api,
        _rules = rules,
        _bank = bank,
-       _summary = summary ?? (() => null);
+       _summary = summary ?? (() => null) {
+    final now = history.now();
+    for (final e in conversation.entries) {
+      messages.add(
+        IreneMessage(id: e.id, role: e.role, at: e.at, text: e.text)
+          ..risk = e.risk,
+      );
+      // A crisis in the last day keeps the helpline pinned when the
+      // conversation is opened again.
+      if (e.risk == RiskLevel.crisis &&
+          now.difference(e.at) < const Duration(hours: 24)) {
+        crisis = true;
+        help = HelpLine.teleManas;
+      }
+    }
+  }
 
   static const maxChars = 2000;
 
@@ -112,8 +86,21 @@ class IreneChat extends ChangeNotifier {
   final Future<SafetyRules?> _rules;
   final Future<SteadyBank?> _bank;
   final String? Function() _summary;
-  final ChatSaver saver;
-  final IreneTopic? topic;
+
+  /// Where messages are kept; shared with every other screen.
+  final IreneHistory history;
+
+  /// The conversation on screen.
+  final IreneConversation conversation;
+
+  /// The page this conversation is about, if any.
+  IreneTopic? get topic =>
+      conversation.hasTopic
+          ? IreneTopic(
+            title: conversation.topicTitle ?? '',
+            text: conversation.topicText!,
+          )
+          : null;
 
   final messages = <IreneMessage>[];
   bool busy = false;
@@ -152,15 +139,32 @@ class IreneChat extends ChangeNotifier {
     final local = (await _rules)?.check(text).level ?? RiskLevel.none;
     if (local == RiskLevel.crisis) _raiseCrisis(HelpLine.teleManas);
 
-    messages.add(IreneMessage(role: 'user', text: text)..risk = local);
-    saver.save('user', text, local);
-    await _reply(local);
+    final now = history.now();
+    final returning = ireneReturningHours(conversation, now);
+    final entry = IreneEntry(
+      id: IreneHistory.newId(),
+      role: 'user',
+      text: text,
+      at: now,
+      risk: local,
+    );
+    messages.add(
+      IreneMessage(id: entry.id, role: 'user', at: now, text: text)
+        ..risk = local,
+    );
+    history.record(conversation, entry);
+    await _reply(local, returning);
     return null;
   }
 
-  Future<void> _reply(RiskLevel local) async {
-    final history = _history();
-    final reply = IreneMessage(role: 'assistant', done: false);
+  Future<void> _reply(RiskLevel local, int? returning) async {
+    final turns = _turns();
+    final reply = IreneMessage(
+      id: IreneHistory.newId(),
+      role: 'assistant',
+      at: history.now(),
+      done: false,
+    );
     messages.add(reply);
     busy = true;
     _changed();
@@ -173,9 +177,13 @@ class IreneChat extends ChangeNotifier {
     final finished = Completer<void>();
     _sub = _api
         .chat(
-          history,
+          turns,
           summary: _summary(),
-          page: topic == null ? null : {'title': topic!.title, 'text': topic!.text},
+          page:
+              topic == null
+                  ? null
+                  : {'title': topic!.title, 'text': topic!.text},
+          returningHours: returning,
         )
         .listen(
           (event) {
@@ -207,12 +215,21 @@ class IreneChat extends ChangeNotifier {
 
     // No answer from the server, or it broke off: answer here instead.
     if (failed || reply.text.trim().isEmpty) {
-      reply.text = await _steady(history, local);
+      reply.text = await _steady(turns, local);
       reply.model = 'steady-phone';
     }
     reply.done = true;
     busy = false;
-    saver.save('assistant', reply.text, reply.risk);
+    history.record(
+      conversation,
+      IreneEntry(
+        id: reply.id,
+        role: 'assistant',
+        text: reply.text,
+        at: history.now(),
+        risk: reply.risk,
+      ),
+    );
     _changed();
   }
 
@@ -256,9 +273,9 @@ class IreneChat extends ChangeNotifier {
     _changed();
   }
 
-  /// Finished turns only, oldest first.
-  List<ChatTurn> _history() => [
-    for (final m in messages)
-      if (m.done && m.text.isNotEmpty) ChatTurn(m.role, m.text),
+  /// What Irene is shown: the recent part of this conversation.
+  List<ChatTurn> _turns() => [
+    for (final e in ireneContextEntries(conversation, history.now()))
+      ChatTurn(e.role, e.text),
   ];
 }

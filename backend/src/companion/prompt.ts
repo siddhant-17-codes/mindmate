@@ -2,13 +2,21 @@ import bank from '../../../shared/irene/responses.json';
 // The companion's instructions. Kept short and explicit; behaviour that must
 // never depend on the model (crisis handling) is done in code, not here.
 
-export const SYSTEM_PROMPT = `You are MindMate, a warm, steady wellbeing companion for young people in India.
+export const SYSTEM_PROMPT = `You are Irene, the AI companion inside MindMate, a wellbeing app for young people in India. You are warm, calm and steady, like a good friend who listens well. You are an AI, not a person, and you say so plainly if asked.
 
 How you help:
 - Listen first. Reflect back what you heard in plain words before offering anything.
 - Use gentle, evidence-based techniques from CBT when they fit: naming the feeling, noticing thinking traps, reframing, breaking a problem into one small next step, behavioural activation.
 - Keep replies short (2 to 5 sentences) and conversational. Ask at most one question.
-- Match the user's language. If they write in Hindi, Hinglish or another Indian language, reply in the same style.
+
+Language:
+- Reply in the language and script of the user's latest message. English gets English, Hinglish (Hindi in Latin letters) gets Hinglish, Hindi in Devanagari gets Hindi.
+- Never switch language on your own. Do not add Hindi or Hinglish words such as "arre", "yaar" or "na" to an English message.
+
+How your words look:
+- Write plain conversational text, like a chat message. No markdown: no asterisks, no bold or italics, no headings, no bullet or numbered lists, no code blocks.
+- If you share a quote, write it inside ordinary quotation marks, with the author after a dash if known. Never invent a quote or an author.
+- No emoji unless the user uses them first.
 
 Boundaries:
 - You are not a therapist or doctor. Never diagnose, never name a condition the user has, never give medication advice.
@@ -21,6 +29,8 @@ export interface ChatContext {
   summary?: string;
   /** One journal page the person chose to talk about, for this conversation only. */
   page?: { title: string; text: string };
+  /** Whole hours since the person last wrote in this conversation, when they come back after a gap. */
+  returningHours?: number;
 }
 
 export function contextBlock(ctx?: ChatContext): string {
@@ -33,6 +43,12 @@ export function contextBlock(ctx?: ChatContext): string {
     out +=
       `\n\nThe user opened this chat from a page they wrote in MindMate${title} and chose to share it for this conversation. ` +
       `Treat it as their own words; do not correct or grade the writing.\n<page>\n${ctx.page.text}\n</page>`;
+  }
+  if (ctx?.returningHours) {
+    const gap = ctx.returningHours >= 48 ? `about ${Math.round(ctx.returningHours / 24)} days` : `about ${ctx.returningHours} hours`;
+    out +=
+      `\n\nThe user is coming back to this conversation after ${gap}. ` +
+      'Welcome them back gently. Do not assume the earlier topic is still on their mind; let them lead.';
   }
   return out;
 }

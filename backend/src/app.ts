@@ -304,7 +304,7 @@ export function parseChat(body: unknown): ParsedChat {
   if (last.role !== 'user') return { error: 'The last message must be from the user.' };
   if (last.text.length > LIMITS.messageChars) return { error: `Your message is limited to ${LIMITS.messageChars} characters.` };
   let context: ChatContext | undefined;
-  const ctx = (b.context ?? undefined) as { summary?: unknown; page?: unknown } | undefined;
+  const ctx = (b.context ?? undefined) as { summary?: unknown; page?: unknown; returningHours?: unknown } | undefined;
   if (ctx !== undefined && (typeof ctx !== 'object' || ctx === null)) return { error: '"context" must be an object.' };
   const summary = ctx?.summary;
   if (summary !== undefined) {
@@ -323,6 +323,13 @@ export function parseChat(body: unknown): ParsedChat {
       return { error: `"context.page.text" is limited to ${LIMITS.pageChars} characters.` };
     }
     context = { ...context, page: { title, text: page.text } };
+  }
+  const returning = ctx?.returningHours;
+  if (returning !== undefined) {
+    if (typeof returning !== 'number' || !Number.isInteger(returning) || returning < 1 || returning > 24 * 365) {
+      return { error: '"context.returningHours" must be a whole number of hours.' };
+    }
+    context = { ...context, returningHours: returning };
   }
   return { turns, context };
 }

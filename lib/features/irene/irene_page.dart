@@ -1,79 +1,176 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
 import '../../services/api/companion_api.dart';
-import '../../ui/irene_moon.dart';
 import '../../ui/mm_themed.dart';
+import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
+import '../today/today_page.dart' show firstNameProvider, greetingFor;
 import 'about_irene_sheet.dart';
+import 'irene_bubbles.dart';
 import 'irene_chat.dart';
+import 'irene_history_store.dart';
 import 'irene_settings.dart';
+import 'past_chats_sheet.dart';
 
 /// Makes the API client; tests swap in a scripted one.
 final companionApiProvider = Provider<CompanionApi Function()>(
   (ref) => CompanionApi.new,
 );
 
-/// Where messages are saved; tests use [NoChatSaver].
-final chatSaverProvider = Provider<ChatSaver Function()>(
-  (ref) => FirestoreChatSaver.new,
-);
-
-/// The conversation with Irene. Opened from the dock, from Today, or from a
-/// page in Write it down with that page as [topic].
-class IrenePage extends ConsumerStatefulWidget {
-  const IrenePage({super.key, this.topic});
+/// The conversation with Irene. The dock and Today open the ongoing one;
+/// a page in Write it down opens the one about that page ([topic]); Past
+/// chats opens one by [conversationId].
+class IrenePage extends ConsumerWidget {
+  const IrenePage({super.key, this.topic, this.conversationId});
 
   final IreneTopic? topic;
+  final String? conversationId;
 
   @override
-  ConsumerState<IrenePage> createState() => _IrenePageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final history = ref.watch(ireneHistoryProvider);
+    return MmThemed(
+      child: Builder(
+        builder: (context) {
+          final c = MmColors.of(context);
+          return history.when(
+            data:
+                (h) => _IreneChatView(
+                  history: h,
+                  topic: topic,
+                  conversationId: conversationId,
+                ),
+            loading:
+                () => Scaffold(
+                  backgroundColor: c.ground,
+                  body: const Center(child: CircularProgressIndicator()),
+                ),
+            error:
+                (_, _) => Scaffold(
+                  backgroundColor: c.ground,
+                  appBar: AppBar(backgroundColor: c.ground),
+                  body: Center(
+                    child: Text(
+                      'Irene could not open. Please try again.',
+                      style: TextStyle(color: c.muted),
+                    ),
+                  ),
+                ),
+          );
+        },
+      ),
+    );
+  }
 }
 
-class _IrenePageState extends ConsumerState<IrenePage> {
-  late final IreneChat _chat;
+class _IreneChatView extends ConsumerStatefulWidget {
+  const _IreneChatView({
+    required this.history,
+    this.topic,
+    this.conversationId,
+  });
+
+  final IreneHistory history;
+  final IreneTopic? topic;
+  final String? conversationId;
+
+  @override
+  ConsumerState<_IreneChatView> createState() => _IreneChatViewState();
+}
+
+class _IreneChatViewState extends ConsumerState<_IreneChatView> {
+  IreneChat? _chat;
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  final _focus = FocusNode();
+  bool _awayFromEnd = false;
+  int _seen = 0;
 
   @override
   void initState() {
     super.initState();
+    _open(id: widget.conversationId, topic: widget.topic);
+    _scroll.addListener(_onScroll);
+    _input.addListener(() => setState(() {}));
+    _focus.addListener(() => setState(() {}));
+  }
+
+  /// Shows a conversation: by id, about a page, or the ongoing one.
+  void _open({String? id, IreneTopic? topic}) {
+    final old = _chat;
+    final conversation = widget.history.open(
+      id: id,
+      topicTitle: topic?.title,
+      topicText: topic?.text,
+    );
     _chat = IreneChat(
       api: ref.read(companionApiProvider)(),
       rules: ref.read(safetyRulesProvider.future),
       bank: ref.read(steadyBankProvider.future),
-      saver: ref.read(chatSaverProvider)(),
-      topic: widget.topic,
+      history: widget.history,
+      conversation: conversation,
       summary: () => ref.read(ireneContextProvider),
-    )..addListener(_toBottom);
+    )..addListener(_onChat);
+    _seen = _chat!.messages.length;
+    old?.removeListener(_onChat);
+    old?.dispose();
+    _awayFromEnd = false;
+    _jumpToEnd();
   }
 
   @override
   void dispose() {
-    _chat.dispose();
+    _chat?.dispose();
     _input.dispose();
     _scroll.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  void _toBottom() {
+  IreneChat get chat => _chat!;
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    final away =
+        _scroll.position.maxScrollExtent - _scroll.position.pixels > 240;
+    if (away != _awayFromEnd) setState(() => _awayFromEnd = away);
+  }
+
+  /// Follows a reply as it streams in, unless the person scrolled up to read.
+  void _onChat() {
+    final grew = chat.messages.length != _seen;
+    _seen = chat.messages.length;
+    if (grew || !_awayFromEnd) _toEnd();
+  }
+
+  void _toEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
           _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
         );
       }
     });
   }
 
+  void _jumpToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
+    });
+  }
+
   Future<void> _send([String? text]) async {
     final raw = text ?? _input.text;
-    if (raw.trim().isEmpty || _chat.busy) return;
+    if (raw.trim().isEmpty || chat.busy) return;
     if (raw.trim().length > IreneChat.maxChars) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -82,8 +179,29 @@ class _IrenePageState extends ConsumerState<IrenePage> {
       );
       return;
     }
+    HapticFeedback.lightImpact();
     _input.clear();
-    await _chat.send(raw);
+    _awayFromEnd = false;
+    await chat.send(raw);
+  }
+
+  void _startFresh() {
+    if (chat.messages.isEmpty || chat.busy) return;
+    widget.history.startFresh();
+    setState(() => _open());
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Started fresh. Your earlier chat is in Past chats.'),
+        ),
+      );
+  }
+
+  Future<void> _pastChats() async {
+    final id = await showPastChats(context, openId: chat.conversation.id);
+    if (id == null || !mounted) return;
+    setState(() => _open(id: id));
   }
 
   @override
@@ -91,105 +209,331 @@ class _IrenePageState extends ConsumerState<IrenePage> {
     // Keep the bank and the context warm while the chat is open.
     ref.watch(steadyBankProvider);
     ref.watch(ireneContextProvider);
-    return MmThemed(
-      child: Builder(
-        builder: (context) {
-          final c = MmColors.of(context);
-          return Scaffold(
-            backgroundColor: c.ground,
-            appBar: _bar(context, c),
-            body: SafeArea(
-              top: false,
-              child: ListenableBuilder(
-                listenable: _chat,
-                builder: (context, _) => Column(
-                  children: [
-                    if (widget.topic != null) _TopicChip(topic: widget.topic!),
-                    if (_chat.crisis)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                        child: HelpCard(
-                          key: const Key('irene-help'),
-                          line: _chat.help ?? HelpLine.teleManas,
-                        ),
+    final c = MmColors.of(context);
+    return Scaffold(
+      backgroundColor: c.ground,
+      body: Stack(
+        children: [
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 260,
+            child: _Sky(),
+          ),
+          SafeArea(
+            child: ListenableBuilder(
+              listenable: chat,
+              builder:
+                  (context, _) => Column(
+                    children: [
+                      _Header(
+                        busy: chat.busy,
+                        onBack: () => Navigator.maybePop(context),
+                        onPast: _pastChats,
+                        onMenu: _menu,
                       ),
-                    Expanded(
-                      child: _chat.messages.isEmpty
-                          ? _Intro(
-                              onStarter: _send,
-                              hasTopic: widget.topic != null,
-                            )
-                          : ListView.builder(
-                              controller: _scroll,
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                12,
-                                16,
-                                12,
-                              ),
-                              itemCount: _chat.messages.length,
-                              itemBuilder: (_, i) =>
-                                  _Bubble(message: _chat.messages[i]),
-                            ),
-                    ),
-                    _Composer(
-                      controller: _input,
-                      busy: _chat.busy,
-                      onSend: _send,
-                    ),
-                  ],
-                ),
-              ),
+                      if (chat.topic != null) _TopicChip(topic: chat.topic!),
+                      if (chat.crisis)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+                          child: HelpCard(
+                            key: const Key('irene-help'),
+                            line: chat.help ?? HelpLine.teleManas,
+                          ),
+                        ),
+                      Expanded(
+                        child:
+                            chat.messages.isEmpty
+                                ? _Welcome(
+                                  onStarter: _send,
+                                  hasTopic: chat.topic != null,
+                                  now: widget.history.now(),
+                                )
+                                : Stack(
+                                  children: [
+                                    _messages(),
+                                    if (_awayFromEnd)
+                                      Positioned(
+                                        right: 16,
+                                        bottom: 10,
+                                        child: _JumpButton(
+                                          onTap: () {
+                                            _awayFromEnd = false;
+                                            _toEnd();
+                                          },
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                      ),
+                      _Composer(
+                        controller: _input,
+                        focus: _focus,
+                        busy: chat.busy,
+                        hint:
+                            chat.topic != null
+                                ? 'Write about your page'
+                                : 'Write to Irene',
+                        onSend: _send,
+                      ),
+                    ],
+                  ),
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
 
-  PreferredSizeWidget _bar(BuildContext context, MmColors c) {
-    return AppBar(
-      backgroundColor: c.ground,
-      surfaceTintColor: Colors.transparent,
-      foregroundColor: c.text,
-      elevation: 0,
-      titleSpacing: 0,
-      title: Row(
-        children: [
-          ListenableBuilder(
-            listenable: _chat,
-            builder: (_, _) => IreneMoon(size: 34, listening: _chat.busy),
+  Widget _messages() {
+    final items = <Widget>[];
+    final list = chat.messages;
+    final today = widget.history.now();
+    for (var i = 0; i < list.length; i++) {
+      final m = list[i];
+      final prev = i > 0 ? list[i - 1] : null;
+      final next = i + 1 < list.length ? list[i + 1] : null;
+      final newDay = prev == null || !ireneSameDay(prev.at, m.at);
+      if (newDay) {
+        items.add(
+          DayDivider(
+            key: ValueKey('day-${m.at.year}-${m.at.month}-${m.at.day}'),
+            label: ireneDayLabel(m.at, today),
           ),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Irene',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-              ),
-              Text(
-                'AI companion, not a person',
-                style: TextStyle(fontSize: 12, color: c.muted),
-              ),
-            ],
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          key: const Key('irene-about'),
-          tooltip: 'About Irene',
-          icon: const Icon(Icons.info_outline_rounded),
-          onPressed: () => showAboutIrene(context),
+        );
+      }
+      final tight =
+          !newDay &&
+          prev != null &&
+          prev.role == m.role &&
+          m.at.difference(prev.at) < const Duration(minutes: 3);
+      final lastOfRun =
+          next == null ||
+          next.role != m.role ||
+          !ireneSameDay(next.at, m.at);
+      items.add(
+        IreneBubble(
+          key: ValueKey(m.id),
+          message: m,
+          tight: tight,
+          showAvatar: !m.isUser && lastOfRun,
         ),
-        const SizedBox(width: 4),
-      ],
+      );
+    }
+    return ListView(
+      controller: _scroll,
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+      children: items,
+    );
+  }
+
+  Future<void> _menu() async {
+    final c = MmColors.of(context);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder:
+          (_) => MmThemed(
+            child: Builder(
+              builder:
+                  (context) => Container(
+                    decoration: BoxDecoration(
+                      color:
+                          Theme.of(context).bottomSheetTheme.backgroundColor ??
+                          c.surface,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _MenuItem(
+                              key: const Key('irene-start-fresh'),
+                              icon: Icons.add_comment_outlined,
+                              title: 'Start fresh',
+                              subtitle:
+                                  chat.messages.isEmpty
+                                      ? 'This chat is already empty'
+                                      : 'This chat moves to Past chats',
+                              enabled: chat.messages.isNotEmpty && !chat.busy,
+                              onTap: () => Navigator.pop(context, 'fresh'),
+                            ),
+                            _MenuItem(
+                              key: const Key('irene-menu-past'),
+                              icon: Icons.history_rounded,
+                              title: 'Past chats',
+                              subtitle: 'Read or carry on an earlier chat',
+                              onTap: () => Navigator.pop(context, 'past'),
+                            ),
+                            _MenuItem(
+                              key: const Key('irene-about'),
+                              icon: Icons.info_outline_rounded,
+                              title: 'About Irene',
+                              subtitle: 'How she works and what she sees',
+                              onTap: () => Navigator.pop(context, 'about'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+            ),
+          ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'fresh':
+        _startFresh();
+      case 'past':
+        await _pastChats();
+      case 'about':
+        await showAboutIrene(context);
+    }
+  }
+}
+
+/// The sky behind the top of the chat: the Moonrise gradient, with stars at
+/// night, fading into the page.
+class _Sky extends StatelessWidget {
+  const _Sky();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [c.skyTop, c.skyBottom, c.ground],
+          stops: const [0, 0.42, 1],
+        ),
+      ),
+      child: CustomPaint(painter: SkyPainter(c, night: c.shadow.isEmpty)),
     );
   }
 }
 
-/// The page this conversation is about, shown under the bar.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.busy,
+    required this.onBack,
+    required this.onPast,
+    required this.onMenu,
+  });
+
+  final bool busy;
+  final VoidCallback onBack;
+  final VoidCallback onPast;
+  final VoidCallback onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Back',
+            onPressed: onBack,
+            icon: Icon(Icons.arrow_back_rounded, color: c.text),
+          ),
+          BreathingMoon(size: 42, active: busy),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Irene',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    color: c.text,
+                  ),
+                ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: Text(
+                    busy ? 'Writing…' : 'AI companion, not a person',
+                    key: ValueKey(busy),
+                    style: TextStyle(fontSize: 12, color: c.muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: const Key('irene-past'),
+            tooltip: 'Past chats',
+            onPressed: onPast,
+            icon: Icon(Icons.history_rounded, color: c.text),
+          ),
+          IconButton(
+            key: const Key('irene-menu'),
+            tooltip: 'More',
+            onPressed: onMenu,
+            icon: Icon(Icons.more_vert_rounded, color: c.text),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuItem extends StatelessWidget {
+  const _MenuItem({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.enabled = true,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: ListTile(
+        enabled: enabled,
+        onTap: onTap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: c.surface2,
+            shape: BoxShape.circle,
+            border: Border.all(color: c.line),
+          ),
+          child: Icon(icon, size: 19, color: c.moonLit),
+        ),
+        title: Text(
+          title,
+          style: TextStyle(fontWeight: FontWeight.w700, color: c.text),
+        ),
+        subtitle: Text(subtitle, style: TextStyle(color: c.muted)),
+      ),
+    );
+  }
+}
+
+/// The page this conversation is about, shown under the header.
 class _TopicChip extends StatelessWidget {
   const _TopicChip({required this.topic});
 
@@ -202,7 +546,7 @@ class _TopicChip extends StatelessWidget {
     final label = topic.title.trim().isNotEmpty ? topic.title.trim() : first;
     return Container(
       key: const Key('irene-topic'),
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: c.surface,
@@ -225,9 +569,10 @@ class _TopicChip extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
+                    color: c.text,
                   ),
                 ),
               ],
@@ -239,266 +584,290 @@ class _TopicChip extends StatelessWidget {
   }
 }
 
-/// The empty chat: who Irene is, in a calm card, and a few ways to begin.
-class _Intro extends StatelessWidget {
-  const _Intro({required this.onStarter, required this.hasTopic});
+/// Ways to begin, chosen for the time of day.
+List<String> ireneStarters(DateTime now) {
+  final h = now.hour;
+  if (h >= 5 && h < 12) {
+    return [
+      'I woke up feeling low',
+      "I'm anxious about today",
+      'Help me plan a calm day',
+    ];
+  }
+  if (h >= 12 && h < 17) {
+    return [
+      "I'm stressed about exams",
+      'I need a short break',
+      'Something is bothering me',
+    ];
+  }
+  if (h >= 17 && h < 22) {
+    return [
+      'I had a rough day',
+      'I want to talk about my day',
+      "I'm feeling lonely",
+    ];
+  }
+  return [
+    "I can't sleep",
+    "My mind won't stop racing",
+    'I just need someone to talk to',
+  ];
+}
+
+/// What to ask, for the time of day.
+String ireneOpening(DateTime now) {
+  final h = now.hour;
+  if (h >= 22 || h < 5) return "Can't switch off? I'm here.";
+  if (h >= 17) return "What's on your mind this evening?";
+  if (h >= 12) return 'How is your day going?';
+  return 'How are you starting the day?';
+}
+
+/// An empty conversation: Irene, a greeting, and a few ways to begin.
+class _Welcome extends ConsumerWidget {
+  const _Welcome({
+    required this.onStarter,
+    required this.hasTopic,
+    required this.now,
+  });
 
   final Future<void> Function([String?]) onStarter;
   final bool hasTopic;
-
-  static const starters = [
-    'I had a rough day',
-    "I can't sleep",
-    "I'm stressed about exams",
-  ];
+  final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = MmColors.of(context);
+    final name = ref.watch(firstNameProvider).valueOrNull;
+    final starters = ireneStarters(now);
+    final title =
+        hasTopic
+            ? 'What would you like to say about it?'
+            : name == null
+            ? '${greetingFor(now)}.'
+            : '${greetingFor(now)}, $name.';
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+      key: const Key('irene-intro'),
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
       children: [
-        Container(
-          key: const Key('irene-intro'),
-          padding: const EdgeInsets.fromLTRB(18, 20, 18, 14),
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(22),
-            border: c.shadow.isEmpty ? Border.all(color: c.line) : null,
-            boxShadow: c.shadow,
+        const Center(child: BreathingMoon(size: 104, active: true)),
+        const SizedBox(height: 18),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontSize: 26,
+            height: 1.2,
           ),
-          child: Column(
-            children: [
-              const IreneMoon(size: 64, listening: true),
-              const SizedBox(height: 12),
-              Text(
-                hasTopic ? 'What would you like to say about it?' : "Hi, I'm Irene.",
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                hasTopic
-                    ? 'I will read your page as we talk. Nothing else from '
-                          'Write it down is shared.'
-                    : 'I listen, help you make sense of things and suggest '
-                          "small steps. I'm an AI, not a therapist.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: c.muted, fontSize: 13.5, height: 1.45),
-              ),
-              const SizedBox(height: 6),
-              TextButton.icon(
-                key: const Key('irene-intro-about'),
-                onPressed: () => showAboutIrene(context),
-                icon: const Icon(Icons.info_outline_rounded, size: 18),
-                label: const Text('How Irene works'),
-              ),
-            ],
-          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          hasTopic
+              ? 'I will read your page as we talk. Nothing else from Write it '
+                  'down is shared.'
+              : ireneOpening(now),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: c.muted, fontSize: 15, height: 1.45),
         ),
         if (!hasTopic) ...[
-          const SizedBox(height: 18),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var i = 0; i < starters.length; i++)
-                ActionChip(
-                  key: Key('irene-starter-$i'),
-                  label: Text(starters[i]),
-                  onPressed: () => onStarter(starters[i]),
-                  backgroundColor: c.surface2,
-                  side: BorderSide(color: c.line),
-                  shape: const StadiumBorder(),
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
-
-  final IreneMessage message;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = MmColors.of(context);
-    final user = message.isUser;
-    final waiting = !message.done && message.text.isEmpty;
-    final bubble = Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * (user ? 0.78 : 0.74),
-      ),
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: user ? c.button : c.surface,
-        border: user ? null : Border.all(color: c.line),
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(18),
-          topRight: const Radius.circular(18),
-          bottomLeft: Radius.circular(user ? 18 : 6),
-          bottomRight: Radius.circular(user ? 6 : 18),
-        ),
-      ),
-      child: waiting
-          ? const _Typing(key: Key('irene-typing'))
-          : SelectableText(
-              message.text,
-              style: TextStyle(
-                color: user ? c.onButton : c.text,
-                fontSize: 15,
-                height: 1.45,
+          const SizedBox(height: 26),
+          for (var i = 0; i < starters.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _Starter(
+                key: Key('irene-starter-$i'),
+                text: starters[i],
+                onTap: () => onStarter(starters[i]),
               ),
             ),
-    );
-    if (user) {
-      return Align(alignment: Alignment.centerRight, child: bubble);
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(bottom: 6, right: 8),
-          child: IreneMoon(size: 26),
+        ],
+        const SizedBox(height: 14),
+        Center(
+          child: TextButton.icon(
+            key: const Key('irene-intro-about'),
+            onPressed: () => showAboutIrene(context),
+            icon: Icon(Icons.info_outline_rounded, size: 17, color: c.muted),
+            label: Text(
+              "I'm an AI, not a therapist. How I work",
+              style: TextStyle(color: c.muted, fontSize: 13),
+            ),
+          ),
         ),
-        Flexible(child: bubble),
       ],
     );
   }
 }
 
-/// Three soft dots while Irene is answering.
-class _Typing extends StatefulWidget {
-  const _Typing({super.key});
+class _Starter extends StatelessWidget {
+  const _Starter({super.key, required this.text, required this.onTap});
 
-  @override
-  State<_Typing> createState() => _TypingState();
-}
-
-class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
-  late final _t = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _t.dispose();
-    super.dispose();
-  }
+  final String text;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    return SizedBox(
-      width: 40,
-      height: 20,
-      child: AnimatedBuilder(
-        animation: _t,
-        builder: (_, _) => Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (var i = 0; i < 3; i++)
-              Opacity(
-                opacity: 0.35 + 0.65 * _pulse((_t.value - i * 0.18) % 1),
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: c.muted,
-                    shape: BoxShape.circle,
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: c.shadow.isEmpty ? BorderSide(color: c.line) : BorderSide.none,
+      ),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            boxShadow:
+                c.shadow.isEmpty
+                    ? null
+                    : const [
+                      BoxShadow(
+                        color: Color(0x101C1D45),
+                        blurRadius: 12,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: c.text,
                   ),
                 ),
               ),
-          ],
+              Icon(Icons.arrow_forward_rounded, size: 18, color: c.moonLit),
+            ],
+          ),
         ),
       ),
     );
   }
+}
 
-  static double _pulse(double x) => x < 0.5 ? x * 2 : (1 - x) * 2;
+class _JumpButton extends StatelessWidget {
+  const _JumpButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return Material(
+      key: const Key('irene-jump'),
+      color: c.surface,
+      shape: CircleBorder(side: BorderSide(color: c.line)),
+      elevation: 3,
+      shadowColor: const Color(0x331C1D45),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Icon(Icons.arrow_downward_rounded, size: 20, color: c.text),
+        ),
+      ),
+    );
+  }
 }
 
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
+    required this.focus,
     required this.busy,
+    required this.hint,
     required this.onSend,
   });
 
   final TextEditingController controller;
+  final FocusNode focus;
   final bool busy;
+  final String hint;
   final Future<void> Function([String?]) onSend;
 
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 10, 10),
-      decoration: BoxDecoration(
-        color: c.ground,
-        border: Border(top: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: TextField(
-              key: const Key('irene-input'),
-              controller: controller,
-              minLines: 1,
-              maxLines: 5,
-              textCapitalization: TextCapitalization.sentences,
-              style: TextStyle(color: c.text, fontSize: 15),
-              decoration: InputDecoration(
-                hintText: 'Write to Irene',
-                hintStyle: TextStyle(color: c.faint),
-                filled: true,
-                fillColor: c.surface2,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: c.line),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: c.line),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: c.accent),
+    final ready = controller.text.trim().isNotEmpty && !busy;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 4, 5, 4),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: focus.hasFocus ? c.accent : c.line),
+          boxShadow:
+              c.shadow.isEmpty
+                  ? null
+                  : const [
+                    BoxShadow(
+                      color: Color(0x141C1D45),
+                      blurRadius: 18,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: TextField(
+                key: const Key('irene-input'),
+                controller: controller,
+                focusNode: focus,
+                minLines: 1,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
+                style: TextStyle(color: c.text, fontSize: 15, height: 1.4),
+                cursorColor: c.accent,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: TextStyle(color: c.faint),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox.square(
-            dimension: 46,
-            child: IconButton.filled(
-              key: const Key('irene-send'),
-              tooltip: 'Send',
-              onPressed: busy ? null : () => onSend(),
-              style: IconButton.styleFrom(
-                backgroundColor: c.button,
-                foregroundColor: c.onButton,
-                disabledBackgroundColor: c.surface2,
+            const SizedBox(width: 6),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 42,
+              height: 42,
+              margin: const EdgeInsets.only(bottom: 1),
+              decoration: BoxDecoration(
+                color: ready ? c.button : c.surface2,
+                shape: BoxShape.circle,
               ),
-              icon: const Icon(Icons.arrow_upward_rounded),
+              child: IconButton(
+                key: const Key('irene-send'),
+                tooltip: 'Send',
+                padding: EdgeInsets.zero,
+                onPressed: ready ? () => onSend() : null,
+                icon: Icon(
+                  Icons.arrow_upward_rounded,
+                  size: 21,
+                  color: ready ? c.onButton : c.faint,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

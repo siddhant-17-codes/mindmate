@@ -25,3 +25,5 @@ export 'src/moments.dart';
 export 'src/music.dart';
 export 'src/irene_steady.dart';
 export 'src/irene_context.dart';
+export 'src/irene_history.dart';
+export 'src/irene_text.dart';
