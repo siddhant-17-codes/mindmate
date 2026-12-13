@@ -19,7 +19,12 @@ FIREBASE_PROJECT_ID = "mindmate-application"
 # Tried in order; a model that is rate-limited, down or retired is skipped.
 # Confirm current model IDs in Google AI Studio before deploying.
 GEMINI_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
-DAILY_CHAT_LIMIT = "40"
+# Abuse ceiling per user per day. Past it replies come from steady mode; never an error.
+DAILY_CHAT_LIMIT = "400"
+# Per-user daily budget on each rung of the reply ladder; past it the next rung answers.
+GEMINI_DAILY_PER_USER = "80"
+WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+WORKERS_DAILY_PER_USER = "10"
 DAILY_SAFETY_LIMIT = "200"
 
 [observability]

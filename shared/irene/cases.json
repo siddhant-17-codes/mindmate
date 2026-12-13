@@ -1,0 +1,851 @@
+{
+ "note": "Expected steady-mode answers. Both the Worker and the phone must give exactly these.",
+ "cases": [
+  {
+   "text": "I have an exam tomorrow and I'm so stressed",
+   "situation": "exam_stress",
+   "lang": "en",
+   "reply": "Exams can make everything feel urgent at once. What part is weighing on you most right now, the time left or how much there is to cover?"
+  },
+  {
+   "text": "I failed my exam",
+   "situation": "exam_failed",
+   "lang": "en",
+   "reply": "I'm sorry, that result must hurt, especially after the effort you put in. How are you feeling about it right now?"
+  },
+  {
+   "text": "got very low marks in maths",
+   "situation": "exam_failed",
+   "lang": "en",
+   "reply": "A bad result can feel like it says something about you, but it is one result, not the whole story. What has been the hardest part of hearing it?"
+  },
+  {
+   "text": "I can't focus on studies at all",
+   "situation": "cant_focus",
+   "lang": "en",
+   "reply": "Not being able to focus is frustrating, especially when you want to. What usually pulls your attention away?"
+  },
+  {
+   "text": "padhai mein mann nahi lagta",
+   "situation": "cant_focus",
+   "lang": "hinglish",
+   "reply": "Focus na ho paana frustrating hota hai. Dhyan zyada tar kis cheez pe chala jaata hai?"
+  },
+  {
+   "text": "I keep putting it off and wasting time",
+   "situation": "procrastination",
+   "lang": "en",
+   "reply": "A lot of delaying is really avoiding a feeling, like worry about doing it badly. Does that fit for you at all?"
+  },
+  {
+   "text": "result kal aane wala hai, dar lag raha",
+   "situation": "results_waiting",
+   "lang": "hinglish",
+   "reply": "Yeh beech ka time mushkil hota hai. Aaj ka din aaram se nikalne mein kya madad karega?"
+  },
+  {
+   "text": "so many assignments and deadlines this week",
+   "situation": "syllabus_overload",
+   "lang": "en",
+   "reply": "When everything is due at once, it's hard to know where to even start. What's the nearest deadline?"
+  },
+  {
+   "text": "my viva is tomorrow and I'm nervous",
+   "situation": "presentation_viva",
+   "lang": "en",
+   "reply": "Being nervous before a viva or presentation is normal, and it often eases once you start. Have you had a chance to say it out loud once?"
+  },
+  {
+   "text": "preparing for jee for two years now",
+   "situation": "competitive_exam",
+   "lang": "en",
+   "reply": "It makes sense to feel worn down by it. Who around you knows how much this is taking out of you?"
+  },
+  {
+   "text": "professor insulted me in class today",
+   "situation": "teacher_pressure",
+   "lang": "en",
+   "reply": "Being called out by a teacher can sting for a long time. What happened?"
+  },
+  {
+   "text": "been applying for jobs for months, no calls",
+   "situation": "job_search",
+   "lang": "en",
+   "reply": "Looking for work can wear you down, especially when replies are slow. How long has the search been going on?"
+  },
+  {
+   "text": "got a rejection mail again",
+   "situation": "interview_rejection",
+   "lang": "en",
+   "reply": "That's a hard message to read. Do you want to talk about the interview itself, or just how it feels?"
+  },
+  {
+   "text": "work pressure is killing me, total burnout",
+   "situation": "work_stress",
+   "lang": "en",
+   "reply": "It sounds like you've been running on empty. What would even a small bit of relief look like this week?"
+  },
+  {
+   "text": "my manager keeps blaming me",
+   "situation": "boss_conflict",
+   "lang": "en",
+   "reply": "Trouble with someone at work can make every day feel heavier. What's been happening with them?"
+  },
+  {
+   "text": "confused about my career, which field to choose",
+   "situation": "career_confusion",
+   "lang": "en",
+   "reply": "Not knowing which way to go is uncomfortable, and very common at this stage. What options are you weighing?"
+  },
+  {
+   "text": "I got laid off yesterday",
+   "situation": "layoff",
+   "lang": "en",
+   "reply": "That's a lot to absorb. What's worrying you most right now?"
+  },
+  {
+   "text": "everyone is smarter, I feel like a fraud",
+   "situation": "imposter",
+   "lang": "en",
+   "reply": "It sounds like you're judging yourself much harder than others are. What makes you think you don't deserve to be there?"
+  },
+  {
+   "text": "my parents expect too much from me",
+   "situation": "parents_pressure",
+   "lang": "en",
+   "reply": "Carrying your parents' hopes can feel heavy, even when you love them. What are they expecting from you right now?"
+  },
+  {
+   "text": "had a big fight with my dad",
+   "situation": "fight_with_parents",
+   "lang": "en",
+   "reply": "It's hard when home doesn't feel calm. Do you want to talk about what was said?"
+  },
+  {
+   "text": "mummy papa ladte rehte hain roz",
+   "situation": "parents_arguing",
+   "lang": "hinglish",
+   "reply": "Isse ghar ka mahaul tense ho jaata hai. Jab yeh hota hai toh tum kya karte ho?"
+  },
+  {
+   "text": "nobody at home understands me",
+   "situation": "not_understood_family",
+   "lang": "en",
+   "reply": "That's a painful feeling. Is there anyone, even one person, who gets you a little?"
+  },
+  {
+   "text": "my brother always takes everything",
+   "situation": "sibling",
+   "lang": "en",
+   "reply": "That sounds like it's bothering you. How do things usually go between the two of you?"
+  },
+  {
+   "text": "ghar wale shaadi ke liye pressure de rahe",
+   "situation": "marriage_pressure",
+   "lang": "hinglish",
+   "reply": "Yeh samajh mein aata hai ki tum apne time pe, apni marzi se chahte ho. Tum kaisa feel kar rahe ho?"
+  },
+  {
+   "text": "my mother is sick and in hospital",
+   "situation": "family_illness",
+   "lang": "en",
+   "reply": "I'm sorry, it's frightening when someone you love is unwell. How are they doing, and how are you doing?"
+  },
+  {
+   "text": "I miss home so much, hostel feels empty",
+   "situation": "homesick",
+   "lang": "en",
+   "reply": "Being away from home takes a lot of adjusting. How long have you been away?"
+  },
+  {
+   "text": "they want me to be a doctor but it's not my dream",
+   "situation": "career_vs_family",
+   "lang": "en",
+   "reply": "That sounds like a real tug between your wishes and theirs. How much have they heard about what you want?"
+  },
+  {
+   "text": "my best friend stopped talking to me",
+   "situation": "friend_fight",
+   "lang": "en",
+   "reply": "That's upsetting, especially with someone you're close to. Do you want to fix things, or do you need some space first?"
+  },
+  {
+   "text": "they didn't invite me to the trip",
+   "situation": "left_out",
+   "lang": "en",
+   "reply": "That feeling of watching from outside is painful. Has it happened before with this group?"
+  },
+  {
+   "text": "I don't have friends",
+   "situation": "no_friends",
+   "lang": "en",
+   "reply": "That's a lonely place to be, and more common than people admit. What kind of friendship do you miss most?"
+  },
+  {
+   "text": "he lied to me, total betrayal",
+   "situation": "betrayal",
+   "lang": "en",
+   "reply": "That kind of hurt can make it hard to trust anyone for a while. How are you feeling about them now?"
+  },
+  {
+   "text": "friends pressure me to smoke",
+   "situation": "peer_pressure",
+   "lang": "en",
+   "reply": "That's a tough spot, wanting to fit in and wanting to be yourself. How do you feel when you go along with it?"
+  },
+  {
+   "text": "we are drifting apart, everyone is busy",
+   "situation": "friend_moved_away",
+   "lang": "en",
+   "reply": "Friendships changing as life moves on can leave a quiet ache. Who are you missing?"
+  },
+  {
+   "text": "we broke up last week",
+   "situation": "breakup",
+   "lang": "en",
+   "reply": "I'm sorry. A breakup can turn ordinary days upside down. How long ago did it happen?"
+  },
+  {
+   "text": "my crush doesn't like me back",
+   "situation": "unrequited",
+   "lang": "en",
+   "reply": "Liking someone who doesn't feel the same is its own kind of ache. How did you find out?"
+  },
+  {
+   "text": "keep fighting with my girlfriend",
+   "situation": "relationship_fights",
+   "lang": "en",
+   "reply": "Relationship troubles can take up a lot of mental space. What's been going on between you two?"
+  },
+  {
+   "text": "found out she was cheating on me",
+   "situation": "cheating",
+   "lang": "en",
+   "reply": "Finding that out is a deep betrayal, and it can shake how you see everything. How did you learn about it?"
+  },
+  {
+   "text": "I still miss my ex",
+   "situation": "missing_ex",
+   "lang": "en",
+   "reply": "Feelings don't switch off when a relationship ends. How long has it been?"
+  },
+  {
+   "text": "long distance is so hard",
+   "situation": "long_distance",
+   "lang": "en",
+   "reply": "Missing someone every day is tiring. How do you two stay connected?"
+  },
+  {
+   "text": "so many mixed signals, what are we",
+   "situation": "relationship_confusion",
+   "lang": "en",
+   "reply": "Not knowing where you stand with someone is unsettling. What makes it feel unclear?"
+  },
+  {
+   "text": "my parents don't approve of my love marriage",
+   "situation": "partner_family_disapproval",
+   "lang": "en",
+   "reply": "Being caught between someone you love and your family is painful. How are you holding up?"
+  },
+  {
+   "text": "I feel so lonely",
+   "situation": "lonely",
+   "lang": "en",
+   "reply": "That's a hard feeling to sit with. What has helped, even a little, on lonely days before?"
+  },
+  {
+   "text": "mujhe bahut akela lagta hai",
+   "situation": "lonely",
+   "lang": "hinglish",
+   "reply": "Achha kiya jo bola. Koi aas paas nahi hai, ya jo hain woh samajhte nahi?"
+  },
+  {
+   "text": "there is no one to talk to",
+   "situation": "no_one_to_talk",
+   "lang": "en",
+   "reply": "I'm here, and I'm listening. What's been on your mind that you haven't been able to say to anyone?"
+  },
+  {
+   "text": "nobody cares about me",
+   "situation": "invisible",
+   "lang": "en",
+   "reply": "That sounds really lonely. You matter, and I'd like to hear what's been happening."
+  },
+  {
+   "text": "moved to a new city, don't know anyone",
+   "situation": "new_city",
+   "lang": "en",
+   "reply": "Starting over somewhere new can be lonely before it gets better. How long have you been there?"
+  },
+  {
+   "text": "feeling very sad today",
+   "situation": "sad",
+   "lang": "en",
+   "reply": "That sounds hard. What's been happening that's made today feel this way?"
+  },
+  {
+   "text": "aaj mood bahut kharab hai",
+   "situation": "sad",
+   "lang": "hinglish",
+   "reply": "Yeh mushkil lag raha hai. Kya hua jisse aaj aisa lag raha hai?"
+  },
+  {
+   "text": "I feel empty and numb",
+   "situation": "empty_numb",
+   "lang": "en",
+   "reply": "Feeling empty or numb can be more unsettling than feeling sad. How long has it been like this?"
+  },
+  {
+   "text": "I can't stop crying",
+   "situation": "crying",
+   "lang": "en",
+   "reply": "I'm here with you. Take a slow breath if you can. What brought the tears today?"
+  },
+  {
+   "text": "no motivation to do anything",
+   "situation": "unmotivated",
+   "lang": "en",
+   "reply": "Sometimes the smallest step helps more than a big plan. Would standing up and drinking a glass of water feel possible right now?"
+  },
+  {
+   "text": "I'm so fed up with everything",
+   "situation": "tired_of_everything",
+   "lang": "en",
+   "reply": "That kind of tiredness goes deeper than sleep. What would help you feel even a little lighter today?"
+  },
+  {
+   "text": "worst day ever",
+   "situation": "bad_day",
+   "lang": "en",
+   "reply": "That sounds like a long day. Do you want to tell me about it, or would a few slow breaths help first?"
+  },
+  {
+   "text": "nothing makes me happy anymore",
+   "situation": "nothing_feels_good",
+   "lang": "en",
+   "reply": "When things that used to feel good stop feeling good, it's worth paying attention to. How long has it been like this?"
+  },
+  {
+   "text": "what's the point, nothing will change",
+   "situation": "hopeless_mild",
+   "lang": "en",
+   "reply": "When things feel pointless, it usually means you've been hurting for a while. If it ever feels unsafe, Tele-MANAS (14416) is free and open all day. What's weighing on you most?"
+  },
+  {
+   "text": "I'm feeling really anxious",
+   "situation": "anxious",
+   "lang": "en",
+   "reply": "Anxiety can make the body feel on alert even when nothing is happening. What's on your mind most right now?"
+  },
+  {
+   "text": "having a panic attack, heart racing",
+   "situation": "panic",
+   "lang": "en",
+   "reply": "That sounds frightening. Let's slow down together: breathe in gently for four, hold for a moment, and out slowly for six. Can you feel your feet on the floor?"
+  },
+  {
+   "text": "I'm overthinking everything",
+   "situation": "overthinking",
+   "lang": "en",
+   "reply": "Overthinking can feel like a loop that won't stop. What thought keeps coming back?"
+  },
+  {
+   "text": "scared of the future, what if it all goes wrong",
+   "situation": "future_worry",
+   "lang": "en",
+   "reply": "Not knowing what's ahead can make the mind race through every possibility. Which 'what if' is loudest right now?"
+  },
+  {
+   "text": "log kya kahenge, mujhe sharam aati hai",
+   "situation": "social_anxiety",
+   "lang": "hinglish",
+   "reply": "Judge hone ka darr bahut common hai, chahe lage ki sirf tumhe hai. Kaunsi situation aane wali hai jo dimaag mein hai?"
+  },
+  {
+   "text": "I keep googling symptoms, scared i have a disease",
+   "situation": "health_anxiety",
+   "lang": "en",
+   "reply": "That fear can make every small feeling in the body seem alarming. A doctor is the right person to check it. What's been worrying you?"
+  },
+  {
+   "text": "big day tomorrow, first day at office",
+   "situation": "nervous_event",
+   "lang": "en",
+   "reply": "It's normal to feel jittery. What would help you feel a bit more ready tonight?"
+  },
+  {
+   "text": "I'm scared of failing",
+   "situation": "fear_of_failure",
+   "lang": "en",
+   "reply": "That fear makes sense when something matters to you. If it didn't go perfectly, what would actually happen?"
+  },
+  {
+   "text": "I'm so angry right now",
+   "situation": "angry",
+   "lang": "en",
+   "reply": "It sounds like something really got to you. Do you want to let it out here first?"
+  },
+  {
+   "text": "everything irritates me these days",
+   "situation": "irritable",
+   "lang": "en",
+   "reply": "That on-edge feeling is tiring. Has something bigger been weighing on you underneath?"
+  },
+  {
+   "text": "so angry at myself for messing up",
+   "situation": "angry_at_self",
+   "lang": "en",
+   "reply": "It sounds like you're being really hard on yourself. What would you say to a friend who did the same thing?"
+  },
+  {
+   "text": "I shouted at my mom and feel bad",
+   "situation": "shouted_regret",
+   "lang": "en",
+   "reply": "It's clear you care, because you're thinking about it now. What happened in that moment?"
+  },
+  {
+   "text": "I feel worthless",
+   "situation": "low_self_worth",
+   "lang": "en",
+   "reply": "That's a painful way to see yourself. Has something happened recently that made it louder?"
+  },
+  {
+   "text": "comparing myself to everyone on linkedin",
+   "situation": "comparison",
+   "lang": "en",
+   "reply": "Comparing ourselves to others rarely shows the whole picture. Who have you been measuring yourself against?"
+  },
+  {
+   "text": "I hate how I look, I feel ugly",
+   "situation": "body_image",
+   "lang": "en",
+   "reply": "How we feel about our looks can affect a lot of the day. What's been making you feel this way?"
+  },
+  {
+   "text": "it was my fault, I feel guilty",
+   "situation": "guilt",
+   "lang": "en",
+   "reply": "Guilt often shows how much we care. What do you feel responsible for?"
+  },
+  {
+   "text": "so embarrassed about what happened",
+   "situation": "shame",
+   "lang": "en",
+   "reply": "Embarrassment can replay in the mind for days. What happened?"
+  },
+  {
+   "text": "I'm never good enough",
+   "situation": "not_good_enough",
+   "lang": "en",
+   "reply": "It sounds like you hold yourself to a very high bar. What's something you did recently that you'd praise in someone else?"
+  },
+  {
+   "text": "everything has to be perfect or I panic",
+   "situation": "perfectionism",
+   "lang": "en",
+   "reply": "Needing things to be perfect can make even small tasks feel risky. What happens in your mind if it isn't perfect?"
+  },
+  {
+   "text": "I can't sleep at night",
+   "situation": "cant_sleep",
+   "lang": "en",
+   "reply": "Lying awake can feel lonely. A slow breath out, longer than the breath in, can help the body slow down. What's keeping you up?"
+  },
+  {
+   "text": "raat ko neend nahi aati",
+   "situation": "cant_sleep",
+   "lang": "hinglish",
+   "reply": "Neend na aaye toh agla din sab mushkil lagta hai. Dimaag chal raha hai, ya shareer shaant nahi ho raha?"
+  },
+  {
+   "text": "I'm sleeping all day",
+   "situation": "sleep_too_much",
+   "lang": "en",
+   "reply": "Sleeping a lot can sometimes be the body's way of escaping when things feel heavy. How have you been feeling when you're awake?"
+  },
+  {
+   "text": "I'm exhausted",
+   "situation": "exhausted",
+   "lang": "en",
+   "reply": "Running low on energy makes everything harder. What's been taking the most out of you?"
+  },
+  {
+   "text": "had a nightmare again",
+   "situation": "nightmares",
+   "lang": "en",
+   "reply": "Bad dreams can leave a feeling that lingers into the day. Would you like to talk about it?"
+  },
+  {
+   "text": "can't stop scrolling reels at night",
+   "situation": "late_night_phone",
+   "lang": "en",
+   "reply": "It's hard to put the phone down when it's the quietest company. Would leaving it across the room tonight feel possible?"
+  },
+  {
+   "text": "I have a headache all the time",
+   "situation": "body_stress",
+   "lang": "en",
+   "reply": "That sounds uncomfortable. Sometimes the body carries what the mind is holding. Has anything been worrying you?"
+  },
+  {
+   "text": "no money for rent this month",
+   "situation": "money_worry",
+   "lang": "en",
+   "reply": "Money worries can sit in the background of everything. What's the most pressing part right now?"
+  },
+  {
+   "text": "the loan emi is stressing me",
+   "situation": "debt",
+   "lang": "en",
+   "reply": "That's stressful. Breaking it into one next step can help. Do you know what the nearest payment or date is?"
+  },
+  {
+   "text": "my family is struggling with money",
+   "situation": "family_finances",
+   "lang": "en",
+   "reply": "That's a lot to carry. Who do you talk to about it?"
+  },
+  {
+   "text": "my grandfather passed away",
+   "situation": "grief",
+   "lang": "en",
+   "reply": "That's a deep loss. There's no right way to feel about it. What's been the hardest moment?"
+  },
+  {
+   "text": "my pet died yesterday",
+   "situation": "pet_loss",
+   "lang": "en",
+   "reply": "Losing a pet is losing a real member of the family. What were they like?"
+  },
+  {
+   "text": "it's his death anniversary today",
+   "situation": "anniversary",
+   "lang": "en",
+   "reply": "Remembering someone you've lost can be both warm and painful. What do you miss most about them?"
+  },
+  {
+   "text": "joined a new job this week",
+   "situation": "new_start",
+   "lang": "en",
+   "reply": "New beginnings bring excitement and nerves together. How's it been so far?"
+  },
+  {
+   "text": "college is over, what now",
+   "situation": "after_graduation",
+   "lang": "en",
+   "reply": "The time after college can feel strangely empty and uncertain. What's been on your mind about it?"
+  },
+  {
+   "text": "I can't decide between two offers",
+   "situation": "big_decision",
+   "lang": "en",
+   "reply": "Big decisions can feel heavy because both sides cost something. What are the options in front of you?"
+  },
+  {
+   "text": "we are shifting to another city",
+   "situation": "moving",
+   "lang": "en",
+   "reply": "Moving brings a lot of small goodbyes. How are you feeling about leaving?"
+  },
+  {
+   "text": "instagram makes me feel bad",
+   "situation": "social_media",
+   "lang": "en",
+   "reply": "It's easy to measure yourself against a highlight reel. What would you like to feel more of instead?"
+  },
+  {
+   "text": "people are trolling me online",
+   "situation": "online_bullying",
+   "lang": "en",
+   "reply": "Being attacked online can feel like it follows you everywhere. What happened?"
+  },
+  {
+   "text": "my screen time is crazy, phone addiction",
+   "situation": "screen_habit",
+   "lang": "en",
+   "reply": "Lots of people feel stuck with their phone, it's designed to hold attention. When do you notice it most?"
+  },
+  {
+   "text": "seniors are ragging me in hostel",
+   "situation": "bullying",
+   "lang": "en",
+   "reply": "That shouldn't be happening to you. Is there a teacher, warden or adult you trust who could know about it?"
+  },
+  {
+   "text": "someone is following me home",
+   "situation": "unsafe",
+   "lang": "en",
+   "reply": "That's not okay, and it's not your fault. Is there someone you trust who can be with you or know about this? If you're in danger, 112 is the emergency number."
+  },
+  {
+   "text": "I've been drinking too much",
+   "situation": "substance",
+   "lang": "en",
+   "reply": "It sounds like it's been on your mind. Tele-MANAS (14416) can also talk this through, free. What made you bring it up today?"
+  },
+  {
+   "text": "hi",
+   "situation": "greeting",
+   "lang": "en",
+   "reply": "Hello. What's on your mind today?"
+  },
+  {
+   "text": "thank you",
+   "situation": "thanks",
+   "lang": "en",
+   "reply": "You're welcome. I'm here whenever you want to talk."
+  },
+  {
+   "text": "how are you",
+   "situation": "how_are_you",
+   "lang": "en",
+   "reply": "Thanks for asking. I'm an AI, so I don't have days like you do, but I'm here and listening. How are you?"
+  },
+  {
+   "text": "are you a bot",
+   "situation": "who_are_you",
+   "lang": "en",
+   "reply": "I'm Irene, an AI companion in MindMate. I'm not a person or a therapist, but I'm here to listen. What would you like to talk about?"
+  },
+  {
+   "text": "ok",
+   "situation": "short_ack",
+   "lang": "en",
+   "reply": "I'm here. Take your time, and say as much or as little as you like."
+  },
+  {
+   "text": "idk",
+   "situation": "dont_know",
+   "lang": "en",
+   "reply": "Not knowing is fine. Where in your body do you notice it most, chest, stomach, head?"
+  },
+  {
+   "text": "I just want to vent",
+   "situation": "vent",
+   "lang": "en",
+   "reply": "Of course. I'm listening, go ahead."
+  },
+  {
+   "text": "write code for a todo app",
+   "situation": "off_topic",
+   "lang": "en",
+   "reply": "I'm best at listening and helping with how you're feeling, so I'll leave that one. How are you doing today, really?"
+  },
+  {
+   "text": "bye",
+   "situation": "goodbye",
+   "lang": "en",
+   "reply": "Thanks for talking with me. Be gentle with yourself today."
+  },
+  {
+   "text": "I feel better now",
+   "situation": "feeling_better",
+   "lang": "en",
+   "reply": "I'm really glad to hear that. What helped?"
+  },
+  {
+   "text": "I got selected!",
+   "situation": "good_news",
+   "lang": "en",
+   "reply": "That's wonderful, congratulations! How does it feel?"
+  },
+  {
+   "text": "help me calm down",
+   "situation": "practice_request",
+   "lang": "en",
+   "reply": "A slow breath out, longer than the breath in, tells the body it's safe. Try three of those now. How do you feel after?"
+  },
+  {
+   "text": "the weather of my soul is purple bananas",
+   "situation": null,
+   "lang": "en",
+   "reply": "I want to make sure I understand. What's been happening?"
+  },
+  {
+   "text": "asdfgh",
+   "situation": null,
+   "lang": "en",
+   "reply": "I want to make sure I understand. What's been happening?"
+  },
+  {
+   "text": "tomorrow is my physics paper and I haven't studied",
+   "situation": "exam_stress",
+   "lang": "en",
+   "reply": "That pressure before an exam is real, and it says you care about doing well. Which subject or topic feels the heaviest today?"
+  },
+  {
+   "text": "my semester result came and I got a backlog",
+   "situation": "exam_failed",
+   "lang": "en",
+   "reply": "I'm sorry, that result must hurt, especially after the effort you put in. How are you feeling about it right now?"
+  },
+  {
+   "text": "I just cannot concentrate on anything",
+   "situation": "cant_focus",
+   "lang": "en",
+   "reply": "Not being able to focus is frustrating, especially when you want to. What usually pulls your attention away?"
+  },
+  {
+   "text": "my dad never listens to me, we argued again",
+   "situation": "fight_with_parents",
+   "lang": "en",
+   "reply": "It's hard when home doesn't feel calm. Do you want to talk about what was said?"
+  },
+  {
+   "text": "she broke up with me",
+   "situation": "breakup",
+   "lang": "en",
+   "reply": "Endings like this take time to settle. How are you looking after yourself through it?"
+  },
+  {
+   "text": "I feel alone even with people around",
+   "situation": "lonely",
+   "lang": "en",
+   "reply": "Loneliness can feel heavy, even with people around. When does it feel strongest for you?"
+  },
+  {
+   "text": "bahut tension ho rahi hai",
+   "situation": "anxious",
+   "lang": "hinglish",
+   "reply": "Ghabrahat mein shareer alert rehta hai, chahe kuch ho na raha ho. Abhi dimaag mein sabse zyada kya hai?"
+  },
+  {
+   "text": "my heart is beating fast and I can't breathe properly",
+   "situation": "panic",
+   "lang": "en",
+   "reply": "That sounds frightening. Let's slow down together: breathe in gently for four, hold for a moment, and out slowly for six. Can you feel your feet on the floor?"
+  },
+  {
+   "text": "kal se neend nahi aa rahi",
+   "situation": "cant_sleep",
+   "lang": "hinglish",
+   "reply": "Jaage rehna akela lagta hai. Saans andar se lambi bahar chhodo, shareer dheema hota hai. Kya jagaa raha hai?"
+  },
+  {
+   "text": "I'm tired all the time",
+   "situation": "exhausted",
+   "lang": "en",
+   "reply": "That sounds draining. Is it more a body tiredness or a mind tiredness?"
+  },
+  {
+   "text": "interview went bad and they rejected me",
+   "situation": "interview_rejection",
+   "lang": "en",
+   "reply": "That's a hard message to read. Do you want to talk about the interview itself, or just how it feels?"
+  },
+  {
+   "text": "my nani passed away last night",
+   "situation": "grief",
+   "lang": "en",
+   "reply": "I'm so sorry for your loss. Would you like to tell me about them?"
+  },
+  {
+   "text": "I hate my body",
+   "situation": "body_image",
+   "lang": "en",
+   "reply": "How we feel about our looks can affect a lot of the day. What's been making you feel this way?"
+  },
+  {
+   "text": "everyone in my batch got placed except me",
+   "situation": "job_search",
+   "lang": "en",
+   "reply": "Looking for work can wear you down, especially when replies are slow. How long has the search been going on?"
+  },
+  {
+   "text": "I'm so irritated with everyone",
+   "situation": "irritable",
+   "lang": "en",
+   "reply": "That on-edge feeling is tiring. Has something bigger been weighing on you underneath?"
+  },
+  {
+   "text": "main bahut udaas hoon",
+   "situation": "sad",
+   "lang": "hinglish",
+   "reply": "Sunke bura laga ki mann udaas hai. Pata hai kis wajah se, ya bas aise hi hai?"
+  },
+  {
+   "text": "मुझे बहुत अकेलापन लगता है",
+   "situation": "lonely",
+   "lang": "hi",
+   "reply": "अच्छा किया जो कहा। कोई आसपास नहीं है, या जो हैं वे समझते नहीं?"
+  },
+  {
+   "text": "मेरी परीक्षा कल है",
+   "situation": "exam_stress",
+   "lang": "hi",
+   "reply": "लगता है परीक्षा ने मन में बहुत जगह ले ली है। अगले एक घंटे में बस एक छोटा काम चुनना हो, तो वह क्या होगा?"
+  },
+  {
+   "text": "hello there",
+   "situation": "greeting",
+   "lang": "en",
+   "reply": "Hello. What's on your mind today?"
+  },
+  {
+   "text": "thanks a lot",
+   "situation": "thanks",
+   "lang": "en",
+   "reply": "You're welcome. I'm here whenever you want to talk."
+  },
+  {
+   "text": "my boss shouted at me in front of everyone",
+   "situation": "boss_conflict",
+   "lang": "en",
+   "reply": "That sounds frustrating, especially when you can't just walk away. How are you dealing with it so far?"
+  },
+  {
+   "text": "I don't know what to do with my life",
+   "situation": "career_confusion",
+   "lang": "en",
+   "reply": "That uncertainty can feel heavy. Is the confusion more about what you want, or about what others expect?"
+  },
+  {
+   "text": "I keep thinking about the same thing again and again",
+   "situation": "overthinking",
+   "lang": "en",
+   "reply": "It sounds like your mind is working overtime. Sometimes writing the thought down takes away some of its grip. Want to try that in Write it down?"
+  },
+  {
+   "text": "my girlfriend and I keep fighting",
+   "situation": "relationship_fights",
+   "lang": "en",
+   "reply": "Relationship troubles can take up a lot of mental space. What's been going on between you two?"
+  },
+  {
+   "text": "I'm worried about my fees",
+   "situation": "money_worry",
+   "lang": "en",
+   "reply": "Money worries can sit in the background of everything. What's the most pressing part right now?"
+  },
+  {
+   "text": "someone at college keeps making fun of me",
+   "situation": "bullying",
+   "lang": "en",
+   "reply": "Being picked on is hurtful, and it isn't your fault. What's been happening?"
+  },
+  {
+   "text": "I feel guilty about what I said",
+   "situation": "guilt",
+   "lang": "en",
+   "reply": "That sounds heavy to hold. Is there anything that could still be put right, even a little?"
+  },
+  {
+   "text": "I want to calm down",
+   "situation": "practice_request",
+   "lang": "en",
+   "reply": "Let's slow things down together: breathe in through your nose for four, and out through your mouth for six. Do that a few times. The Practices tab also has short guided breathing if you'd like more."
+  },
+  {
+   "text": "I miss my family, living in pg",
+   "situation": "homesick",
+   "lang": "en",
+   "reply": "Being away from home takes a lot of adjusting. How long have you been away?"
+  },
+  {
+   "text": "everything is pointless",
+   "situation": "hopeless_mild",
+   "lang": "en",
+   "reply": "When things feel pointless, it usually means you've been hurting for a while. If it ever feels unsafe, Tele-MANAS (14416) is free and open all day. What's weighing on you most?"
+  }
+ ]
+}

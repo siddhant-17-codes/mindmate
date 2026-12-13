@@ -11,6 +11,20 @@ export class QuotaCounter extends DurableObject {
          day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL,
          PRIMARY KEY (day, kind))`,
     );
+    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS breaker (name TEXT PRIMARY KEY, until INTEGER NOT NULL)`);
+  }
+
+  /** Only used on the single shared instance (BREAKER_ID): when a provider may be tried again. */
+  breakerGet(name: string): number {
+    return this.ctx.storage.sql.exec<{ until: number }>(`SELECT until FROM breaker WHERE name = ?`, name).toArray()[0]?.until ?? 0;
+  }
+
+  breakerSet(name: string, until: number): void {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO breaker (name, until) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET until = excluded.until`,
+      name,
+      until,
+    );
   }
 
   consume(kind: QuotaKind, limit: number): QuotaResult {
@@ -31,6 +45,16 @@ export class QuotaCounter extends DurableObject {
     );
     return { allowed: true, used: used + 1, limit, resetsAt };
   }
+}
+
+export const BREAKER_ID = '__breaker__';
+
+export function durableBreakerStore(ns: DurableObjectNamespace<QuotaCounter>) {
+  const stub = () => ns.get(ns.idFromName(BREAKER_ID));
+  return {
+    get: (name: string) => stub().breakerGet(name) as Promise<number>,
+    set: (name: string, until: number) => stub().breakerSet(name, until) as Promise<void>,
+  };
 }
 
 export function durableQuota(ns: DurableObjectNamespace<QuotaCounter>): Quota {

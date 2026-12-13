@@ -37,14 +37,24 @@ Every finished model reply (tiers 1 and 2) passes the reply safety check; a fail
 
 A deterministic responder, written by us, reviewed by a counsellor before release. It is the reason the chat can promise a reply. The tone is the same as the model's, and each reply continues the conversation so far, so a switch between tiers is not noticeable.
 
-- **Response bank** (`shared/irene/responses.json`): about 100 situations in groups: study and exams, family, friends and relationships, sleep, body and energy, loneliness, low mood, anxiety and overthinking, anger, shame and comparison, career worries, money worries, grief, change and moving, social media, health scares, "I don't know what I feel", thanks, small talk, off-topic, each with several reply variants in English, Hindi and Hinglish, written in Irene's voice: a reflection, one question, and optionally a step.
-- **Matching:** phrase and keyword scoring first (works with no network); on the Worker, embedding similarity improves the match when embeddings are available.
-- **Reflection:** a reply can echo the person's own words ("You said the viva is tomorrow...") through a few safe templates, so it does not feel canned.
-- **No repeats:** variants rotate per conversation.
+- **Response bank** (`shared/irene/responses.json`): 104 situations and 650 replies, in groups: study and exams, family, friends and relationships, sleep, body and energy, loneliness, low mood, anxiety and overthinking, anger, shame and comparison, career worries, money worries, grief, change and moving, social media, health scares, "I don't know what I feel", thanks, small talk, off-topic, each with several reply variants in English, Hindi and Hinglish, written in Irene's voice: a reflection, one question, and optionally a step.
+- **Matching:** phrase scoring with no network or model needed. The latest message leads; the person's two earlier messages only count, at a lower weight, when the latest one matches nothing ("yes, it happened again"). Greetings and "ok" only count for short messages. Below the match threshold, Irene asks an open question instead.
+- **Measured:** `shared/irene/cases.json` holds 141 labelled messages (111 used while tuning, 30 written afterwards in different words) with the expected situation and the exact expected reply. Both the Worker and the phone are tested against it, so they always give the same answer.
+- **No repeats:** a variant already said in this conversation is skipped; the pick is a stable hash of the message, so it is the same on server and phone.
 - **Seamless, and honest once:** no banner, label or error on any reply; the conversation looks and feels the same. The truth is told in a fixed place outside the message stream (see "About Irene" below). Steady replies never claim anything untrue (no "I remember", no pretending to have understood a message it did not match), and the app never claims a review or a team that does not exist.
 - **No bad matches:** when nothing in the bank fits well, steady mode asks an open question ("Tell me a little more about that?") instead of forcing a wrong reply.
 
 The same JSON file is used by the Worker (TypeScript) and the phone (Dart), the same way the safety phrases already are.
+
+### What the Worker does, step by step
+
+1. Abuse ceiling (`DAILY_CHAT_LIMIT`, 400 a day): past it, safety uses the phrase rules only and steady mode answers. Nothing metered runs, and no error is shown.
+2. Safety gate. Crisis: fixed reply, end.
+3. For each rung (Gemini, then Workers AI): skip if its breaker is open; skip if this person's daily budget for it is spent (`GEMINI_DAILY_PER_USER` 80, `WORKERS_DAILY_PER_USER` 10); otherwise try it. A failure before the first word moves down a rung silently; a "quota" failure also opens the breaker (Gemini 15 minutes, Workers AI 1 hour) in a Durable Object, cached in the Worker for 30 seconds.
+4. A reply that breaks off mid-sentence is replaced with a whole steady reply (the app already handles the replace event).
+5. No rung answered: steady mode.
+
+Every reply logs which rung answered and what was skipped (`skipped: ["gemini:budget"]`), never the text.
 
 ### Budgets instead of walls
 

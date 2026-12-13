@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Timer } from '../src/timing';
 import { makeApp, post, readEvents, scriptedModel } from './helpers';
+import { tier } from './helpers';
 import { CRISIS_REPLY } from '../src/companion/prompt';
 import type { CompanionModel } from '../src/companion/gemini';
 
@@ -74,7 +75,7 @@ describe('chat timing', () => {
   test('crisis replies are timed too and still never reach the model', async () => {
     const lines: Record<string, unknown>[] = [];
     const model = scriptedModel(['nope']);
-    const { app } = makeApp({ model, log: (l) => lines.push(l) });
+    const { app } = makeApp({ tiers: [tier(model)], log: (l) => lines.push(l) });
     const events = await readEvents(await app.fetch(post('/v1/chat', chat('I want to die'))));
 
     expect(model.calls).toBe(0);
@@ -83,7 +84,7 @@ describe('chat timing', () => {
     expect(lines[0]).toMatchObject({ outcome: 'crisis_script', model: 'safety-script' });
   });
 
-  test('a model outage is logged with its outcome', async () => {
+  test('a model outage is logged as steady with what was skipped', async () => {
     const lines: Record<string, unknown>[] = [];
     const broken: CompanionModel = {
       // eslint-disable-next-line require-yield
@@ -91,20 +92,20 @@ describe('chat timing', () => {
         throw new Error('boom');
       },
     };
-    const { app } = makeApp({ model: broken, log: (l) => lines.push(l) });
+    const { app } = makeApp({ tiers: [tier(broken)], log: (l) => lines.push(l) });
     const events = await readEvents(await app.fetch(post('/v1/chat', chat('hello'))));
 
-    expect(events.at(-1)!.event).toBe('error');
-    expect(lines[0]).toMatchObject({ outcome: 'stream_failed' });
-    expect((lines[0].ms as Record<string, number>).model_failed).toBeGreaterThanOrEqual(0);
+    expect(events.at(-1)!.event).toBe('done');
+    expect(lines[0]).toMatchObject({ outcome: 'steady', model: 'steady', skipped: ['gemini:failed'] });
+    expect((lines[0].ms as Record<string, number>).steady).toBeGreaterThanOrEqual(0);
   });
 
-  test('a quota refusal has no timing header and no log line', async () => {
+  test('past the ceiling the reply is logged as steady_ceiling', async () => {
     const lines: Record<string, unknown>[] = [];
     const { app } = makeApp({ limits: { chat: 0, safety: 5 }, log: (l) => lines.push(l) });
     const res = await app.fetch(post('/v1/chat', chat('hello')));
-    expect(res.status).toBe(429);
-    expect(res.headers.get('server-timing')).toBeNull();
-    expect(lines).toHaveLength(0);
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(lines[0]).toMatchObject({ outcome: 'steady_ceiling', skipped: ['ceiling'] });
   });
 });
