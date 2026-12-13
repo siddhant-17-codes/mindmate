@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:mindmate/controllers/auth_controller.dart';
+import 'package:mindmate/features/irene/irene_history_store.dart';
 import 'package:mindmate/services/firebase/journal_service.dart';
 import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate_core/mindmate_core.dart';
@@ -126,6 +127,9 @@ class AccountService {
     await UserLocalData(DeviceValues(), user.uid).eraseAll();
     // The journal's copy on the phone and any unsaved drafts go too.
     await FileJournalLocal.eraseAll(user.uid);
+    // So do Irene's conversations kept on the phone.
+    await DeviceIreneHistoryStore.eraseLocal(user.uid);
+    resetIreneHistories();
     await user.delete();
     try {
       await Get.find<AuthController>().googleSign.signOut();

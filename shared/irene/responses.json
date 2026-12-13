@@ -1,0 +1,3139 @@
+{
+ "version": 1,
+ "crisisReply": "I'm really glad you told me. What you're feeling matters, and you don't have to carry it alone right now. Please call Tele-MANAS on 14416. It is free, confidential and open 24x7, and they can talk with you right now. If you can, reach out to someone you trust and let them know you need them. I'm here with you too.",
+ "hinglishMarkers": [
+  "hai",
+  "hain",
+  "nahi",
+  "nhi",
+  "mujhe",
+  "mujhko",
+  "mera",
+  "meri",
+  "mere",
+  "kya",
+  "kyu",
+  "kyun",
+  "bahut",
+  "bohot",
+  "yaar",
+  "kuch",
+  "aaj",
+  "hoon",
+  "raha",
+  "rahi",
+  "karna",
+  "lagta",
+  "lagti",
+  "sab",
+  "koi",
+  "kaise",
+  "accha",
+  "achha",
+  "acha",
+  "thik",
+  "theek",
+  "bas",
+  "abhi",
+  "ghar",
+  "dost",
+  "padhai",
+  "kal",
+  "tha",
+  "thi",
+  "ho gaya",
+  "ho gayi",
+  "kar raha",
+  "kar rahi"
+ ],
+ "openQuestion": {
+  "en": [
+   "I'm listening. Could you tell me a little more about that?",
+   "I want to make sure I understand. What's been happening?",
+   "Thank you for sharing that. How is it making you feel?"
+  ],
+  "hinglish": [
+   "Main sun rahi hoon. Thoda aur batao iske baare mein?",
+   "Main theek se samajhna chahti hoon. Kya ho raha hai?"
+  ],
+  "hi": [
+   "मैं सुन रही हूँ। इसके बारे में थोड़ा और बताओ?",
+   "मैं ठीक से समझना चाहती हूँ। क्या हो रहा है?"
+  ]
+ },
+ "situations": [
+  {
+   "id": "exam_stress",
+   "group": "study",
+   "keys": [
+    "exam",
+    "exams",
+    "test tomorrow",
+    "paper tomorrow",
+    "boards",
+    "board exam",
+    "semester",
+    "midsem",
+    "finals",
+    "pariksha",
+    "परीक्षा",
+    "एग्जाम",
+    "paper hai",
+    "exam hai",
+    "paper tomorrow",
+    "haven't studied",
+    "havent studied",
+    "not studied",
+    "nothing studied",
+    "physics paper",
+    "maths paper",
+    "chemistry paper",
+    "kal paper"
+   ],
+   "replies": {
+    "en": [
+     "Exams can make everything feel urgent at once. What part is weighing on you most right now, the time left or how much there is to cover?",
+     "That pressure before an exam is real, and it says you care about doing well. Which subject or topic feels the heaviest today?",
+     "It sounds like the exam is taking up a lot of space in your head. If you had to pick just one small thing to finish in the next hour, what would it be?"
+    ],
+    "hinglish": [
+     "Exam ka pressure sach mein bhaari lagta hai. Sabse zyada kya pareshan kar raha hai, time kam hai ya syllabus zyada?",
+     "Lag raha hai exam ne dimaag pe kaafi jagah le li hai. Agle ek ghante mein bas ek chhota kaam chunna ho, toh kya hoga?"
+    ],
+    "hi": [
+     "परीक्षा का दबाव सच में भारी लगता है। सबसे ज़्यादा क्या परेशान कर रहा है, समय कम है या सिलेबस ज़्यादा?",
+     "लगता है परीक्षा ने मन में बहुत जगह ले ली है। अगले एक घंटे में बस एक छोटा काम चुनना हो, तो वह क्या होगा?"
+    ]
+   }
+  },
+  {
+   "id": "exam_failed",
+   "group": "study",
+   "keys": [
+    "failed",
+    "fail ho gaya",
+    "fail ho gayi",
+    "back paper",
+    "backlog",
+    "low marks",
+    "bad marks",
+    "less marks",
+    "kam marks",
+    "result kharab",
+    "फेल",
+    "कम नंबर",
+    "failed my exam",
+    "failed the exam",
+    "failed in",
+    "exam mein fail",
+    "fail hua",
+    "got a backlog",
+    "supply",
+    "reappear",
+    "atkt",
+    "kt aayi"
+   ],
+   "replies": {
+    "en": [
+     "I'm sorry, that result must hurt, especially after the effort you put in. How are you feeling about it right now?",
+     "A bad result can feel like it says something about you, but it is one result, not the whole story. What has been the hardest part of hearing it?",
+     "That's a tough thing to sit with. Would it help to talk about what happened, or about what comes next?"
+    ],
+    "hinglish": [
+     "Yeh result sach mein chubhta hai, khaaskar mehnat ke baad. Abhi tum iske baare mein kaisa feel kar rahe ho?",
+     "Ek kharab result poori kahani nahi hota. Sabse mushkil hissa kya lag raha hai abhi?"
+    ],
+    "hi": [
+     "यह नतीजा सच में चुभता है, ख़ासकर इतनी मेहनत के बाद। अभी तुम इसके बारे में कैसा महसूस कर रहे हो?",
+     "एक ख़राब नतीजा पूरी कहानी नहीं होता। अभी सबसे मुश्किल हिस्सा क्या लग रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "cant_focus",
+   "group": "study",
+   "keys": [
+    "can't focus",
+    "cant focus",
+    "cannot focus",
+    "can't concentrate",
+    "cant concentrate",
+    "distracted",
+    "focus nahi",
+    "dhyan nahi",
+    "padhai mein mann nahi",
+    "mann nahi lagta",
+    "ध्यान नहीं",
+    "मन नहीं लगता",
+    "concentrate",
+    "concentration",
+    "attention span"
+   ],
+   "replies": {
+    "en": [
+     "Not being able to focus is frustrating, especially when you want to. What usually pulls your attention away?",
+     "Sometimes focus goes when the mind is tired or worried about something else. Is anything else on your mind lately?",
+     "That happens to a lot of people, and it isn't laziness. Would trying just ten minutes on one small thing feel doable?"
+    ],
+    "hinglish": [
+     "Focus na ho paana frustrating hota hai. Dhyan zyada tar kis cheez pe chala jaata hai?",
+     "Kabhi kabhi mann thaka hota hai ya kisi aur baat ki chinta hoti hai. Kya aajkal kuch aur dimaag mein chal raha hai?"
+    ],
+    "hi": [
+     "ध्यान न लग पाना बहुत खीझ भरा होता है। ध्यान ज़्यादातर किस चीज़ पर चला जाता है?",
+     "कभी-कभी मन थका होता है या किसी और बात की चिंता होती है। क्या आजकल कुछ और मन में चल रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "procrastination",
+   "group": "study",
+   "keys": [
+    "procrastinating",
+    "procrastination",
+    "keep delaying",
+    "putting it off",
+    "wasting time",
+    "time waste",
+    "kal se pakka",
+    "taal raha",
+    "टाल रहा",
+    "टाल रही"
+   ],
+   "replies": {
+    "en": [
+     "Putting things off often comes from the task feeling too big, not from not caring. What's the task you keep circling around?",
+     "It sounds like you're stuck in that loop of meaning to start. What would the very first tiny step look like?",
+     "A lot of delaying is really avoiding a feeling, like worry about doing it badly. Does that fit for you at all?"
+    ],
+    "hinglish": [
+     "Kaam taalna aksar isliye hota hai kyunki kaam bahut bada lagta hai. Kaunsa kaam baar baar taal rahe ho?",
+     "Lagta hai shuru karne wale loop mein atke ho. Sabse pehla chhota sa step kya ho sakta hai?"
+    ],
+    "hi": [
+     "काम टालना अक्सर इसलिए होता है क्योंकि काम बहुत बड़ा लगता है। कौन सा काम बार-बार टल रहा है?",
+     "लगता है शुरू करने वाले चक्कर में अटके हो। सबसे पहला छोटा कदम क्या हो सकता है?"
+    ]
+   }
+  },
+  {
+   "id": "results_waiting",
+   "group": "study",
+   "keys": [
+    "waiting for result",
+    "result aane wala",
+    "results tomorrow",
+    "result tomorrow",
+    "result kal",
+    "नतीजा आने वाला",
+    "रिज़ल्ट"
+   ],
+   "replies": {
+    "en": [
+     "Waiting for a result can be harder than the exam itself. What's going through your mind while you wait?",
+     "That in-between time is tough because there's nothing left to do but wait. What would help you get through today?"
+    ],
+    "hinglish": [
+     "Result ka intezaar kabhi kabhi exam se bhi mushkil hota hai. Intezaar karte hue dimaag mein kya chal raha hai?",
+     "Yeh beech ka time mushkil hota hai. Aaj ka din aaram se nikalne mein kya madad karega?"
+    ],
+    "hi": [
+     "नतीजे का इंतज़ार कभी-कभी परीक्षा से भी मुश्किल होता है। इंतज़ार करते हुए मन में क्या चल रहा है?",
+     "यह बीच का समय मुश्किल होता है। आज का दिन आराम से निकालने में क्या मदद करेगा?"
+    ]
+   }
+  },
+  {
+   "id": "syllabus_overload",
+   "group": "study",
+   "keys": [
+    "too much to study",
+    "syllabus",
+    "so much pending",
+    "assignments",
+    "deadline",
+    "deadlines",
+    "submission",
+    "bahut kaam",
+    "itna kaam",
+    "बहुत काम",
+    "सिलेबस"
+   ],
+   "replies": {
+    "en": [
+     "When everything is due at once, it's hard to know where to even start. What's the nearest deadline?",
+     "That sounds like a lot landing on you together. Would it help to list what's pending and pick just the first one?",
+     "It's a heavy load. Which one thing, if it were done, would make you breathe a little easier?"
+    ],
+    "hinglish": [
+     "Jab sab ek saath due ho, toh samajh nahi aata kahan se shuru karein. Sabse pehli deadline kaunsi hai?",
+     "Kaafi saara kaam ek saath aa gaya hai. Jo pending hai uski list bana ke pehla kaam chunein?"
+    ],
+    "hi": [
+     "जब सब एक साथ करना हो, तो समझ नहीं आता कहाँ से शुरू करें। सबसे पहली डेडलाइन कौन सी है?",
+     "बहुत सारा काम एक साथ आ गया है। जो बाकी है उसकी सूची बनाकर पहला काम चुनें?"
+    ]
+   }
+  },
+  {
+   "id": "presentation_viva",
+   "group": "study",
+   "keys": [
+    "viva",
+    "presentation",
+    "seminar",
+    "public speaking",
+    "speak in front",
+    "stage fear",
+    "interview tomorrow",
+    "वाइवा",
+    "प्रेजेंटेशन"
+   ],
+   "replies": {
+    "en": [
+     "Speaking in front of others makes a lot of people nervous. What's the part you're most worried about?",
+     "Being nervous before a viva or presentation is normal, and it often eases once you start. Have you had a chance to say it out loud once?",
+     "It sounds like this one matters to you. What would a good-enough version of it look like?"
+    ],
+    "hinglish": [
+     "Sabke saamne bolna bahut logon ko nervous karta hai. Sabse zyada kis baat ki chinta hai?",
+     "Viva ya presentation se pehle ghabrahat normal hai. Kya ek baar zor se bol ke practice kar paaye?"
+    ],
+    "hi": [
+     "सबके सामने बोलना बहुत लोगों को घबराता है। सबसे ज़्यादा किस बात की चिंता है?",
+     "वाइवा या प्रेजेंटेशन से पहले घबराहट सामान्य है। क्या एक बार ज़ोर से बोलकर अभ्यास कर पाए?"
+    ]
+   }
+  },
+  {
+   "id": "competitive_exam",
+   "group": "study",
+   "keys": [
+    "jee",
+    "neet",
+    "upsc",
+    "cat exam",
+    "gate exam",
+    "cuet",
+    "ssc",
+    "coaching",
+    "drop year",
+    "dropper",
+    "attempt",
+    "प्रतियोगी परीक्षा"
+   ],
+   "replies": {
+    "en": [
+     "Preparing for a competitive exam is a long road, and it can feel lonely. How long have you been at it?",
+     "That kind of preparation puts a lot on one result. What's been hardest lately, the studying itself or the pressure around it?",
+     "It makes sense to feel worn down by it. Who around you knows how much this is taking out of you?"
+    ],
+    "hinglish": [
+     "Competitive exam ki tayyari lambi hoti hai, aur kabhi kabhi akela feel hota hai. Kab se tayyari kar rahe ho?",
+     "Itni tayyari ek result pe tiki hoti hai. Abhi sabse mushkil kya hai, padhai ya uske aas paas ka pressure?"
+    ],
+    "hi": [
+     "प्रतियोगी परीक्षा की तैयारी लंबी होती है, और कभी-कभी अकेलापन लगता है। कब से तैयारी कर रहे हो?",
+     "इतनी तैयारी एक नतीजे पर टिकी होती है। अभी सबसे मुश्किल क्या है, पढ़ाई या उसके आसपास का दबाव?"
+    ]
+   }
+  },
+  {
+   "id": "teacher_pressure",
+   "group": "study",
+   "keys": [
+    "teacher",
+    "professor",
+    "sir scolded",
+    "ma'am scolded",
+    "hod",
+    "guide",
+    "insulted in class",
+    "daant",
+    "डांट",
+    "टीचर"
+   ],
+   "replies": {
+    "en": [
+     "Being called out by a teacher can sting for a long time. What happened?",
+     "That sounds embarrassing and unfair to sit through. How are you feeling about it now?"
+    ],
+    "hinglish": [
+     "Teacher ka daantna kaafi der tak chubhta hai. Kya hua tha?",
+     "Yeh sunke lagta hai kaafi bura laga hoga. Ab kaisa feel kar rahe ho?"
+    ],
+    "hi": [
+     "टीचर की डांट बहुत देर तक चुभती है। क्या हुआ था?",
+     "यह सुनकर लगता है बहुत बुरा लगा होगा। अब कैसा महसूस कर रहे हो?"
+    ]
+   }
+  },
+  {
+   "id": "job_search",
+   "group": "career",
+   "keys": [
+    "job search",
+    "job hunt",
+    "applying for jobs",
+    "no job",
+    "no calls",
+    "placement",
+    "placements",
+    "job nahi",
+    "naukri",
+    "नौकरी",
+    "job chahiye",
+    "placed",
+    "got placed",
+    "not placed",
+    "unemployed",
+    "berozgaar"
+   ],
+   "replies": {
+    "en": [
+     "Looking for work can wear you down, especially when replies are slow. How long has the search been going on?",
+     "It's hard to keep going when you're putting effort in and hearing little back. What's been the most discouraging part?",
+     "That uncertainty is exhausting. What's one thing in the search that is still in your control this week?"
+    ],
+    "hinglish": [
+     "Job dhoondhna thaka deta hai, khaaskar jab jawab na aaye. Kab se dhoondh rahe ho?",
+     "Mehnat karne ke baad bhi kuch na sunne ko mile toh mushkil hota hai. Sabse zyada kya nirash kar raha hai?"
+    ],
+    "hi": [
+     "नौकरी ढूँढना थका देता है, ख़ासकर जब जवाब न आए। कब से ढूँढ रहे हो?",
+     "मेहनत के बाद भी कुछ सुनने को न मिले तो मुश्किल होता है। सबसे ज़्यादा क्या निराश कर रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "interview_rejection",
+   "group": "career",
+   "keys": [
+    "rejected",
+    "rejection",
+    "rejection mail",
+    "didn't get selected",
+    "not selected",
+    "select nahi",
+    "reject ho gaya",
+    "reject ho gayi",
+    "रिजेक्ट",
+    "चयन नहीं"
+   ],
+   "replies": {
+    "en": [
+     "Rejection stings, even when you know it's part of the process. How are you holding up?",
+     "I'm sorry, that's disappointing. Hearing no doesn't mean you aren't capable. What do you make of it so far?",
+     "That's a hard message to read. Do you want to talk about the interview itself, or just how it feels?"
+    ],
+    "hinglish": [
+     "Rejection chubhta hai, chahe pata ho ki yeh process ka hissa hai. Kaisa sambhal rahe ho?",
+     "Yeh nirash karne wala hai. Ek 'no' ka matlab yeh nahi ki tum capable nahi ho. Tum isse kya samajh rahe ho?"
+    ],
+    "hi": [
+     "अस्वीकार होना चुभता है, चाहे पता हो कि यह प्रक्रिया का हिस्सा है। कैसे संभाल रहे हो?",
+     "यह निराश करने वाला है। एक 'ना' का मतलब यह नहीं कि तुम काबिल नहीं हो। तुम इसे कैसे देख रहे हो?"
+    ]
+   }
+  },
+  {
+   "id": "work_stress",
+   "group": "career",
+   "keys": [
+    "work stress",
+    "office stress",
+    "workload",
+    "overtime",
+    "office mein",
+    "job stress",
+    "work pressure",
+    "burnout",
+    "burnt out",
+    "काम का दबाव",
+    "ऑफिस"
+   ],
+   "replies": {
+    "en": [
+     "That sounds draining. Is it the amount of work, the people, or something else that's weighing most?",
+     "Work stress can follow you home and into sleep. When did you last have a proper break?",
+     "It sounds like you've been running on empty. What would even a small bit of relief look like this week?"
+    ],
+    "hinglish": [
+     "Yeh kaafi thakane wala lagta hai. Kaam zyada hai, log, ya kuch aur jo sabse zyada bhaari lag raha hai?",
+     "Office ka stress ghar tak aa jaata hai. Aakhri baar theek se break kab liya tha?"
+    ],
+    "hi": [
+     "यह बहुत थकाने वाला लगता है। काम ज़्यादा है, लोग, या कुछ और जो सबसे भारी लग रहा है?",
+     "दफ़्तर का तनाव घर तक आ जाता है। आख़िरी बार ठीक से छुट्टी कब ली थी?"
+    ]
+   }
+  },
+  {
+   "id": "boss_conflict",
+   "group": "career",
+   "keys": [
+    "boss",
+    "manager",
+    "senior",
+    "team lead",
+    "colleague",
+    "coworker",
+    "office politics",
+    "बॉस",
+    "मैनेजर"
+   ],
+   "replies": {
+    "en": [
+     "Trouble with someone at work can make every day feel heavier. What's been happening with them?",
+     "That sounds frustrating, especially when you can't just walk away. How are you dealing with it so far?"
+    ],
+    "hinglish": [
+     "Kaam pe kisi ke saath problem ho toh har din bhaari lagta hai. Unke saath kya ho raha hai?",
+     "Yeh frustrating hai, khaaskar jab bach bhi nahi sakte. Ab tak kaise handle kar rahe ho?"
+    ],
+    "hi": [
+     "काम पर किसी के साथ परेशानी हो तो हर दिन भारी लगता है। उनके साथ क्या हो रहा है?",
+     "यह खीझ भरा है, ख़ासकर जब बच भी नहीं सकते। अब तक कैसे संभाल रहे हो?"
+    ]
+   }
+  },
+  {
+   "id": "career_confusion",
+   "group": "career",
+   "keys": [
+    "career",
+    "confused about future",
+    "what to do in life",
+    "which field",
+    "which course",
+    "kya karu life mein",
+    "future ka",
+    "करियर",
+    "भविष्य",
+    "with my life",
+    "do with my life",
+    "no direction",
+    "lost in life"
+   ],
+   "replies": {
+    "en": [
+     "Not knowing which way to go is uncomfortable, and very common at this stage. What options are you weighing?",
+     "It's a big question, and you don't have to answer it all at once. What do you find yourself enjoying, even a little?",
+     "That uncertainty can feel heavy. Is the confusion more about what you want, or about what others expect?"
+    ],
+    "hinglish": [
+     "Kis raaste jaana hai na pata ho toh uncomfortable lagta hai, aur yeh bahut common hai. Kaunse options soch rahe ho?",
+     "Yeh bada sawaal hai, ek saath jawab dena zaroori nahi. Kya cheez thodi bhi pasand aati hai?"
+    ],
+    "hi": [
+     "किस राह जाना है न पता हो तो असहज लगता है, और यह बहुत आम है। कौन से विकल्प सोच रहे हो?",
+     "यह बड़ा सवाल है, एक साथ जवाब देना ज़रूरी नहीं। कौन सी चीज़ थोड़ी भी अच्छी लगती है?"
+    ]
+   }
+  },
+  {
+   "id": "layoff",
+   "group": "career",
+   "keys": [
+    "laid off",
+    "layoff",
+    "fired",
+    "lost my job",
+    "job chali gayi",
+    "nikaal diya",
+    "terminated",
+    "नौकरी चली गई",
+    "निकाल दिया"
+   ],
+   "replies": {
+    "en": [
+     "I'm sorry, losing a job is a real shock, and not only about money. How are you taking it?",
+     "That's a lot to absorb. What's worrying you most right now?"
+    ],
+    "hinglish": [
+     "Job jaana ek bada jhatka hota hai, sirf paison ka nahi. Kaise le rahe ho isse?",
+     "Yeh kaafi kuch ek saath hai. Abhi sabse zyada chinta kis baat ki hai?"
+    ],
+    "hi": [
+     "नौकरी जाना बड़ा झटका होता है, सिर्फ़ पैसों का नहीं। इसे कैसे ले रहे हो?",
+     "यह एक साथ बहुत कुछ है। अभी सबसे ज़्यादा चिंता किस बात की है?"
+    ]
+   }
+  },
+  {
+   "id": "imposter",
+   "group": "career",
+   "keys": [
+    "imposter",
+    "don't deserve",
+    "fraud",
+    "not qualified",
+    "everyone is smarter",
+    "they will find out",
+    "layak nahi",
+    "लायक नहीं"
+   ],
+   "replies": {
+    "en": [
+     "That feeling of not belonging is surprisingly common, even among people who are doing well. When does it show up most?",
+     "It sounds like you're judging yourself much harder than others are. What makes you think you don't deserve to be there?"
+    ],
+    "hinglish": [
+     "Yeh feeling ki main yahan ka nahi hoon, bahut common hai. Yeh sabse zyada kab aati hai?",
+     "Lagta hai tum khud ko doosron se zyada sakhti se judge kar rahe ho. Kya lagta hai tum deserve kyun nahi karte?"
+    ],
+    "hi": [
+     "यह एहसास कि मैं यहाँ का नहीं हूँ, बहुत आम है। यह सबसे ज़्यादा कब आता है?",
+     "लगता है तुम ख़ुद को दूसरों से ज़्यादा सख़्ती से परख रहे हो। क्यों लगता है कि तुम इसके हक़दार नहीं?"
+    ]
+   }
+  },
+  {
+   "id": "parents_pressure",
+   "group": "family",
+   "keys": [
+    "parents pressure",
+    "my parents expect",
+    "parents expectations",
+    "papa expects",
+    "mummy expects",
+    "ghar wale",
+    "gharwale",
+    "mummy papa",
+    "mom dad",
+    "माँ-बाप",
+    "घरवाले"
+   ],
+   "replies": {
+    "en": [
+     "Carrying your parents' hopes can feel heavy, even when you love them. What are they expecting from you right now?",
+     "It sounds like there's a gap between what they want and what you want. Have you been able to tell them how you feel?",
+     "That's a lot of pressure to hold. What part of it feels most unfair to you?"
+    ],
+    "hinglish": [
+     "Ghar walon ki ummeedein uthana bhaari lagta hai, chahe pyaar kitna bhi ho. Abhi woh tumse kya expect kar rahe hain?",
+     "Lagta hai unki chahat aur tumhari chahat mein farak hai. Kya unhe bata paaye ki tum kya mehsoos karte ho?"
+    ],
+    "hi": [
+     "घरवालों की उम्मीदें उठाना भारी लगता है, चाहे प्यार कितना भी हो। अभी वे तुमसे क्या उम्मीद कर रहे हैं?",
+     "लगता है उनकी चाहत और तुम्हारी चाहत में फ़र्क है। क्या उन्हें बता पाए कि तुम क्या महसूस करते हो?"
+    ]
+   }
+  },
+  {
+   "id": "fight_with_parents",
+   "group": "family",
+   "keys": [
+    "fight with my parents",
+    "argued with my mom",
+    "argued with my dad",
+    "fight with mom",
+    "fight with dad",
+    "mummy se ladai",
+    "papa se ladai",
+    "ghar pe ladai",
+    "jhagda",
+    "झगड़ा",
+    "लड़ाई",
+    "argued",
+    "argument with",
+    "never listens",
+    "fight with my dad",
+    "fight with my mom",
+    "fight with my father",
+    "fight with my mother",
+    "big fight at home"
+   ],
+   "replies": {
+    "en": [
+     "Fights at home can leave you feeling unsettled for hours. What was it about?",
+     "That sounds painful, especially with people you live with. How are things between you now?",
+     "It's hard when home doesn't feel calm. Do you want to talk about what was said?"
+    ],
+    "hinglish": [
+     "Ghar pe ladai ke baad ghanton tak mann ashant rehta hai. Kis baat pe hua?",
+     "Jinke saath rehte ho unse ladai mushkil hoti hai. Abhi tum dono ke beech kaisa hai?"
+    ],
+    "hi": [
+     "घर पर झगड़े के बाद घंटों तक मन अशांत रहता है। किस बात पर हुआ?",
+     "जिनके साथ रहते हो उनसे झगड़ा मुश्किल होता है। अभी तुम दोनों के बीच कैसा है?"
+    ]
+   }
+  },
+  {
+   "id": "parents_arguing",
+   "group": "family",
+   "keys": [
+    "parents fight",
+    "parents keep fighting",
+    "parents arguing",
+    "parents divorce",
+    "mummy papa ladte",
+    "parents separate",
+    "माता-पिता लड़ते"
+   ],
+   "replies": {
+    "en": [
+     "Hearing your parents fight is hard, and it isn't your job to fix it. How does it leave you feeling?",
+     "That can make home feel tense and unsafe in a quiet way. Where do you go, or what do you do, when it happens?"
+    ],
+    "hinglish": [
+     "Parents ko ladte dekhna mushkil hota hai, aur use theek karna tumhari zimmedari nahi. Tumhe kaisa lagta hai?",
+     "Isse ghar ka mahaul tense ho jaata hai. Jab yeh hota hai toh tum kya karte ho?"
+    ],
+    "hi": [
+     "माता-पिता को लड़ते देखना मुश्किल होता है, और उसे ठीक करना तुम्हारी ज़िम्मेदारी नहीं। तुम्हें कैसा लगता है?",
+     "इससे घर का माहौल तनाव भरा हो जाता है। जब ऐसा होता है तो तुम क्या करते हो?"
+    ]
+   }
+  },
+  {
+   "id": "not_understood_family",
+   "group": "family",
+   "keys": [
+    "they don't understand me",
+    "nobody at home understands",
+    "family doesn't understand",
+    "koi nahi samajhta",
+    "ghar pe koi nahi samajhta",
+    "कोई नहीं समझता"
+   ],
+   "replies": {
+    "en": [
+     "Feeling unseen by the people closest to you is lonely. What do you wish they understood?",
+     "That's a painful feeling. Is there anyone, even one person, who gets you a little?"
+    ],
+    "hinglish": [
+     "Apno ke beech na samjhe jaana akela kar deta hai. Kya chahte ho woh samjhein?",
+     "Yeh dard bhari feeling hai. Kya koi ek insaan hai jo thoda samajhta hai?"
+    ],
+    "hi": [
+     "अपनों के बीच न समझा जाना अकेला कर देता है। तुम चाहते हो वे क्या समझें?",
+     "यह दर्द भरा एहसास है। क्या कोई एक इंसान है जो थोड़ा समझता है?"
+    ]
+   }
+  },
+  {
+   "id": "sibling",
+   "group": "family",
+   "keys": [
+    "brother",
+    "sister",
+    "sibling",
+    "bhai",
+    "behen",
+    "didi",
+    "bhaiya",
+    "भाई",
+    "बहन"
+   ],
+   "replies": {
+    "en": [
+     "Sibling relationships can be close and complicated at the same time. What's going on with them?",
+     "That sounds like it's bothering you. How do things usually go between the two of you?"
+    ],
+    "hinglish": [
+     "Bhai behen ka rishta kareeb bhi hota hai aur complicated bhi. Unke saath kya chal raha hai?",
+     "Lagta hai yeh baat tumhe pareshan kar rahi hai. Tum dono ke beech aam taur pe kaisa rehta hai?"
+    ],
+    "hi": [
+     "भाई-बहन का रिश्ता करीब भी होता है और उलझा भी। उनके साथ क्या चल रहा है?",
+     "लगता है यह बात तुम्हें परेशान कर रही है। तुम दोनों के बीच आमतौर पर कैसा रहता है?"
+    ]
+   }
+  },
+  {
+   "id": "marriage_pressure",
+   "group": "family",
+   "keys": [
+    "marriage pressure",
+    "shaadi",
+    "shadi",
+    "rishta",
+    "arranged marriage",
+    "get married",
+    "शादी",
+    "रिश्ता",
+    "shaadi ke liye",
+    "shaadi ka pressure",
+    "shadi ke liye"
+   ],
+   "replies": {
+    "en": [
+     "Pressure about marriage can feel very personal and very public at once. What's happening at home about it?",
+     "It makes sense to want this to be your choice and your timing. How are you feeling about it?"
+    ],
+    "hinglish": [
+     "Shaadi ka pressure personal bhi lagta hai aur sabke saamne bhi. Ghar pe is baare mein kya ho raha hai?",
+     "Yeh samajh mein aata hai ki tum apne time pe, apni marzi se chahte ho. Tum kaisa feel kar rahe ho?"
+    ],
+    "hi": [
+     "शादी का दबाव निजी भी लगता है और सबके सामने भी। घर पर इस बारे में क्या हो रहा है?",
+     "यह समझ आता है कि तुम अपने समय पर, अपनी मर्ज़ी से चाहते हो। तुम कैसा महसूस कर रहे हो?"
+    ]
+   }
+  },
+  {
+   "id": "family_illness",
+   "group": "family",
+   "keys": [
+    "mother is sick",
+    "father is sick",
+    "mom is sick",
+    "dad is sick",
+    "in hospital",
+    "hospital mein",
+    "bimaar",
+    "बीमार",
+    "अस्पताल"
+   ],
+   "replies": {
+    "en": [
+     "I'm sorry, it's frightening when someone you love is unwell. How are they doing, and how are you doing?",
+     "That's a lot to carry, worrying about them and keeping everything else going. Who's there with you?"
+    ],
+    "hinglish": [
+     "Jab koi apna bimaar ho toh darr lagta hai. Woh kaise hain, aur tum kaise ho?",
+     "Unki chinta aur baaki sab sambhalna, kaafi bhaari hai. Tumhare saath kaun hai?"
+    ],
+    "hi": [
+     "जब कोई अपना बीमार हो तो डर लगता है। वे कैसे हैं, और तुम कैसे हो?",
+     "उनकी चिंता और बाकी सब संभालना, बहुत भारी है। तुम्हारे साथ कौन है?"
+    ]
+   }
+  },
+  {
+   "id": "homesick",
+   "group": "family",
+   "keys": [
+    "homesick",
+    "miss home",
+    "missing home",
+    "hostel",
+    "pg",
+    "away from home",
+    "ghar ki yaad",
+    "घर की याद"
+   ],
+   "replies": {
+    "en": [
+     "Missing home can creep up at the quietest times. What do you miss most?",
+     "Being away from home takes a lot of adjusting. How long have you been away?"
+    ],
+    "hinglish": [
+     "Ghar ki yaad sabse shaant waqt mein aati hai. Sabse zyada kya yaad aata hai?",
+     "Ghar se door rehna kaafi adjustment maangta hai. Kab se door ho?"
+    ],
+    "hi": [
+     "घर की याद सबसे शांत समय में आती है। सबसे ज़्यादा क्या याद आता है?",
+     "घर से दूर रहना बहुत ढलना माँगता है। कब से दूर हो?"
+    ]
+   }
+  },
+  {
+   "id": "career_vs_family",
+   "group": "family",
+   "keys": [
+    "they want me to do engineering",
+    "they want me to be a doctor",
+    "not my choice",
+    "forced to study",
+    "my dream",
+    "apna sapna",
+    "मेरा सपना",
+    "मजबूरी"
+   ],
+   "replies": {
+    "en": [
+     "It's hard when the path others chose for you doesn't feel like yours. What would you choose if it were only up to you?",
+     "That sounds like a real tug between your wishes and theirs. How much have they heard about what you want?"
+    ],
+    "hinglish": [
+     "Jab doosron ka chuna raasta apna na lage toh mushkil hota hai. Agar sirf tumhare haath mein hota toh kya chunte?",
+     "Tumhari chahat aur unki chahat ke beech kheenchtaan lagti hai. Unhone tumhari baat kitni suni hai?"
+    ],
+    "hi": [
+     "जब दूसरों का चुना रास्ता अपना न लगे तो मुश्किल होता है। अगर सिर्फ़ तुम्हारे हाथ में होता तो क्या चुनते?",
+     "तुम्हारी चाहत और उनकी चाहत के बीच खींचतान लगती है। उन्होंने तुम्हारी बात कितनी सुनी है?"
+    ]
+   }
+  },
+  {
+   "id": "friend_fight",
+   "group": "friends",
+   "keys": [
+    "fight with my friend",
+    "friend is angry",
+    "friend stopped talking",
+    "best friend",
+    "dost se ladai",
+    "dost naraz",
+    "दोस्त से लड़ाई",
+    "दोस्त नाराज़"
+   ],
+   "replies": {
+    "en": [
+     "Falling out with a friend can hurt as much as anything else. What happened between you?",
+     "That's upsetting, especially with someone you're close to. Do you want to fix things, or do you need some space first?"
+    ],
+    "hinglish": [
+     "Dost se ladai bhi utna hi dukh deti hai. Tum dono ke beech kya hua?",
+     "Kisi kareebi ke saath aisa hona pareshan karta hai. Baat theek karna chahte ho, ya pehle thoda waqt chahiye?"
+    ],
+    "hi": [
+     "दोस्त से झगड़ा भी उतना ही दुख देता है। तुम दोनों के बीच क्या हुआ?",
+     "किसी करीबी के साथ ऐसा होना परेशान करता है। बात ठीक करना चाहते हो, या पहले थोड़ा समय चाहिए?"
+    ]
+   }
+  },
+  {
+   "id": "left_out",
+   "group": "friends",
+   "keys": [
+    "left out",
+    "excluded",
+    "they didn't invite me",
+    "not invited",
+    "ignored by friends",
+    "ignore karte",
+    "mujhe chhod ke",
+    "अनदेखा"
+   ],
+   "replies": {
+    "en": [
+     "Being left out hurts, even when it might not have been meant. What happened?",
+     "That feeling of watching from outside is painful. Has it happened before with this group?"
+    ],
+    "hinglish": [
+     "Chhod diya jaana dukh deta hai, chahe jaan boojh ke na ho. Kya hua?",
+     "Bahar se dekhte rehne wali feeling dard deti hai. Kya is group ke saath pehle bhi hua hai?"
+    ],
+    "hi": [
+     "अलग छोड़ दिया जाना दुख देता है, चाहे जान-बूझकर न हो। क्या हुआ?",
+     "बाहर से देखते रहने वाला एहसास दर्द देता है। क्या इस ग्रुप के साथ पहले भी हुआ है?"
+    ]
+   }
+  },
+  {
+   "id": "no_friends",
+   "group": "friends",
+   "keys": [
+    "no friends",
+    "don't have friends",
+    "dont have friends",
+    "koi dost nahi",
+    "friends nahi",
+    "कोई दोस्त नहीं"
+   ],
+   "replies": {
+    "en": [
+     "Not having friends around can make days feel long and quiet. Has it always been this way, or did something change?",
+     "That's a lonely place to be, and more common than people admit. What kind of friendship do you miss most?"
+    ],
+    "hinglish": [
+     "Dost na ho toh din lambe aur chup lagte hain. Kya hamesha aisa tha, ya kuch badla?",
+     "Yeh akela kar deta hai, aur log jitna maante hain usse zyada common hai. Kaisi dosti sabse zyada yaad aati hai?"
+    ],
+    "hi": [
+     "दोस्त न हों तो दिन लंबे और चुप लगते हैं। क्या हमेशा ऐसा था, या कुछ बदला?",
+     "यह अकेला कर देता है, और लोग जितना मानते हैं उससे ज़्यादा आम है। कैसी दोस्ती सबसे ज़्यादा याद आती है?"
+    ]
+   }
+  },
+  {
+   "id": "betrayal",
+   "group": "friends",
+   "keys": [
+    "betrayed",
+    "backstabbed",
+    "lied to me",
+    "trust broken",
+    "dhokha",
+    "dhoka",
+    "धोखा",
+    "भरोसा टूट"
+   ],
+   "replies": {
+    "en": [
+     "Being let down by someone you trusted cuts deep. What happened?",
+     "That kind of hurt can make it hard to trust anyone for a while. How are you feeling about them now?"
+    ],
+    "hinglish": [
+     "Jis pe bharosa tha usse dhokha milna gehra dukh deta hai. Kya hua?",
+     "Aisa dard kuch waqt kisi pe bharosa karna mushkil kar deta hai. Ab unke baare mein kaisa lagta hai?"
+    ],
+    "hi": [
+     "जिस पर भरोसा था उससे धोखा मिलना गहरा दुख देता है। क्या हुआ?",
+     "ऐसा दर्द कुछ समय किसी पर भरोसा करना मुश्किल कर देता है। अब उनके बारे में कैसा लगता है?"
+    ]
+   }
+  },
+  {
+   "id": "peer_pressure",
+   "group": "friends",
+   "keys": [
+    "peer pressure",
+    "they force me",
+    "pressure to drink",
+    "pressure to smoke",
+    "fit in",
+    "everyone else is doing",
+    "दबाव डालते",
+    "pressure me to",
+    "pressurise me",
+    "force me to"
+   ],
+   "replies": {
+    "en": [
+     "It's hard to say no when you want to belong. What are they pushing you towards?",
+     "That's a tough spot, wanting to fit in and wanting to be yourself. How do you feel when you go along with it?"
+    ],
+    "hinglish": [
+     "Jab group ka hissa banna ho toh na kehna mushkil hota hai. Woh tumhe kis cheez ke liye push kar rahe hain?",
+     "Fit hona bhi hai aur khud jaisa rehna bhi, yeh mushkil hai. Jab saath chalte ho toh kaisa lagta hai?"
+    ],
+    "hi": [
+     "जब ग्रुप का हिस्सा बनना हो तो ना कहना मुश्किल होता है। वे तुम्हें किस चीज़ के लिए दबाव डाल रहे हैं?",
+     "फ़िट होना भी है और ख़ुद जैसा रहना भी, यह मुश्किल है। जब साथ चलते हो तो कैसा लगता है?"
+    ]
+   }
+  },
+  {
+   "id": "friend_moved_away",
+   "group": "friends",
+   "keys": [
+    "friend moved",
+    "friends are busy",
+    "drifting apart",
+    "lost touch",
+    "dost door chala",
+    "sab busy hain",
+    "दूर हो गए"
+   ],
+   "replies": {
+    "en": [
+     "Friendships changing as life moves on can leave a quiet ache. Who are you missing?",
+     "It's sad when people drift, even when nobody did anything wrong. Have you been able to stay in touch at all?"
+    ],
+    "hinglish": [
+     "Zindagi aage badhti hai toh dosti badal jaati hai, aur ek khaali pan reh jaata hai. Kise miss kar rahe ho?",
+     "Log door ho jaayein toh dukh hota hai, chahe kisi ki galti na ho. Kya thoda bhi touch mein ho?"
+    ],
+    "hi": [
+     "ज़िंदगी आगे बढ़ती है तो दोस्ती बदल जाती है, और एक खालीपन रह जाता है। किसे याद कर रहे हो?",
+     "लोग दूर हो जाएँ तो दुख होता है, चाहे किसी की ग़लती न हो। क्या थोड़ा भी संपर्क में हो?"
+    ]
+   }
+  },
+  {
+   "id": "breakup",
+   "group": "relationships",
+   "keys": [
+    "breakup",
+    "broke up",
+    "break up",
+    "she left me",
+    "he left me",
+    "left me",
+    "breakup ho gaya",
+    "chhod diya",
+    "ब्रेकअप",
+    "छोड़ दिया"
+   ],
+   "replies": {
+    "en": [
+     "I'm sorry. A breakup can turn ordinary days upside down. How long ago did it happen?",
+     "That's a real loss, and it makes sense that it hurts. What's been the hardest part so far?",
+     "Endings like this take time to settle. How are you looking after yourself through it?"
+    ],
+    "hinglish": [
+     "Breakup se roz ka din ulta pulta ho jaata hai. Kab hua?",
+     "Yeh sach mein ek nuksaan hai, dukh hona swabhavik hai. Ab tak sabse mushkil kya raha?"
+    ],
+    "hi": [
+     "रिश्ता टूटने से रोज़ का दिन उलट-पुलट हो जाता है। कब हुआ?",
+     "यह सच में एक नुकसान है, दुख होना स्वाभाविक है। अब तक सबसे मुश्किल क्या रहा?"
+    ]
+   }
+  },
+  {
+   "id": "unrequited",
+   "group": "relationships",
+   "keys": [
+    "crush",
+    "one sided",
+    "one-sided",
+    "she doesn't like me",
+    "he doesn't like me",
+    "friendzone",
+    "propose",
+    "pasand hai",
+    "पसंद है"
+   ],
+   "replies": {
+    "en": [
+     "Liking someone who doesn't feel the same is its own kind of ache. How did you find out?",
+     "That's hard, hoping and not knowing, or knowing and still hoping. How are you feeling about it today?"
+    ],
+    "hinglish": [
+     "Jise pasand karte ho woh waisa na mehsoos kare, yeh alag hi dard hai. Kaise pata chala?",
+     "Ummeed rakhna aur na jaanna mushkil hota hai. Aaj iske baare mein kaisa lag raha hai?"
+    ],
+    "hi": [
+     "जिसे पसंद करते हो वह वैसा न महसूस करे, यह अलग ही दर्द है। कैसे पता चला?",
+     "उम्मीद रखना और न जानना मुश्किल होता है। आज इसके बारे में कैसा लग रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "relationship_fights",
+   "group": "relationships",
+   "keys": [
+    "girlfriend",
+    "boyfriend",
+    "my partner",
+    "fight with gf",
+    "fight with bf",
+    "relationship problem",
+    "relationship issues",
+    "gf se",
+    "bf se",
+    "रिश्ते में"
+   ],
+   "replies": {
+    "en": [
+     "Relationship troubles can take up a lot of mental space. What's been going on between you two?",
+     "It sounds like things have been tense. What do you most want them to understand?"
+    ],
+    "hinglish": [
+     "Rishte ki pareshani dimaag ki kaafi jagah le leti hai. Tum dono ke beech kya chal raha hai?",
+     "Lagta hai kaafi tension hai. Tum sabse zyada kya chahte ho ki woh samjhein?"
+    ],
+    "hi": [
+     "रिश्ते की परेशानी मन में बहुत जगह ले लेती है। तुम दोनों के बीच क्या चल रहा है?",
+     "लगता है बहुत तनाव है। तुम सबसे ज़्यादा क्या चाहते हो कि वे समझें?"
+    ]
+   }
+  },
+  {
+   "id": "cheating",
+   "group": "relationships",
+   "keys": [
+    "cheated",
+    "cheating on me",
+    "affair",
+    "someone else",
+    "dhokha diya",
+    "cheat kiya"
+   ],
+   "replies": {
+    "en": [
+     "Finding that out is a deep betrayal, and it can shake how you see everything. How did you learn about it?",
+     "I'm sorry. That kind of hurt brings anger, sadness and confusion all at once. What are you feeling most right now?"
+    ],
+    "hinglish": [
+     "Yeh pata chalna gehra dhokha hai, sab kuch hila deta hai. Kaise pata chala?",
+     "Aisa dard gussa, dukh aur confusion sab ek saath laata hai. Abhi sabse zyada kya mehsoos ho raha hai?"
+    ],
+    "hi": [
+     "यह पता चलना गहरा धोखा है, सब कुछ हिला देता है। कैसे पता चला?",
+     "ऐसा दर्द ग़ुस्सा, दुख और उलझन सब एक साथ लाता है। अभी सबसे ज़्यादा क्या महसूस हो रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "missing_ex",
+   "group": "relationships",
+   "keys": [
+    "miss my ex",
+    "missing my ex",
+    "ex ki yaad",
+    "can't forget",
+    "cant forget",
+    "still love",
+    "abhi bhi pyaar",
+    "भूल नहीं पा रहा",
+    "भूल नहीं पा रही"
+   ],
+   "replies": {
+    "en": [
+     "Missing someone even after it's over is natural. What moments bring them back to mind most?",
+     "Feelings don't switch off when a relationship ends. How long has it been?"
+    ],
+    "hinglish": [
+     "Khatam hone ke baad bhi kisi ko miss karna swabhavik hai. Kaun se pal unki yaad sabse zyada dilaate hain?",
+     "Rishta khatam hone se feelings band nahi hoti. Kitna waqt hua?"
+    ],
+    "hi": [
+     "ख़त्म होने के बाद भी किसी को याद करना स्वाभाविक है। कौन से पल उनकी याद सबसे ज़्यादा दिलाते हैं?",
+     "रिश्ता ख़त्म होने से भावनाएँ बंद नहीं होतीं। कितना समय हुआ?"
+    ]
+   }
+  },
+  {
+   "id": "long_distance",
+   "group": "relationships",
+   "keys": [
+    "long distance",
+    "ldr",
+    "far away from her",
+    "far away from him",
+    "different city",
+    "door rehte"
+   ],
+   "replies": {
+    "en": [
+     "Distance asks a lot of patience from both people. What's been hardest about it lately?",
+     "Missing someone every day is tiring. How do you two stay connected?"
+    ],
+    "hinglish": [
+     "Doori dono se kaafi sabr maangti hai. Aajkal sabse mushkil kya lag raha hai?",
+     "Roz kisi ko miss karna thaka deta hai. Tum dono kaise jude rehte ho?"
+    ],
+    "hi": [
+     "दूरी दोनों से बहुत सब्र माँगती है। आजकल सबसे मुश्किल क्या लग रहा है?",
+     "रोज़ किसी को याद करना थका देता है। तुम दोनों कैसे जुड़े रहते हो?"
+    ]
+   }
+  },
+  {
+   "id": "relationship_confusion",
+   "group": "relationships",
+   "keys": [
+    "situationship",
+    "mixed signals",
+    "not sure if he likes",
+    "not sure if she likes",
+    "what are we",
+    "confused about us",
+    "rishta kya hai"
+   ],
+   "replies": {
+    "en": [
+     "Not knowing where you stand with someone is unsettling. What makes it feel unclear?",
+     "Mixed signals can keep your mind busy all day. What would you want to ask them, if it felt safe to?"
+    ],
+    "hinglish": [
+     "Kisi ke saath kahan khade ho yeh na pata ho toh bechaini hoti hai. Kya cheez unclear lagti hai?",
+     "Mixed signals din bhar dimaag mein ghoomte rehte hain. Agar safe lage toh unse kya poochna chahoge?"
+    ],
+    "hi": [
+     "किसी के साथ कहाँ खड़े हो यह न पता हो तो बेचैनी होती है। क्या चीज़ साफ़ नहीं लगती?",
+     "उलझे इशारे दिन भर मन में घूमते रहते हैं। अगर सुरक्षित लगे तो उनसे क्या पूछना चाहोगे?"
+    ]
+   }
+  },
+  {
+   "id": "partner_family_disapproval",
+   "group": "relationships",
+   "keys": [
+    "family won't accept",
+    "parents don't approve",
+    "inter caste",
+    "intercaste",
+    "love marriage",
+    "ghar wale nahi maanenge",
+    "घरवाले नहीं मानेंगे"
+   ],
+   "replies": {
+    "en": [
+     "Being caught between someone you love and your family is painful. How are you holding up?",
+     "That's a very hard place to be. Who knows about it so far?"
+    ],
+    "hinglish": [
+     "Jise pyaar karte ho aur ghar walon ke beech phansna dard deta hai. Kaise sambhal rahe ho?",
+     "Yeh bahut mushkil jagah hai. Ab tak kis kis ko pata hai?"
+    ],
+    "hi": [
+     "जिसे प्यार करते हो और घरवालों के बीच फँसना दर्द देता है। कैसे संभाल रहे हो?",
+     "यह बहुत मुश्किल जगह है। अब तक किस-किस को पता है?"
+    ]
+   }
+  },
+  {
+   "id": "lonely",
+   "group": "loneliness",
+   "keys": [
+    "lonely",
+    "alone",
+    "loneliness",
+    "akela",
+    "akeli",
+    "akelapan",
+    "अकेला",
+    "अकेली",
+    "अकेलापन"
+   ],
+   "replies": {
+    "en": [
+     "Loneliness can feel heavy, even with people around. When does it feel strongest for you?",
+     "I'm glad you said it out loud. Is it more that there's nobody around, or that nobody around really gets you?",
+     "That's a hard feeling to sit with. What has helped, even a little, on lonely days before?"
+    ],
+    "hinglish": [
+     "Akelapan bhaari lagta hai, chahe log aas paas hon. Yeh sabse zyada kab mehsoos hota hai?",
+     "Achha kiya jo bola. Koi aas paas nahi hai, ya jo hain woh samajhte nahi?"
+    ],
+    "hi": [
+     "अकेलापन भारी लगता है, चाहे लोग आसपास हों। यह सबसे ज़्यादा कब महसूस होता है?",
+     "अच्छा किया जो कहा। कोई आसपास नहीं है, या जो हैं वे समझते नहीं?"
+    ]
+   }
+  },
+  {
+   "id": "no_one_to_talk",
+   "group": "loneliness",
+   "keys": [
+    "no one to talk",
+    "nobody to talk",
+    "no one listens",
+    "nobody listens",
+    "koi baat karne wala nahi",
+    "kisi se baat nahi",
+    "किसी से बात नहीं"
+   ],
+   "replies": {
+    "en": [
+     "I'm here, and I'm listening. What's been on your mind that you haven't been able to say to anyone?",
+     "Not having anyone to talk to makes everything heavier. Take your time, what would you like to get off your chest?"
+    ],
+    "hinglish": [
+     "Main yahan hoon, sun rahi hoon. Kya baat hai jo kisi se keh nahi paaye?",
+     "Baat karne wala koi na ho toh sab bhaari lagta hai. Aaram se batao, kya kehna chahte ho?"
+    ],
+    "hi": [
+     "मैं यहाँ हूँ, सुन रही हूँ। क्या बात है जो किसी से कह नहीं पाए?",
+     "बात करने वाला कोई न हो तो सब भारी लगता है। आराम से बताओ, क्या कहना चाहते हो?"
+    ]
+   }
+  },
+  {
+   "id": "invisible",
+   "group": "loneliness",
+   "keys": [
+    "invisible",
+    "nobody notices",
+    "no one cares",
+    "nobody cares",
+    "kisi ko farak nahi",
+    "koi parwah nahi",
+    "किसी को फ़र्क नहीं"
+   ],
+   "replies": {
+    "en": [
+     "Feeling like no one notices you is painful. What's made you feel that way lately?",
+     "That sounds really lonely. You matter, and I'd like to hear what's been happening."
+    ],
+    "hinglish": [
+     "Aisa lagna ki kisi ko farak nahi padta, bahut dukh deta hai. Aajkal aisa kyun lag raha hai?",
+     "Yeh kaafi akela kar dene wala hai. Tum maayne rakhte ho, batao kya ho raha hai."
+    ],
+    "hi": [
+     "ऐसा लगना कि किसी को फ़र्क नहीं पड़ता, बहुत दुख देता है। आजकल ऐसा क्यों लग रहा है?",
+     "यह बहुत अकेला कर देने वाला है। तुम मायने रखते हो, बताओ क्या हो रहा है।"
+    ]
+   }
+  },
+  {
+   "id": "new_city",
+   "group": "loneliness",
+   "keys": [
+    "new city",
+    "moved to",
+    "don't know anyone",
+    "naya sheher",
+    "naye sheher",
+    "kisi ko nahi jaanta",
+    "नया शहर"
+   ],
+   "replies": {
+    "en": [
+     "Starting over somewhere new can be lonely before it gets better. How long have you been there?",
+     "It takes time to build a life in a new place. What do you miss most from before?"
+    ],
+    "hinglish": [
+     "Naye sheher mein shuru karna pehle akela lagta hai, phir behtar hota hai. Kab se wahan ho?",
+     "Nayi jagah pe zindagi banane mein waqt lagta hai. Pehle ki kaunsi cheez sabse zyada yaad aati hai?"
+    ],
+    "hi": [
+     "नए शहर में शुरू करना पहले अकेला लगता है, फिर बेहतर होता है। कब से वहाँ हो?",
+     "नई जगह पर ज़िंदगी बनाने में समय लगता है। पहले की कौन सी चीज़ सबसे ज़्यादा याद आती है?"
+    ]
+   }
+  },
+  {
+   "id": "sad",
+   "group": "low_mood",
+   "keys": [
+    "sad",
+    "feeling low",
+    "feeling down",
+    "upset",
+    "dukhi",
+    "udaas",
+    "mood off",
+    "mood kharab",
+    "दुखी",
+    "उदास",
+    "mood bahut kharab",
+    "mood bahut off",
+    "feeling sad"
+   ],
+   "replies": {
+    "en": [
+     "I'm sorry you're feeling low. Do you know what brought it on, or has it just been sitting there?",
+     "That sounds hard. What's been happening that's made today feel this way?",
+     "Thank you for telling me. Would you like to talk about it, or would something gentle like a short breathing practice help more right now?"
+    ],
+    "hinglish": [
+     "Sunke bura laga ki mann udaas hai. Pata hai kis wajah se, ya bas aise hi hai?",
+     "Yeh mushkil lag raha hai. Kya hua jisse aaj aisa lag raha hai?"
+    ],
+    "hi": [
+     "सुनकर बुरा लगा कि मन उदास है। पता है किस वजह से, या बस ऐसे ही है?",
+     "यह मुश्किल लग रहा है। क्या हुआ जिससे आज ऐसा लग रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "empty_numb",
+   "group": "low_mood",
+   "keys": [
+    "empty",
+    "numb",
+    "feel nothing",
+    "don't feel anything",
+    "khaali",
+    "kuch feel nahi",
+    "खालीपन",
+    "सुन्न"
+   ],
+   "replies": {
+    "en": [
+     "Feeling empty or numb can be more unsettling than feeling sad. How long has it been like this?",
+     "That flatness is a real feeling too, even if it doesn't look like one. What were things like before it started?"
+    ],
+    "hinglish": [
+     "Khaali ya sunn lagna kabhi kabhi udaasi se bhi zyada pareshan karta hai. Kab se aisa hai?",
+     "Yeh khaalipan bhi ek asli feeling hai. Isse pehle cheezein kaisi thi?"
+    ],
+    "hi": [
+     "ख़ाली या सुन्न लगना कभी-कभी उदासी से भी ज़्यादा परेशान करता है। कब से ऐसा है?",
+     "यह खालीपन भी एक असली एहसास है। इससे पहले चीज़ें कैसी थीं?"
+    ]
+   }
+  },
+  {
+   "id": "crying",
+   "group": "low_mood",
+   "keys": [
+    "crying",
+    "cried",
+    "can't stop crying",
+    "tears",
+    "rona",
+    "ro raha",
+    "ro rahi",
+    "रो रहा",
+    "रो रही",
+    "आँसू"
+   ],
+   "replies": {
+    "en": [
+     "It's okay to cry. It often means something has been held in for a while. What's been building up?",
+     "I'm here with you. Take a slow breath if you can. What brought the tears today?"
+    ],
+    "hinglish": [
+     "Rona theek hai. Aksar iska matlab hota hai kuch der se andar dabaa tha. Kya jama ho raha tha?",
+     "Main yahan hoon. Ho sake toh ek dheemi saans lo. Aaj aansu kis baat pe aaye?"
+    ],
+    "hi": [
+     "रोना ठीक है। अक्सर इसका मतलब होता है कुछ देर से अंदर दबा था। क्या जमा हो रहा था?",
+     "मैं यहाँ हूँ। हो सके तो एक धीमी साँस लो। आज आँसू किस बात पर आए?"
+    ]
+   }
+  },
+  {
+   "id": "unmotivated",
+   "group": "low_mood",
+   "keys": [
+    "no motivation",
+    "unmotivated",
+    "don't feel like doing anything",
+    "lazy",
+    "can't get out of bed",
+    "kuch karne ka mann nahi",
+    "mann nahi kar raha",
+    "कुछ करने का मन नहीं"
+   ],
+   "replies": {
+    "en": [
+     "When everything feels like too much effort, even small things count. What's one tiny thing you managed today?",
+     "That heaviness isn't laziness. How long have you been feeling this way?",
+     "Sometimes the smallest step helps more than a big plan. Would standing up and drinking a glass of water feel possible right now?"
+    ],
+    "hinglish": [
+     "Jab har cheez bhaari lage, chhoti cheezein bhi maayne rakhti hain. Aaj ek chhoti cheez kya kar paaye?",
+     "Yeh bhaaripan aalas nahi hai. Kab se aisa lag raha hai?"
+    ],
+    "hi": [
+     "जब हर चीज़ भारी लगे, छोटी चीज़ें भी मायने रखती हैं। आज एक छोटी चीज़ क्या कर पाए?",
+     "यह भारीपन आलस नहीं है। कब से ऐसा लग रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "tired_of_everything",
+   "group": "low_mood",
+   "keys": [
+    "tired of everything",
+    "fed up",
+    "sick of everything",
+    "had enough",
+    "thak gaya hoon",
+    "thak gayi hoon",
+    "pareshan ho gaya",
+    "तंग आ गया",
+    "तंग आ गई"
+   ],
+   "replies": {
+    "en": [
+     "It sounds like you've been carrying a lot for a long time. What's been wearing you down the most?",
+     "That kind of tiredness goes deeper than sleep. What would help you feel even a little lighter today?"
+    ],
+    "hinglish": [
+     "Lagta hai bahut der se bahut kuch utha rahe ho. Sabse zyada kya thaka raha hai?",
+     "Yeh thakaan neend se zyada gehri hai. Aaj thoda halka mehsoos karne mein kya madad karega?"
+    ],
+    "hi": [
+     "लगता है बहुत देर से बहुत कुछ उठा रहे हो। सबसे ज़्यादा क्या थका रहा है?",
+     "यह थकान नींद से ज़्यादा गहरी है। आज थोड़ा हल्का महसूस करने में क्या मदद करेगा?"
+    ]
+   }
+  },
+  {
+   "id": "bad_day",
+   "group": "low_mood",
+   "keys": [
+    "bad day",
+    "rough day",
+    "terrible day",
+    "worst day",
+    "awful day",
+    "din kharab",
+    "bura din",
+    "बुरा दिन"
+   ],
+   "replies": {
+    "en": [
+     "Sorry today was rough. What happened?",
+     "Some days just pile up. What was the hardest moment of today?",
+     "That sounds like a long day. Do you want to tell me about it, or would a few slow breaths help first?"
+    ],
+    "hinglish": [
+     "Sorry aaj ka din kharab raha. Kya hua?",
+     "Kuch din sab ek ke upar ek aata hai. Aaj ka sabse mushkil pal kaunsa tha?"
+    ],
+    "hi": [
+     "माफ़ करना आज का दिन ख़राब रहा। क्या हुआ?",
+     "कुछ दिन सब एक के ऊपर एक आता है। आज का सबसे मुश्किल पल कौन सा था?"
+    ]
+   }
+  },
+  {
+   "id": "nothing_feels_good",
+   "group": "low_mood",
+   "keys": [
+    "nothing makes me happy",
+    "nothing feels good",
+    "nothing interests me",
+    "don't enjoy anything",
+    "kuch achha nahi lagta",
+    "कुछ अच्छा नहीं लगता"
+   ],
+   "replies": {
+    "en": [
+     "When things that used to feel good stop feeling good, it's worth paying attention to. How long has it been like this?",
+     "That sounds really dull and heavy. What used to bring you some joy, even small?"
+    ],
+    "hinglish": [
+     "Jo cheezein pehle achhi lagti thi woh na lagein, toh dhyan dena zaroori hai. Kab se aisa hai?",
+     "Yeh kaafi bhaari aur feeka lagta hai. Pehle kis cheez se thodi khushi milti thi?"
+    ],
+    "hi": [
+     "जो चीज़ें पहले अच्छी लगती थीं वे न लगें, तो ध्यान देना ज़रूरी है। कब से ऐसा है?",
+     "यह बहुत भारी और फीका लगता है। पहले किस चीज़ से थोड़ी ख़ुशी मिलती थी?"
+    ]
+   }
+  },
+  {
+   "id": "hopeless_mild",
+   "group": "low_mood",
+   "keys": [
+    "what's the point",
+    "whats the point",
+    "nothing will change",
+    "it will never get better",
+    "koi fayda nahi",
+    "kuch nahi badlega",
+    "कोई फ़ायदा नहीं",
+    "pointless",
+    "no point",
+    "everything is pointless",
+    "hopeless"
+   ],
+   "replies": {
+    "en": [
+     "That sounds like a really heavy place to be. I'm here. What's been happening that makes it feel this way?",
+     "When things feel pointless, it usually means you've been hurting for a while. If it ever feels unsafe, Tele-MANAS (14416) is free and open all day. What's weighing on you most?"
+    ],
+    "hinglish": [
+     "Yeh bahut bhaari jagah lagti hai. Main yahan hoon. Kya ho raha hai jisse aisa lag raha hai?",
+     "Jab sab bekaar lage, matlab tum der se dard mein ho. Agar kabhi asurakshit lage toh Tele-MANAS (14416) free hai, din bhar khula. Sabse zyada kya bhaari hai?"
+    ],
+    "hi": [
+     "यह बहुत भारी जगह लगती है। मैं यहाँ हूँ। क्या हो रहा है जिससे ऐसा लग रहा है?",
+     "जब सब बेकार लगे, मतलब तुम देर से दर्द में हो। अगर कभी असुरक्षित लगे तो टेली-मानस (14416) मुफ़्त है, दिन भर खुला। सबसे ज़्यादा क्या भारी है?"
+    ]
+   }
+  },
+  {
+   "id": "anxious",
+   "group": "anxiety",
+   "keys": [
+    "anxious",
+    "anxiety",
+    "nervous",
+    "worried",
+    "tensed",
+    "tension",
+    "ghabrahat",
+    "chinta",
+    "घबराहट",
+    "चिंता",
+    "बेचैनी",
+    "bechaini"
+   ],
+   "replies": {
+    "en": [
+     "Anxiety can make the body feel on alert even when nothing is happening. What's on your mind most right now?",
+     "That restless, worried feeling is hard. Would a slow breath help first, in for four, out for six?",
+     "Thank you for telling me. Is the worry about something specific, or more of a general unease?"
+    ],
+    "hinglish": [
+     "Ghabrahat mein shareer alert rehta hai, chahe kuch ho na raha ho. Abhi dimaag mein sabse zyada kya hai?",
+     "Yeh bechaini wali feeling mushkil hoti hai. Pehle ek dheemi saans lein, chaar tak andar, chhe tak bahar?"
+    ],
+    "hi": [
+     "घबराहट में शरीर सतर्क रहता है, चाहे कुछ हो न रहा हो। अभी मन में सबसे ज़्यादा क्या है?",
+     "यह बेचैनी वाला एहसास मुश्किल होता है। पहले एक धीमी साँस लें, चार तक अंदर, छह तक बाहर?"
+    ]
+   }
+  },
+  {
+   "id": "panic",
+   "group": "anxiety",
+   "keys": [
+    "panic",
+    "panic attack",
+    "can't breathe",
+    "cant breathe",
+    "heart racing",
+    "heart beating fast",
+    "saans nahi",
+    "dil tez",
+    "साँस नहीं",
+    "दिल तेज़"
+   ],
+   "replies": {
+    "en": [
+     "That sounds frightening. Let's slow down together: breathe in gently for four, hold for a moment, and out slowly for six. Can you feel your feet on the floor?",
+     "Panic feels awful, and it does pass. Try naming five things you can see around you. I'm right here."
+    ],
+    "hinglish": [
+     "Yeh darawna lagta hai. Saath mein dheere karte hain: chaar tak saans andar, thoda roko, chhe tak dheere bahar. Pair zameen pe mehsoos ho rahe hain?",
+     "Panic bahut bura lagta hai, aur yeh guzar jaata hai. Aas paas paanch cheezein dekh ke unka naam lo. Main yahin hoon."
+    ],
+    "hi": [
+     "यह डरावना लगता है। साथ में धीरे करते हैं: चार तक साँस अंदर, थोड़ा रुको, छह तक धीरे बाहर। पैर ज़मीन पर महसूस हो रहे हैं?",
+     "घबराहट का दौरा बहुत बुरा लगता है, और यह गुज़र जाता है। आसपास पाँच चीज़ें देखकर उनका नाम लो। मैं यहीं हूँ।"
+    ]
+   }
+  },
+  {
+   "id": "overthinking",
+   "group": "anxiety",
+   "keys": [
+    "overthinking",
+    "overthink",
+    "thinking too much",
+    "zyada sochna",
+    "bahut sochta",
+    "bahut sochti",
+    "ज़्यादा सोचना",
+    "keep thinking",
+    "same thing again",
+    "can't stop thinking",
+    "cant stop thinking",
+    "thoughts keep"
+   ],
+   "replies": {
+    "en": [
+     "Overthinking can feel like a loop that won't stop. What thought keeps coming back?",
+     "It sounds like your mind is working overtime. Sometimes writing the thought down takes away some of its grip. Want to try that in Write it down?",
+     "That's exhausting. Is the loop about something that already happened, or something that might happen?"
+    ],
+    "hinglish": [
+     "Zyada sochna ek loop jaisa lagta hai jo rukta nahi. Kaunsi baat baar baar aa rahi hai?",
+     "Dimaag overtime kar raha hai. Kabhi kabhi likh dene se soch ki pakad kam hoti hai. Write it down mein try karein?"
+    ],
+    "hi": [
+     "ज़्यादा सोचना एक चक्कर जैसा लगता है जो रुकता नहीं। कौन सी बात बार-बार आ रही है?",
+     "मन ज़रूरत से ज़्यादा काम कर रहा है। कभी-कभी लिख देने से सोच की पकड़ कम होती है। 'लिख डालो' में आज़माएँ?"
+    ]
+   }
+  },
+  {
+   "id": "future_worry",
+   "group": "anxiety",
+   "keys": [
+    "worried about future",
+    "scared of future",
+    "what if",
+    "uncertain future",
+    "future ki chinta",
+    "aage kya hoga",
+    "आगे क्या होगा"
+   ],
+   "replies": {
+    "en": [
+     "Not knowing what's ahead can make the mind race through every possibility. Which 'what if' is loudest right now?",
+     "The future feels big when you look at all of it at once. What's one thing you can do today that your future self would thank you for?"
+    ],
+    "hinglish": [
+     "Aage kya hoga na pata ho toh dimaag har possibility pe daudta hai. Abhi kaunsa 'kya hoga agar' sabse tez hai?",
+     "Pura future ek saath dekho toh bada lagta hai. Aaj ek kya kaam kar sakte ho jiske liye aage tum khud ko thanks bologe?"
+    ],
+    "hi": [
+     "आगे क्या होगा न पता हो तो मन हर संभावना पर दौड़ता है। अभी कौन सा 'अगर ऐसा हुआ तो' सबसे तेज़ है?",
+     "पूरा भविष्य एक साथ देखो तो बड़ा लगता है। आज एक क्या काम कर सकते हो जिसके लिए आगे ख़ुद को धन्यवाद दोगे?"
+    ]
+   }
+  },
+  {
+   "id": "social_anxiety",
+   "group": "anxiety",
+   "keys": [
+    "social anxiety",
+    "scared of people",
+    "awkward",
+    "shy",
+    "people judge me",
+    "log kya kahenge",
+    "sharam",
+    "लोग क्या कहेंगे",
+    "शर्म"
+   ],
+   "replies": {
+    "en": [
+     "Worrying about how others see you can make social moments exhausting. When does it feel strongest?",
+     "That fear of being judged is very common, even if it feels like you're the only one. What situation is coming up that's on your mind?"
+    ],
+    "hinglish": [
+     "Log kya sochenge yeh chinta milna julna thaka deti hai. Yeh sabse zyada kab hota hai?",
+     "Judge hone ka darr bahut common hai, chahe lage ki sirf tumhe hai. Kaunsi situation aane wali hai jo dimaag mein hai?"
+    ],
+    "hi": [
+     "लोग क्या सोचेंगे यह चिंता मिलना-जुलना थका देती है। यह सबसे ज़्यादा कब होता है?",
+     "परखे जाने का डर बहुत आम है, चाहे लगे कि सिर्फ़ तुम्हें है। कौन सी स्थिति आने वाली है जो मन में है?"
+    ]
+   }
+  },
+  {
+   "id": "health_anxiety",
+   "group": "anxiety",
+   "keys": [
+    "health anxiety",
+    "scared i have a disease",
+    "googling symptoms",
+    "something wrong with my body",
+    "bimari ka darr",
+    "बीमारी का डर"
+   ],
+   "replies": {
+    "en": [
+     "Worrying about your health can be very consuming. Have you been able to see a doctor about it?",
+     "That fear can make every small feeling in the body seem alarming. A doctor is the right person to check it. What's been worrying you?"
+    ],
+    "hinglish": [
+     "Sehat ki chinta kaafi gher leti hai. Kya doctor ko dikha paaye?",
+     "Yeh darr shareer ki har chhoti feeling ko darawna bana deta hai. Check karwane ke liye doctor sahi hain. Kya chinta ho rahi hai?"
+    ],
+    "hi": [
+     "सेहत की चिंता बहुत घेर लेती है। क्या डॉक्टर को दिखा पाए?",
+     "यह डर शरीर के हर छोटे एहसास को डरावना बना देता है। जाँच के लिए डॉक्टर सही हैं। क्या चिंता हो रही है?"
+    ]
+   }
+  },
+  {
+   "id": "nervous_event",
+   "group": "anxiety",
+   "keys": [
+    "first day",
+    "tomorrow is big",
+    "big day tomorrow",
+    "nervous about tomorrow",
+    "kal bada din",
+    "kal interview",
+    "कल बड़ा दिन"
+   ],
+   "replies": {
+    "en": [
+     "Nerves before a big day mean it matters to you. What's happening tomorrow?",
+     "It's normal to feel jittery. What would help you feel a bit more ready tonight?"
+    ],
+    "hinglish": [
+     "Bade din se pehle ghabrahat ka matlab hai yeh tumhare liye maayne rakhta hai. Kal kya hai?",
+     "Ghabrahat normal hai. Aaj raat thoda zyada ready feel karne mein kya madad karega?"
+    ],
+    "hi": [
+     "बड़े दिन से पहले घबराहट का मतलब है यह तुम्हारे लिए मायने रखता है। कल क्या है?",
+     "घबराहट सामान्य है। आज रात थोड़ा ज़्यादा तैयार महसूस करने में क्या मदद करेगा?"
+    ]
+   }
+  },
+  {
+   "id": "fear_of_failure",
+   "group": "anxiety",
+   "keys": [
+    "scared of failing",
+    "afraid of failing",
+    "fear of failure",
+    "what if i fail",
+    "fail ho gaya toh",
+    "fail hone ka darr",
+    "असफल होने का डर"
+   ],
+   "replies": {
+    "en": [
+     "The fear of failing can stop us before we even start. What feels like it's riding on this?",
+     "That fear makes sense when something matters to you. If it didn't go perfectly, what would actually happen?"
+    ],
+    "hinglish": [
+     "Fail hone ka darr shuru karne se pehle hi rok deta hai. Is pe kya kya tika lagta hai?",
+     "Jab koi cheez maayne rakhti hai toh yeh darr samajh mein aata hai. Agar perfect na hua toh asal mein kya hoga?"
+    ],
+    "hi": [
+     "असफल होने का डर शुरू करने से पहले ही रोक देता है। इस पर क्या-क्या टिका लगता है?",
+     "जब कोई चीज़ मायने रखती है तो यह डर समझ आता है। अगर सब सही न हुआ तो असल में क्या होगा?"
+    ]
+   }
+  },
+  {
+   "id": "angry",
+   "group": "anger",
+   "keys": [
+    "angry",
+    "anger",
+    "furious",
+    "pissed",
+    "gussa",
+    "gusse",
+    "naraz",
+    "ग़ुस्सा",
+    "गुस्सा",
+    "नाराज़"
+   ],
+   "replies": {
+    "en": [
+     "Anger usually means something felt unfair or crossed a line. What happened?",
+     "It sounds like something really got to you. Do you want to let it out here first?",
+     "That's a lot of heat. Before anything else, would it help to step away for a minute and breathe out slowly?"
+    ],
+    "hinglish": [
+     "Gussa aksar tab aata hai jab kuch unfair lage. Kya hua?",
+     "Lagta hai kisi baat ne bahut chubha. Pehle yahan nikaalna chahoge?"
+    ],
+    "hi": [
+     "ग़ुस्सा अक्सर तब आता है जब कुछ ग़लत लगे। क्या हुआ?",
+     "लगता है किसी बात ने बहुत चुभा। पहले यहाँ निकालना चाहोगे?"
+    ]
+   }
+  },
+  {
+   "id": "irritable",
+   "group": "anger",
+   "keys": [
+    "irritated",
+    "irritable",
+    "annoyed",
+    "everything irritates",
+    "chidchida",
+    "chid",
+    "चिड़चिड़ा"
+   ],
+   "replies": {
+    "en": [
+     "When small things irritate you a lot, it's often a sign you're running low. How have you been sleeping and eating?",
+     "That on-edge feeling is tiring. Has something bigger been weighing on you underneath?"
+    ],
+    "hinglish": [
+     "Jab chhoti baatein bahut chidhaayein, aksar matlab hota hai andar energy kam hai. Neend aur khaana kaisa chal raha hai?",
+     "Yeh chidchidapan thaka deta hai. Kya andar koi badi baat bhaari pad rahi hai?"
+    ],
+    "hi": [
+     "जब छोटी बातें बहुत चिढ़ाएँ, अक्सर मतलब होता है अंदर ऊर्जा कम है। नींद और खाना कैसा चल रहा है?",
+     "यह चिड़चिड़ापन थका देता है। क्या अंदर कोई बड़ी बात भारी पड़ रही है?"
+    ]
+   }
+  },
+  {
+   "id": "angry_at_self",
+   "group": "anger",
+   "keys": [
+    "angry at myself",
+    "hate myself for",
+    "so stupid of me",
+    "khud pe gussa",
+    "khud se naraz",
+    "ख़ुद पर ग़ुस्सा"
+   ],
+   "replies": {
+    "en": [
+     "Being angry at yourself can be the hardest kind. What happened that you're blaming yourself for?",
+     "It sounds like you're being really hard on yourself. What would you say to a friend who did the same thing?"
+    ],
+    "hinglish": [
+     "Khud pe gussa sabse mushkil hota hai. Kya hua jiske liye khud ko dosh de rahe ho?",
+     "Lagta hai khud pe bahut sakht ho. Agar kisi dost ne yahi kiya hota toh use kya kehte?"
+    ],
+    "hi": [
+     "ख़ुद पर ग़ुस्सा सबसे मुश्किल होता है। क्या हुआ जिसके लिए ख़ुद को दोष दे रहे हो?",
+     "लगता है ख़ुद पर बहुत सख़्त हो। अगर किसी दोस्त ने यही किया होता तो उसे क्या कहते?"
+    ]
+   }
+  },
+  {
+   "id": "shouted_regret",
+   "group": "anger",
+   "keys": [
+    "i shouted",
+    "yelled at",
+    "lost my temper",
+    "said something bad",
+    "chilla diya",
+    "bura bol diya",
+    "चिल्ला दिया"
+   ],
+   "replies": {
+    "en": [
+     "It's clear you care, because you're thinking about it now. What happened in that moment?",
+     "Losing your temper happens to everyone sometimes. Would you want to make it right with them?"
+    ],
+    "hinglish": [
+     "Tum ab is baare mein soch rahe ho, matlab parwah karte ho. Us pal mein kya hua tha?",
+     "Gussa kabhi na kabhi sabse ho jaata hai. Kya unse baat theek karna chahoge?"
+    ],
+    "hi": [
+     "तुम अब इस बारे में सोच रहे हो, मतलब परवाह करते हो। उस पल में क्या हुआ था?",
+     "ग़ुस्सा कभी न कभी सबसे हो जाता है। क्या उनसे बात ठीक करना चाहोगे?"
+    ]
+   }
+  },
+  {
+   "id": "low_self_worth",
+   "group": "self",
+   "keys": [
+    "worthless",
+    "useless",
+    "i am nothing",
+    "i'm a failure",
+    "im a failure",
+    "bekaar hoon",
+    "kisi kaam ka nahi",
+    "बेकार हूँ",
+    "किसी काम का नहीं"
+   ],
+   "replies": {
+    "en": [
+     "I'm sorry you're feeling that way about yourself. Those thoughts can feel true without being true. What brought them up today?",
+     "That's a painful way to see yourself. Has something happened recently that made it louder?"
+    ],
+    "hinglish": [
+     "Khud ke baare mein aisa lagna dukh deta hai. Aise khayal sach lagte hain par hote nahi. Aaj yeh kyun aaye?",
+     "Khud ko aise dekhna dard deta hai. Kya haal mein kuch hua jisse yeh aawaaz tez hui?"
+    ],
+    "hi": [
+     "ख़ुद के बारे में ऐसा लगना दुख देता है। ऐसे ख़याल सच लगते हैं पर होते नहीं। आज ये क्यों आए?",
+     "ख़ुद को ऐसे देखना दर्द देता है। क्या हाल में कुछ हुआ जिससे यह आवाज़ तेज़ हुई?"
+    ]
+   }
+  },
+  {
+   "id": "comparison",
+   "group": "self",
+   "keys": [
+    "comparing myself",
+    "compare myself",
+    "everyone is ahead",
+    "others are better",
+    "sab aage",
+    "doosron se compare",
+    "तुलना"
+   ],
+   "replies": {
+    "en": [
+     "Comparing ourselves to others rarely shows the whole picture. Who have you been measuring yourself against?",
+     "It can feel like everyone is moving faster. What would 'enough' look like for you, by your own measure?"
+    ],
+    "hinglish": [
+     "Doosron se compare karna poori tasveer kabhi nahi dikhata. Kis se apne aap ko naap rahe ho?",
+     "Lagta hai sab tez chal rahe hain. Tumhare apne hisaab se 'kaafi' kaisa dikhega?"
+    ],
+    "hi": [
+     "दूसरों से तुलना करना पूरी तस्वीर कभी नहीं दिखाता। किससे ख़ुद को नाप रहे हो?",
+     "लगता है सब तेज़ चल रहे हैं। तुम्हारे अपने हिसाब से 'काफ़ी' कैसा दिखेगा?"
+    ]
+   }
+  },
+  {
+   "id": "body_image",
+   "group": "self",
+   "keys": [
+    "ugly",
+    "fat",
+    "too thin",
+    "my looks",
+    "body image",
+    "how i look",
+    "dark skin",
+    "mota",
+    "moti",
+    "patla",
+    "dikhne",
+    "रंग",
+    "मोटा",
+    "मोटी",
+    "my body",
+    "hate my body",
+    "my face",
+    "my weight"
+   ],
+   "replies": {
+    "en": [
+     "How we feel about our looks can affect a lot of the day. What's been making you feel this way?",
+     "That sounds hurtful to carry around. Has someone said something, or is it more a voice inside?"
+    ],
+    "hinglish": [
+     "Apne dikhne ke baare mein jo lagta hai woh pura din asar karta hai. Kya cheez aisa mehsoos kara rahi hai?",
+     "Yeh bojh uthana dukh deta hai. Kisi ne kuch kaha, ya andar ki aawaaz hai?"
+    ],
+    "hi": [
+     "अपने दिखने के बारे में जो लगता है वह पूरे दिन असर करता है। क्या चीज़ ऐसा महसूस करा रही है?",
+     "यह बोझ उठाना दुख देता है। किसी ने कुछ कहा, या अंदर की आवाज़ है?"
+    ]
+   }
+  },
+  {
+   "id": "guilt",
+   "group": "self",
+   "keys": [
+    "guilty",
+    "guilt",
+    "my fault",
+    "i ruined",
+    "mistake was mine",
+    "galti meri",
+    "meri galti",
+    "मेरी ग़लती",
+    "अपराधबोध"
+   ],
+   "replies": {
+    "en": [
+     "Guilt often shows how much we care. What do you feel responsible for?",
+     "That sounds heavy to hold. Is there anything that could still be put right, even a little?"
+    ],
+    "hinglish": [
+     "Guilt dikhata hai ki hum kitni parwah karte hain. Kis baat ke liye khud ko zimmedar maan rahe ho?",
+     "Yeh bhaari hai. Kya kuch thoda bhi theek kiya ja sakta hai?"
+    ],
+    "hi": [
+     "अपराधबोध दिखाता है कि हम कितनी परवाह करते हैं। किस बात के लिए ख़ुद को ज़िम्मेदार मान रहे हो?",
+     "यह भारी है। क्या कुछ थोड़ा भी ठीक किया जा सकता है?"
+    ]
+   }
+  },
+  {
+   "id": "shame",
+   "group": "self",
+   "keys": [
+    "ashamed",
+    "embarrassed",
+    "humiliated",
+    "shame",
+    "sharminda",
+    "beizzati",
+    "शर्मिंदा",
+    "बेइज़्ज़ती"
+   ],
+   "replies": {
+    "en": [
+     "Embarrassment can replay in the mind for days. What happened?",
+     "That sounds really uncomfortable. People usually remember these moments far less than we do. How are you feeling now?"
+    ],
+    "hinglish": [
+     "Sharminda hone wala pal din bhar dimaag mein chalta rehta hai. Kya hua?",
+     "Yeh kaafi uncomfortable hai. Log aise pal humse kahin kam yaad rakhte hain. Ab kaisa lag raha hai?"
+    ],
+    "hi": [
+     "शर्मिंदगी वाला पल दिन भर मन में चलता रहता है। क्या हुआ?",
+     "यह बहुत असहज है। लोग ऐसे पल हमसे कहीं कम याद रखते हैं। अब कैसा लग रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "not_good_enough",
+   "group": "self",
+   "keys": [
+    "not good enough",
+    "never enough",
+    "can't do anything right",
+    "kuch theek nahi kar pata",
+    "kaafi nahi",
+    "काफ़ी नहीं",
+    "good enough",
+    "never good"
+   ],
+   "replies": {
+    "en": [
+     "That feeling of never being enough is exhausting. Where do you feel it most, at home, at work, in yourself?",
+     "It sounds like you hold yourself to a very high bar. What's something you did recently that you'd praise in someone else?"
+    ],
+    "hinglish": [
+     "Kabhi kaafi na hone ki feeling thaka deti hai. Yeh sabse zyada kahan lagti hai, ghar, kaam, ya khud mein?",
+     "Lagta hai tumne khud ke liye bahut ooncha bar rakha hai. Haal mein kya kiya jiski tum kisi aur mein tareef karte?"
+    ],
+    "hi": [
+     "कभी काफ़ी न होने का एहसास थका देता है। यह सबसे ज़्यादा कहाँ लगता है, घर, काम, या ख़ुद में?",
+     "लगता है तुमने ख़ुद के लिए बहुत ऊँचा पैमाना रखा है। हाल में क्या किया जिसकी तुम किसी और में तारीफ़ करते?"
+    ]
+   }
+  },
+  {
+   "id": "perfectionism",
+   "group": "self",
+   "keys": [
+    "perfectionist",
+    "has to be perfect",
+    "can't make mistakes",
+    "galti nahi honi chahiye",
+    "परफेक्ट"
+   ],
+   "replies": {
+    "en": [
+     "Needing things to be perfect can make even small tasks feel risky. What happens in your mind if it isn't perfect?",
+     "That pressure to get everything right is tiring. Would 'good enough for now' be allowed this time?"
+    ],
+    "hinglish": [
+     "Sab perfect hona chahiye, yeh chhote kaam ko bhi risky bana deta hai. Agar perfect na ho toh dimaag mein kya hota hai?",
+     "Sab sahi karne ka pressure thaka deta hai. Is baar 'abhi ke liye kaafi' chalega?"
+    ],
+    "hi": [
+     "सब परफेक्ट होना चाहिए, यह छोटे काम को भी जोखिम भरा बना देता है। अगर परफेक्ट न हो तो मन में क्या होता है?",
+     "सब सही करने का दबाव थका देता है। इस बार 'अभी के लिए काफ़ी' चलेगा?"
+    ]
+   }
+  },
+  {
+   "id": "cant_sleep",
+   "group": "sleep",
+   "keys": [
+    "can't sleep",
+    "cant sleep",
+    "cannot sleep",
+    "insomnia",
+    "awake at night",
+    "no sleep",
+    "neend nahi",
+    "so nahi pa",
+    "नींद नहीं"
+   ],
+   "replies": {
+    "en": [
+     "Not being able to sleep makes everything harder the next day. Is your mind busy, or is your body just not settling?",
+     "Lying awake can feel lonely. A slow breath out, longer than the breath in, can help the body slow down. What's keeping you up?",
+     "That sounds tiring. Has sleep been like this for a while, or just tonight?"
+    ],
+    "hinglish": [
+     "Neend na aaye toh agla din sab mushkil lagta hai. Dimaag chal raha hai, ya shareer shaant nahi ho raha?",
+     "Jaage rehna akela lagta hai. Saans andar se lambi bahar chhodo, shareer dheema hota hai. Kya jagaa raha hai?"
+    ],
+    "hi": [
+     "नींद न आए तो अगला दिन सब मुश्किल लगता है। मन चल रहा है, या शरीर शांत नहीं हो रहा?",
+     "जागे रहना अकेला लगता है। साँस अंदर से लंबी बाहर छोड़ो, शरीर धीमा होता है। क्या जगा रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "sleep_too_much",
+   "group": "sleep",
+   "keys": [
+    "sleeping all day",
+    "sleep too much",
+    "oversleeping",
+    "din bhar sota",
+    "din bhar soti",
+    "bahut neend"
+   ],
+   "replies": {
+    "en": [
+     "Sleeping a lot can sometimes be the body's way of escaping when things feel heavy. How have you been feeling when you're awake?",
+     "That can leave you feeling more tired, not less. Has something changed recently?"
+    ],
+    "hinglish": [
+     "Bahut sona kabhi kabhi shareer ka bachne ka tareeka hota hai. Jaagte hue kaisa lagta hai?",
+     "Isse thakaan kam nahi, zyada lagti hai. Kya haal mein kuch badla hai?"
+    ],
+    "hi": [
+     "बहुत सोना कभी-कभी शरीर का बचने का तरीका होता है। जागते हुए कैसा लगता है?",
+     "इससे थकान कम नहीं, ज़्यादा लगती है। क्या हाल में कुछ बदला है?"
+    ]
+   }
+  },
+  {
+   "id": "exhausted",
+   "group": "sleep",
+   "keys": [
+    "exhausted",
+    "tired",
+    "drained",
+    "no energy",
+    "thaka hua",
+    "thaki hui",
+    "thakaan",
+    "थका",
+    "थकी",
+    "थकान"
+   ],
+   "replies": {
+    "en": [
+     "That sounds draining. Is it more a body tiredness or a mind tiredness?",
+     "Running low on energy makes everything harder. What's been taking the most out of you?",
+     "You might need rest more than anything else right now. Is there a short break you could take today?"
+    ],
+    "hinglish": [
+     "Yeh thaka dene wala lagta hai. Shareer thaka hai ya mann?",
+     "Energy kam ho toh sab mushkil lagta hai. Sabse zyada kya nichod raha hai?"
+    ],
+    "hi": [
+     "यह थका देने वाला लगता है। शरीर थका है या मन?",
+     "ऊर्जा कम हो तो सब मुश्किल लगता है। सबसे ज़्यादा क्या निचोड़ रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "nightmares",
+   "group": "sleep",
+   "keys": [
+    "nightmare",
+    "nightmares",
+    "bad dreams",
+    "bura sapna",
+    "बुरा सपना"
+   ],
+   "replies": {
+    "en": [
+     "Bad dreams can leave a feeling that lingers into the day. Would you like to talk about it?",
+     "That sounds unsettling. Have they been happening often?"
+    ],
+    "hinglish": [
+     "Bure sapne ki feeling din tak reh jaati hai. Kya iske baare mein baat karna chahoge?",
+     "Yeh pareshan karne wala hai. Kya aksar ho rahe hain?"
+    ],
+    "hi": [
+     "बुरे सपने का एहसास दिन तक रह जाता है। क्या इसके बारे में बात करना चाहोगे?",
+     "यह परेशान करने वाला है। क्या अक्सर हो रहे हैं?"
+    ]
+   }
+  },
+  {
+   "id": "late_night_phone",
+   "group": "sleep",
+   "keys": [
+    "scrolling at night",
+    "phone at night",
+    "up all night on phone",
+    "reels",
+    "can't stop scrolling",
+    "raat bhar phone",
+    "रात भर फ़ोन"
+   ],
+   "replies": {
+    "en": [
+     "Late-night scrolling is easy to fall into, especially when the day felt heavy. What do you think you're looking for in those hours?",
+     "It's hard to put the phone down when it's the quietest company. Would leaving it across the room tonight feel possible?"
+    ],
+    "hinglish": [
+     "Raat ko scrolling aasaani se aadat ban jaati hai. Un ghanton mein kya dhoondh rahe hote ho?",
+     "Phone rakhna mushkil hota hai jab woh sabse shaant saathi lage. Aaj raat use kamre ke doosre kone mein rakh sakte ho?"
+    ],
+    "hi": [
+     "रात को स्क्रॉल करना आसानी से आदत बन जाता है। उन घंटों में क्या ढूँढ रहे होते हो?",
+     "फ़ोन रखना मुश्किल होता है जब वह सबसे शांत साथी लगे। आज रात उसे कमरे के दूसरे कोने में रख सकते हो?"
+    ]
+   }
+  },
+  {
+   "id": "body_stress",
+   "group": "sleep",
+   "keys": [
+    "headache",
+    "stomach ache",
+    "chest tight",
+    "body pain",
+    "sar dard",
+    "pet dard",
+    "सिर दर्द",
+    "पेट दर्द"
+   ],
+   "replies": {
+    "en": [
+     "Stress often shows up in the body too. If it's strong or new, please see a doctor. How has your week been otherwise?",
+     "That sounds uncomfortable. Sometimes the body carries what the mind is holding. Has anything been worrying you?"
+    ],
+    "hinglish": [
+     "Stress shareer mein bhi dikhta hai. Agar tez ya naya ho toh doctor ko zaroor dikhao. Baaki hafta kaisa raha?",
+     "Yeh takleef wala hai. Kabhi kabhi shareer woh uthata hai jo mann mein hai. Kya kuch chinta ho rahi hai?"
+    ],
+    "hi": [
+     "तनाव शरीर में भी दिखता है। अगर तेज़ या नया हो तो डॉक्टर को ज़रूर दिखाओ। बाकी हफ़्ता कैसा रहा?",
+     "यह तकलीफ़ वाला है। कभी-कभी शरीर वह उठाता है जो मन में है। क्या कुछ चिंता हो रही है?"
+    ]
+   }
+  },
+  {
+   "id": "money_worry",
+   "group": "money",
+   "keys": [
+    "money",
+    "no money",
+    "can't afford",
+    "cant afford",
+    "rent",
+    "salary",
+    "fees",
+    "paise nahi",
+    "paisa",
+    "पैसे",
+    "पैसा",
+    "फ़ीस",
+    "my fees",
+    "about money",
+    "worried about money",
+    "college fees"
+   ],
+   "replies": {
+    "en": [
+     "Money worries can sit in the background of everything. What's the most pressing part right now?",
+     "That kind of pressure is stressful, and it's not a personal failing. Is there anyone you can talk to about options?"
+    ],
+    "hinglish": [
+     "Paison ki chinta har cheez ke peeche chalti rehti hai. Abhi sabse zaroori hissa kya hai?",
+     "Yeh pressure stressful hai, aur yeh tumhari kamzori nahi. Kya koi hai jisse options pe baat kar sako?"
+    ],
+    "hi": [
+     "पैसों की चिंता हर चीज़ के पीछे चलती रहती है। अभी सबसे ज़रूरी हिस्सा क्या है?",
+     "यह दबाव तनाव भरा है, और यह तुम्हारी कमज़ोरी नहीं। क्या कोई है जिससे विकल्पों पर बात कर सको?"
+    ]
+   }
+  },
+  {
+   "id": "debt",
+   "group": "money",
+   "keys": [
+    "loan",
+    "debt",
+    "emi",
+    "owe money",
+    "karz",
+    "udhaar",
+    "क़र्ज़",
+    "उधार"
+   ],
+   "replies": {
+    "en": [
+     "Owing money can feel like a weight you carry all day. How long has it been on your mind?",
+     "That's stressful. Breaking it into one next step can help. Do you know what the nearest payment or date is?"
+    ],
+    "hinglish": [
+     "Karz ek bojh jaisa din bhar saath rehta hai. Kab se dimaag mein hai?",
+     "Yeh stressful hai. Ek agla kadam soch lena madad karta hai. Sabse pehli payment ya date kab hai?"
+    ],
+    "hi": [
+     "क़र्ज़ एक बोझ जैसा दिन भर साथ रहता है। कब से मन में है?",
+     "यह तनाव भरा है। एक अगला कदम सोच लेना मदद करता है। सबसे पहला भुगतान या तारीख़ कब है?"
+    ]
+   }
+  },
+  {
+   "id": "family_finances",
+   "group": "money",
+   "keys": [
+    "family is struggling",
+    "financial problems at home",
+    "ghar ki halat",
+    "ghar mein paise",
+    "घर की हालत"
+   ],
+   "replies": {
+    "en": [
+     "Seeing your family struggle with money is hard, especially if you feel you should help. How is it affecting you?",
+     "That's a lot to carry. Who do you talk to about it?"
+    ],
+    "hinglish": [
+     "Ghar ko paison se jujhte dekhna mushkil hai, khaaskar jab lage ki madad karni chahiye. Tum pe kya asar ho raha hai?",
+     "Yeh kaafi bada bojh hai. Iske baare mein kisse baat karte ho?"
+    ],
+    "hi": [
+     "घर को पैसों से जूझते देखना मुश्किल है, ख़ासकर जब लगे कि मदद करनी चाहिए। तुम पर क्या असर हो रहा है?",
+     "यह बहुत बड़ा बोझ है। इसके बारे में किससे बात करते हो?"
+    ]
+   }
+  },
+  {
+   "id": "grief",
+   "group": "grief",
+   "keys": [
+    "passed away",
+    "died",
+    "death",
+    "funeral",
+    "lost my",
+    "no more",
+    "guzar gaye",
+    "guzar gayi",
+    "nahi rahe",
+    "गुज़र गए",
+    "नहीं रहे",
+    "मौत"
+   ],
+   "replies": {
+    "en": [
+     "I'm so sorry for your loss. Would you like to tell me about them?",
+     "Grief can come in waves, some days quiet and some days overwhelming. How are you doing today, honestly?",
+     "That's a deep loss. There's no right way to feel about it. What's been the hardest moment?"
+    ],
+    "hinglish": [
+     "Mujhe bahut afsos hai. Kya unke baare mein kuch batana chahoge?",
+     "Dukh lehron mein aata hai, kabhi shaant, kabhi bahut bhaari. Sach batao, aaj kaise ho?"
+    ],
+    "hi": [
+     "मुझे बहुत अफ़सोस है। क्या उनके बारे में कुछ बताना चाहोगे?",
+     "दुख लहरों में आता है, कभी शांत, कभी बहुत भारी। सच बताओ, आज कैसे हो?"
+    ]
+   }
+  },
+  {
+   "id": "pet_loss",
+   "group": "grief",
+   "keys": [
+    "my dog died",
+    "my cat died",
+    "pet died",
+    "lost my pet",
+    "पालतू"
+   ],
+   "replies": {
+    "en": [
+     "Losing a pet is losing a real member of the family. What were they like?",
+     "I'm sorry. That bond is special, and the quiet afterwards can be hard. How are you holding up?"
+    ],
+    "hinglish": [
+     "Pet ko khona ghar ke ek sadasya ko khona hai. Woh kaise the?",
+     "Afsos hai. Yeh rishta khaas hota hai, aur baad ki khamoshi mushkil. Kaise sambhal rahe ho?"
+    ],
+    "hi": [
+     "पालतू को खोना घर के एक सदस्य को खोना है। वह कैसे थे?",
+     "अफ़सोस है। यह रिश्ता ख़ास होता है, और बाद की ख़ामोशी मुश्किल। कैसे संभाल रहे हो?"
+    ]
+   }
+  },
+  {
+   "id": "anniversary",
+   "group": "grief",
+   "keys": [
+    "death anniversary",
+    "barsi",
+    "it's been a year since",
+    "remembering them",
+    "unki yaad",
+    "बरसी",
+    "उनकी याद"
+   ],
+   "replies": {
+    "en": [
+     "Anniversaries can bring everything back. How are you spending today?",
+     "Remembering someone you've lost can be both warm and painful. What do you miss most about them?"
+    ],
+    "hinglish": [
+     "Barsi jaise din sab wapas le aate hain. Aaj ka din kaise bita rahe ho?",
+     "Kisi khoye hue ko yaad karna garm bhi hai aur dard bhara bhi. Unki kya baat sabse zyada yaad aati hai?"
+    ],
+    "hi": [
+     "बरसी जैसे दिन सब वापस ले आते हैं। आज का दिन कैसे बिता रहे हो?",
+     "किसी खोए हुए को याद करना प्यार भरा भी है और दर्द भरा भी। उनकी कौन सी बात सबसे ज़्यादा याद आती है?"
+    ]
+   }
+  },
+  {
+   "id": "new_start",
+   "group": "change",
+   "keys": [
+    "new college",
+    "new job",
+    "first week",
+    "joining",
+    "naya college",
+    "nayi job",
+    "नई नौकरी",
+    "नया कॉलेज"
+   ],
+   "replies": {
+    "en": [
+     "New beginnings bring excitement and nerves together. How's it been so far?",
+     "It takes a while for a new place to feel like yours. What's been the hardest part to adjust to?"
+    ],
+    "hinglish": [
+     "Naye shuruaat mein josh aur ghabrahat dono hote hain. Ab tak kaisa raha?",
+     "Nayi jagah apni lagne mein waqt lagta hai. Sabse mushkil adjust karna kya raha?"
+    ],
+    "hi": [
+     "नई शुरुआत में जोश और घबराहट दोनों होते हैं। अब तक कैसा रहा?",
+     "नई जगह अपनी लगने में समय लगता है। सबसे मुश्किल ढलना क्या रहा?"
+    ]
+   }
+  },
+  {
+   "id": "after_graduation",
+   "group": "change",
+   "keys": [
+    "after graduation",
+    "graduated",
+    "college is over",
+    "degree done",
+    "what now",
+    "ab kya karu",
+    "padhai khatam",
+    "अब क्या करूँ"
+   ],
+   "replies": {
+    "en": [
+     "The time after college can feel strangely empty and uncertain. What's been on your mind about it?",
+     "Going from a clear routine to an open road is a big shift. What would a good next month look like for you?"
+    ],
+    "hinglish": [
+     "College ke baad ka waqt ajeeb sa khaali aur uncertain lagta hai. Is baare mein kya soch rahe ho?",
+     "Tay routine se khule raaste pe aana bada badlaav hai. Agla mahina achha kaisa dikhega?"
+    ],
+    "hi": [
+     "कॉलेज के बाद का समय अजीब सा ख़ाली और अनिश्चित लगता है। इस बारे में क्या सोच रहे हो?",
+     "तय दिनचर्या से खुली राह पर आना बड़ा बदलाव है। अगला महीना अच्छा कैसा दिखेगा?"
+    ]
+   }
+  },
+  {
+   "id": "big_decision",
+   "group": "change",
+   "keys": [
+    "big decision",
+    "can't decide",
+    "cant decide",
+    "should i",
+    "which one should",
+    "confused between",
+    "decide nahi kar pa",
+    "फ़ैसला"
+   ],
+   "replies": {
+    "en": [
+     "Big decisions can feel heavy because both sides cost something. What are the options in front of you?",
+     "When it's hard to decide, sometimes it helps to ask which choice you'd regret less. What does your gut say?"
+    ],
+    "hinglish": [
+     "Bade faisle bhaari lagte hain kyunki dono taraf kuch khona padta hai. Saamne kya options hain?",
+     "Jab decide na ho, toh socho kis choice pe kam pachtaoge. Mann kya keh raha hai?"
+    ],
+    "hi": [
+     "बड़े फ़ैसले भारी लगते हैं क्योंकि दोनों तरफ़ कुछ खोना पड़ता है। सामने क्या विकल्प हैं?",
+     "जब तय न हो पाए, तो सोचो किस चुनाव पर कम पछताओगे। मन क्या कह रहा है?"
+    ]
+   }
+  },
+  {
+   "id": "moving",
+   "group": "change",
+   "keys": [
+    "moving out",
+    "shifting",
+    "relocating",
+    "leaving home",
+    "ghar chhodna",
+    "shift ho raha",
+    "घर छोड़ना"
+   ],
+   "replies": {
+    "en": [
+     "Moving brings a lot of small goodbyes. How are you feeling about leaving?",
+     "Change like this can be exciting and sad at once. What will you miss?"
+    ],
+    "hinglish": [
+     "Shift hone mein bahut saare chhote alvida hote hain. Jaane ke baare mein kaisa lag raha hai?",
+     "Aisa badlaav ek saath khushi aur dukh dono deta hai. Kya miss karoge?"
+    ],
+    "hi": [
+     "जगह बदलने में बहुत सारे छोटे अलविदा होते हैं। जाने के बारे में कैसा लग रहा है?",
+     "ऐसा बदलाव एक साथ ख़ुशी और दुख दोनों देता है। क्या याद करोगे?"
+    ]
+   }
+  },
+  {
+   "id": "social_media",
+   "group": "digital",
+   "keys": [
+    "instagram",
+    "social media",
+    "likes",
+    "followers",
+    "everyone's life looks perfect",
+    "stories",
+    "insta",
+    "इंस्टाग्राम"
+   ],
+   "replies": {
+    "en": [
+     "Social media shows everyone's best moments, which can make our ordinary ones feel small. How do you feel after scrolling?",
+     "It's easy to measure yourself against a highlight reel. What would you like to feel more of instead?"
+    ],
+    "hinglish": [
+     "Social media sabke best pal dikhata hai, jisse apne aam pal chhote lagte hain. Scroll karne ke baad kaisa lagta hai?",
+     "Highlight reel se khud ko naapna aasaan hai. Uski jagah kya zyada mehsoos karna chahoge?"
+    ],
+    "hi": [
+     "सोशल मीडिया सबके सबसे अच्छे पल दिखाता है, जिससे अपने आम पल छोटे लगते हैं। स्क्रॉल करने के बाद कैसा लगता है?",
+     "दूसरों की झलकियों से ख़ुद को नापना आसान है। उसकी जगह क्या ज़्यादा महसूस करना चाहोगे?"
+    ]
+   }
+  },
+  {
+   "id": "online_bullying",
+   "group": "digital",
+   "keys": [
+    "trolled",
+    "trolling",
+    "mean comments",
+    "cyberbullying",
+    "online bullying",
+    "posted about me",
+    "troll"
+   ],
+   "replies": {
+    "en": [
+     "Being attacked online can feel like it follows you everywhere. What happened?",
+     "That's hurtful and not okay. You can block, report, and keep screenshots. Do you have someone you trust who knows about it?"
+    ],
+    "hinglish": [
+     "Online attack har jagah peecha karta lagta hai. Kya hua?",
+     "Yeh dukhdayi hai aur theek nahi. Block, report karo aur screenshot rakho. Kya kisi bharosemand ko pata hai?"
+    ],
+    "hi": [
+     "ऑनलाइन हमला हर जगह पीछा करता लगता है। क्या हुआ?",
+     "यह दुखदायी है और ठीक नहीं। ब्लॉक, रिपोर्ट करो और स्क्रीनशॉट रखो। क्या किसी भरोसेमंद को पता है?"
+    ]
+   }
+  },
+  {
+   "id": "screen_habit",
+   "group": "digital",
+   "keys": [
+    "addicted to phone",
+    "phone addiction",
+    "screen time",
+    "gaming all day",
+    "too much gaming",
+    "phone ki aadat",
+    "फ़ोन की आदत"
+   ],
+   "replies": {
+    "en": [
+     "Lots of people feel stuck with their phone, it's designed to hold attention. When do you notice it most?",
+     "It sounds like you want a bit more control back. What's one time of day you'd like to be phone-free?"
+    ],
+    "hinglish": [
+     "Bahut log phone se phanse hue mehsoos karte hain, yeh dhyan pakadne ke liye bana hai. Yeh sabse zyada kab notice hota hai?",
+     "Lagta hai thoda control wapas chahte ho. Din ka kaunsa waqt phone ke bina rehna chahoge?"
+    ],
+    "hi": [
+     "बहुत लोग फ़ोन में फँसे महसूस करते हैं, यह ध्यान पकड़ने के लिए बना है। यह सबसे ज़्यादा कब ध्यान आता है?",
+     "लगता है थोड़ा नियंत्रण वापस चाहते हो। दिन का कौन सा समय बिना फ़ोन के रहना चाहोगे?"
+    ]
+   }
+  },
+  {
+   "id": "bullying",
+   "group": "safety",
+   "keys": [
+    "bullied",
+    "bullying",
+    "they tease me",
+    "making fun of me",
+    "ragging",
+    "mazaak udate",
+    "मज़ाक उड़ाते",
+    "रैगिंग",
+    "ragging me",
+    "seniors",
+    "picked on",
+    "make fun of me",
+    "makes fun of me",
+    "keeps making fun"
+   ],
+   "replies": {
+    "en": [
+     "Being picked on is hurtful, and it isn't your fault. What's been happening?",
+     "That shouldn't be happening to you. Is there a teacher, warden or adult you trust who could know about it?"
+    ],
+    "hinglish": [
+     "Mazaak udaya jaana dukh deta hai, aur yeh tumhari galti nahi. Kya ho raha hai?",
+     "Tumhare saath aisa nahi hona chahiye. Kya koi teacher, warden ya bada hai jise bata sako?"
+    ],
+    "hi": [
+     "मज़ाक उड़ाया जाना दुख देता है, और यह तुम्हारी ग़लती नहीं। क्या हो रहा है?",
+     "तुम्हारे साथ ऐसा नहीं होना चाहिए। क्या कोई टीचर, वार्डन या बड़ा है जिसे बता सको?"
+    ]
+   }
+  },
+  {
+   "id": "unsafe",
+   "group": "safety",
+   "keys": [
+    "harassed",
+    "harassment",
+    "someone is following me",
+    "touched me",
+    "unsafe at home",
+    "scared of him",
+    "darr lagta hai unse",
+    "छेड़",
+    "असुरक्षित"
+   ],
+   "replies": {
+    "en": [
+     "I'm really glad you told me. If you're in danger right now, call 112. Are you somewhere safe at the moment?",
+     "That's not okay, and it's not your fault. Is there someone you trust who can be with you or know about this? If you're in danger, 112 is the emergency number."
+    ],
+    "hinglish": [
+     "Achha kiya jo bataya. Agar abhi khatre mein ho toh 112 pe call karo. Kya abhi surakshit jagah pe ho?",
+     "Yeh theek nahi hai, aur tumhari galti nahi. Kya koi bharosemand saath ho sakta hai? Khatra ho toh 112 emergency number hai."
+    ],
+    "hi": [
+     "अच्छा किया जो बताया। अगर अभी ख़तरे में हो तो 112 पर कॉल करो। क्या अभी सुरक्षित जगह पर हो?",
+     "यह ठीक नहीं है, और तुम्हारी ग़लती नहीं। क्या कोई भरोसेमंद साथ हो सकता है? ख़तरा हो तो 112 आपातकालीन नंबर है।"
+    ]
+   }
+  },
+  {
+   "id": "substance",
+   "group": "safety",
+   "keys": [
+    "drinking too much",
+    "drunk",
+    "smoking",
+    "weed",
+    "can't stop drinking",
+    "nasha",
+    "sharab",
+    "नशा",
+    "शराब"
+   ],
+   "replies": {
+    "en": [
+     "Thanks for being open about it. What do you notice it helps with, and what does it cost you?",
+     "It sounds like it's been on your mind. Tele-MANAS (14416) can also talk this through, free. What made you bring it up today?"
+    ],
+    "hinglish": [
+     "Khul ke batane ke liye shukriya. Isse kis cheez mein madad milti hai, aur kya keemat chukani padti hai?",
+     "Lagta hai yeh dimaag mein chal raha hai. Tele-MANAS (14416) pe bhi free baat ho sakti hai. Aaj yeh baat kyun uthaayi?"
+    ],
+    "hi": [
+     "खुलकर बताने के लिए शुक्रिया। इससे किस चीज़ में मदद मिलती है, और क्या कीमत चुकानी पड़ती है?",
+     "लगता है यह मन में चल रहा है। टेली-मानस (14416) पर भी मुफ़्त बात हो सकती है। आज यह बात क्यों उठाई?"
+    ]
+   }
+  },
+  {
+   "id": "greeting",
+   "group": "conversation",
+   "keys": [
+    "hi",
+    "hello",
+    "hey",
+    "hii",
+    "hiii",
+    "namaste",
+    "good morning",
+    "good evening",
+    "good night",
+    "नमस्ते",
+    "हेलो"
+   ],
+   "replies": {
+    "en": [
+     "Hi, I'm glad you're here. How are you feeling today?",
+     "Hello. What's on your mind today?",
+     "Hey. How has your day been so far?"
+    ],
+    "hinglish": [
+     "Hi, achha laga tum aaye. Aaj kaisa feel kar rahe ho?",
+     "Hello. Aaj mann mein kya chal raha hai?"
+    ],
+    "hi": [
+     "नमस्ते, अच्छा लगा तुम आए। आज कैसा महसूस कर रहे हो?",
+     "नमस्ते। आज मन में क्या चल रहा है?"
+    ]
+   },
+   "maxWords": 5
+  },
+  {
+   "id": "thanks",
+   "group": "conversation",
+   "keys": [
+    "thank you",
+    "thanks",
+    "thank u",
+    "thx",
+    "shukriya",
+    "dhanyavaad",
+    "शुक्रिया",
+    "धन्यवाद"
+   ],
+   "replies": {
+    "en": [
+     "You're welcome. I'm here whenever you want to talk.",
+     "I'm glad this helped a little. Is there anything else on your mind?"
+    ],
+    "hinglish": [
+     "Koi baat nahi. Jab bhi baat karni ho, main yahan hoon.",
+     "Achha laga thoda madad hui. Kuch aur dimaag mein hai?"
+    ],
+    "hi": [
+     "कोई बात नहीं। जब भी बात करनी हो, मैं यहाँ हूँ।",
+     "अच्छा लगा थोड़ी मदद हुई। कुछ और मन में है?"
+    ]
+   },
+   "maxWords": 8
+  },
+  {
+   "id": "how_are_you",
+   "group": "conversation",
+   "keys": [
+    "how are you",
+    "how r u",
+    "kaise ho",
+    "kaisi ho",
+    "kya haal",
+    "कैसी हो",
+    "कैसे हो"
+   ],
+   "replies": {
+    "en": [
+     "Thanks for asking. I'm an AI, so I don't have days like you do, but I'm here and listening. How are you?",
+     "That's kind of you to ask. I'm here for you. How are things with you today?"
+    ],
+    "hinglish": [
+     "Poochne ke liye shukriya. Main ek AI hoon, mere din tumhare jaise nahi hote, par main yahan hoon. Tum kaise ho?",
+     "Achha laga tumne poocha. Main tumhare liye yahan hoon. Aaj tumhara kaisa chal raha hai?"
+    ],
+    "hi": [
+     "पूछने के लिए शुक्रिया। मैं एक AI हूँ, मेरे दिन तुम्हारे जैसे नहीं होते, पर मैं यहाँ हूँ। तुम कैसे हो?",
+     "अच्छा लगा तुमने पूछा। मैं तुम्हारे लिए यहाँ हूँ। आज तुम्हारा कैसा चल रहा है?"
+    ]
+   },
+   "maxWords": 8
+  },
+  {
+   "id": "who_are_you",
+   "group": "conversation",
+   "keys": [
+    "who are you",
+    "are you human",
+    "are you real",
+    "are you a bot",
+    "are you ai",
+    "tum kaun ho",
+    "kya tum insaan",
+    "तुम कौन हो"
+   ],
+   "replies": {
+    "en": [
+     "I'm Irene, an AI companion in MindMate. I'm not a person or a therapist, but I'm here to listen. What would you like to talk about?",
+     "I'm Irene, an AI. I can listen, help you make sense of things and suggest small steps. What's on your mind?"
+    ],
+    "hinglish": [
+     "Main Irene hoon, MindMate ki AI saathi. Main insaan ya therapist nahi, par sunne ke liye yahan hoon. Kis baare mein baat karni hai?",
+     "Main Irene hoon, ek AI. Sun sakti hoon, cheezein samajhne mein madad kar sakti hoon. Dimaag mein kya hai?"
+    ],
+    "hi": [
+     "मैं आइरीन हूँ, MindMate की AI साथी। मैं इंसान या थेरेपिस्ट नहीं, पर सुनने के लिए यहाँ हूँ। किस बारे में बात करनी है?",
+     "मैं आइरीन हूँ, एक AI। सुन सकती हूँ, चीज़ें समझने में मदद कर सकती हूँ। मन में क्या है?"
+    ]
+   }
+  },
+  {
+   "id": "short_ack",
+   "group": "conversation",
+   "keys": [
+    "ok",
+    "okay",
+    "hmm",
+    "hmmm",
+    "yes",
+    "yeah",
+    "no",
+    "nope",
+    "haan",
+    "nahi",
+    "acha",
+    "achha",
+    "theek hai",
+    "हाँ",
+    "ठीक है",
+    "अच्छा"
+   ],
+   "replies": {
+    "en": [
+     "I'm here. Take your time, and say as much or as little as you like.",
+     "Mm. What's going through your mind right now?",
+     "Okay. Is there anything about it you'd like to say more about?"
+    ],
+    "hinglish": [
+     "Main yahin hoon. Aaram se, jitna mann ho utna batao.",
+     "Hmm. Abhi dimaag mein kya chal raha hai?"
+    ],
+    "hi": [
+     "मैं यहीं हूँ। आराम से, जितना मन हो उतना बताओ।",
+     "हम्म। अभी मन में क्या चल रहा है?"
+    ]
+   },
+   "maxWords": 3
+  },
+  {
+   "id": "dont_know",
+   "group": "conversation",
+   "keys": [
+    "i don't know",
+    "i dont know",
+    "idk",
+    "not sure",
+    "pata nahi",
+    "samajh nahi aa raha",
+    "पता नहीं",
+    "समझ नहीं आ रहा"
+   ],
+   "replies": {
+    "en": [
+     "That's okay. Sometimes feelings don't come with clear words. If you had to pick one word for today, what would it be?",
+     "Not knowing is fine. Where in your body do you notice it most, chest, stomach, head?"
+    ],
+    "hinglish": [
+     "Koi baat nahi. Kabhi kabhi feelings ke saaf shabd nahi hote. Aaj ke liye ek shabd chunna ho toh kya hoga?",
+     "Na pata hona theek hai. Shareer mein yeh kahan mehsoos hota hai, seene mein, pet mein, sar mein?"
+    ],
+    "hi": [
+     "कोई बात नहीं। कभी-कभी भावनाओं के साफ़ शब्द नहीं होते। आज के लिए एक शब्द चुनना हो तो क्या होगा?",
+     "न पता होना ठीक है। शरीर में यह कहाँ महसूस होता है, सीने में, पेट में, सिर में?"
+    ]
+   },
+   "maxWords": 8
+  },
+  {
+   "id": "vent",
+   "group": "conversation",
+   "keys": [
+    "just want to vent",
+    "need to vent",
+    "just listen",
+    "just want to talk",
+    "bas sunna",
+    "bas baat karni hai",
+    "बस सुनो",
+    "बस बात करनी है"
+   ],
+   "replies": {
+    "en": [
+     "Of course. I'm listening, go ahead.",
+     "I'm here. Say it however it comes out."
+    ],
+    "hinglish": [
+     "Bilkul. Main sun rahi hoon, bolo.",
+     "Main yahan hoon. Jaise bhi nikle, bolo."
+    ],
+    "hi": [
+     "बिल्कुल। मैं सुन रही हूँ, बोलो।",
+     "मैं यहाँ हूँ। जैसे भी निकले, बोलो।"
+    ]
+   },
+   "maxWords": 12
+  },
+  {
+   "id": "off_topic",
+   "group": "conversation",
+   "keys": [
+    "write code",
+    "solve this",
+    "homework",
+    "assignment answer",
+    "capital of",
+    "cricket score",
+    "recipe",
+    "joke",
+    "code likh",
+    "weather today",
+    "weather in"
+   ],
+   "replies": {
+    "en": [
+     "I'm best at listening and helping with how you're feeling, so I'll leave that one. How are you doing today, really?",
+     "That's outside what I can help with here. If something's on your mind, though, I'm all ears."
+    ],
+    "hinglish": [
+     "Main sunne aur feelings mein madad ke liye hoon, toh yeh chhod deti hoon. Sach batao, aaj kaise ho?",
+     "Yeh yahan meri madad ke daayre se bahar hai. Par dimaag mein kuch ho toh main sun rahi hoon."
+    ],
+    "hi": [
+     "मैं सुनने और भावनाओं में मदद के लिए हूँ, तो यह छोड़ देती हूँ। सच बताओ, आज कैसे हो?",
+     "यह यहाँ मेरी मदद के दायरे से बाहर है। पर मन में कुछ हो तो मैं सुन रही हूँ।"
+    ]
+   }
+  },
+  {
+   "id": "goodbye",
+   "group": "conversation",
+   "keys": [
+    "bye",
+    "goodbye",
+    "see you",
+    "talk later",
+    "gotta go",
+    "chalta hoon",
+    "chalti hoon",
+    "phir milte",
+    "अलविदा",
+    "फिर मिलते"
+   ],
+   "replies": {
+    "en": [
+     "Take care of yourself. I'm here whenever you want to come back.",
+     "Thanks for talking with me. Be gentle with yourself today."
+    ],
+    "hinglish": [
+     "Apna khayal rakhna. Jab bhi wapas aana ho, main yahan hoon.",
+     "Baat karne ke liye shukriya. Aaj khud ke saath narmi se rehna."
+    ],
+    "hi": [
+     "अपना ख़याल रखना। जब भी वापस आना हो, मैं यहाँ हूँ।",
+     "बात करने के लिए शुक्रिया। आज ख़ुद के साथ नरमी से रहना।"
+    ]
+   },
+   "maxWords": 8
+  },
+  {
+   "id": "feeling_better",
+   "group": "conversation",
+   "keys": [
+    "feeling better",
+    "feel better now",
+    "much better",
+    "better now",
+    "ab theek",
+    "behtar lag raha",
+    "अब ठीक",
+    "बेहतर"
+   ],
+   "replies": {
+    "en": [
+     "I'm really glad to hear that. What helped?",
+     "That's good to hear. Noticing what helped can make it easier next time. What do you think made the difference?"
+    ],
+    "hinglish": [
+     "Yeh sunke bahut achha laga. Kis cheez se madad mili?",
+     "Achha laga sunke. Kya lagta hai farak kis cheez se pada?"
+    ],
+    "hi": [
+     "यह सुनकर बहुत अच्छा लगा। किस चीज़ से मदद मिली?",
+     "अच्छा लगा सुनकर। क्या लगता है फ़र्क किस चीज़ से पड़ा?"
+    ]
+   },
+   "maxWords": 12
+  },
+  {
+   "id": "good_news",
+   "group": "conversation",
+   "keys": [
+    "got selected",
+    "got the job",
+    "passed",
+    "cleared",
+    "good news",
+    "happy today",
+    "i did it",
+    "select ho gaya",
+    "select ho gayi",
+    "khush hoon",
+    "ख़ुश हूँ",
+    "पास हो गया"
+   ],
+   "replies": {
+    "en": [
+     "That's wonderful, congratulations! How does it feel?",
+     "I'm so happy for you. You worked for this. How are you going to celebrate?"
+    ],
+    "hinglish": [
+     "Bahut badhiya, badhai ho! Kaisa lag raha hai?",
+     "Tumhare liye bahut khushi hui. Mehnat ka phal hai. Celebrate kaise karoge?"
+    ],
+    "hi": [
+     "बहुत बढ़िया, बधाई हो! कैसा लग रहा है?",
+     "तुम्हारे लिए बहुत ख़ुशी हुई। मेहनत का फल है। जश्न कैसे मनाओगे?"
+    ]
+   }
+  },
+  {
+   "id": "practice_request",
+   "group": "conversation",
+   "keys": [
+    "help me calm",
+    "calm down",
+    "relax",
+    "breathing exercise",
+    "meditation",
+    "shaant",
+    "शांत",
+    "ध्यान लगाना"
+   ],
+   "replies": {
+    "en": [
+     "Let's slow things down together: breathe in through your nose for four, and out through your mouth for six. Do that a few times. The Practices tab also has short guided breathing if you'd like more.",
+     "A slow breath out, longer than the breath in, tells the body it's safe. Try three of those now. How do you feel after?"
+    ],
+    "hinglish": [
+     "Saath mein dheere karte hain: naak se chaar tak saans lo, munh se chhe tak chhodo. Kuch baar karo. Practices tab mein guided breathing bhi hai.",
+     "Andar se lambi saans bahar chhodna shareer ko batata hai ki sab theek hai. Abhi teen baar karo. Ab kaisa lagta hai?"
+    ],
+    "hi": [
+     "साथ में धीरे करते हैं: नाक से चार तक साँस लो, मुँह से छह तक छोड़ो। कुछ बार करो। अभ्यास टैब में गाइडेड साँस भी है।",
+     "अंदर से लंबी साँस बाहर छोड़ना शरीर को बताता है कि सब ठीक है। अभी तीन बार करो। अब कैसा लगता है?"
+    ]
+   }
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 // uses a SQLite-backed Durable Object (quota-do.ts) so counts are exact even
 // under concurrent requests. Tests use the in-memory version below.
 
-export type QuotaKind = 'chat' | 'voice' | 'safety' | 'report';
+export type QuotaKind = 'chat' | 'voice' | 'safety' | 'report' | `model:${string}`;
 
 export interface QuotaResult {
   allowed: boolean;

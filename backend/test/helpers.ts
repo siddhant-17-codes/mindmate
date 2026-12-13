@@ -1,8 +1,9 @@
 import { AuthError, type VerifyToken } from '../src/auth';
 import { createApp, type Deps } from '../src/app';
 import { MemoryQuota } from '../src/quota';
+import { MemoryBreaker } from '../src/breaker';
 import type { Classifier } from '../src/safety/classifier';
-import type { CompanionModel } from '../src/companion/gemini';
+import { ModelUnavailableError, type CompanionModel } from '../src/companion/gemini';
 
 export const verifyToken: VerifyToken = async (t) => {
   if (t === 'good-alice') return { uid: 'alice', emailVerified: true };
@@ -29,7 +30,8 @@ export function makeApp(over: Partial<Deps> = {}) {
     verifyToken,
     quota: new MemoryQuota(),
     classify: quietClassifier,
-    model: scriptedModel(['Hello', ' there.']),
+    tiers: [{ name: 'gemini', model: scriptedModel(['Hello', ' there.']), perUserDaily: 50 }],
+    breaker: new MemoryBreaker(),
     limits: { chat: 5, safety: 5 },
     ...over,
   };
@@ -56,4 +58,21 @@ export async function readEvents(res: Response) {
       const data = /^data: (.*)$/m.exec(block)?.[1] ?? '';
       return { event, data: JSON.parse(data) };
     });
+}
+
+/** One rung of the ladder around [model]. */
+export function tier(model: CompanionModel, name = 'gemini', perUserDaily = 50) {
+  return { name, model, perUserDaily };
+}
+
+export function failingModel(status: number | string = 429, name = 'down'): CompanionModel & { calls: number } {
+  const m = {
+    calls: 0,
+    // eslint-disable-next-line require-yield
+    async *stream(): AsyncGenerator<{ model: string; delta: string }> {
+      m.calls++;
+      throw new ModelUnavailableError([{ model: name, status }]);
+    },
+  };
+  return m;
 }

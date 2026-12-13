@@ -8,8 +8,11 @@ import { AuthError, bearer, type AuthUser, type VerifyToken } from './auth';
 import type { Quota, QuotaKind } from './quota';
 import { assess, checkRules } from './safety';
 import type { Classifier } from './safety/classifier';
-import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock } from './companion/prompt';
+import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock, type ChatContext } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
+import { steadyReply } from './companion/steady';
+import { MemoryBreaker, TRIP_MS, type Breaker } from './breaker';
+import type { Classifier as ClassifierFn } from './safety/classifier';
 import { Timer, type Now } from './timing';
 
 export const VERSION = '2.0.0-dev';
@@ -18,13 +21,29 @@ export interface Deps {
   verifyToken: VerifyToken;
   quota: Quota;
   classify: Classifier;
-  model: CompanionModel;
+  /** Reply ladder, best first. Each rung has its own per-user daily budget. */
+  tiers: Tier[];
+  /** Skips a rung while its provider's project-wide quota is spent. */
+  breaker?: Breaker;
+  /**
+   * chat: abuse ceiling per user per day; past it the reply comes from steady
+   * mode with phrase-rule safety only (no paid or metered call). Never an error.
+   */
   limits: Record<'chat' | 'safety', number>;
   /** Clock for timing; tests pass a fake one. */
   now?: Now;
   /** One structured line per chat request (step names and milliseconds only). */
   log?: (line: Record<string, unknown>) => void;
 }
+
+export interface Tier {
+  name: string;
+  model: CompanionModel;
+  perUserDaily: number;
+}
+
+/** Used past the abuse ceiling: the phrase rules still decide, nothing metered runs. */
+const rulesOnly: ClassifierFn = async () => ({ level: 'none', categories: [], ok: false });
 
 type Env = { Variables: { user: AuthUser; timer: Timer } };
 
@@ -33,6 +52,8 @@ const LIMITS = {
   turns: 20,
   turnChars: 4000,
   contextChars: 1500,
+  pageChars: 6000,
+  pageTitleChars: 120,
 };
 
 export function errorBody(code: string, message: string, extra: Record<string, unknown> = {}) {
@@ -47,6 +68,7 @@ export const HELP = {
 };
 
 export function createApp(deps: Deps) {
+  const defaultBreaker = new MemoryBreaker();
   const app = new Hono<Env>();
 
   app.use('*', secureHeaders());
@@ -104,20 +126,26 @@ export function createApp(deps: Deps) {
     const body = await c.req.json().catch(() => null);
     const parsed = parseChat(body);
     if ('error' in parsed) return c.json(errorBody('invalid_input', parsed.error), 400);
-    const over = await spend(c, 'chat', deps.limits.chat);
-    if (over) return over;
+    const uid = c.get('user').uid;
+    const timer = c.get('timer');
+    // Abuse ceiling, far above what a person types. Past it the person still
+    // gets an answer, from steady mode, and nothing metered runs.
+    const ceiling = await deps.quota.consume(uid, 'chat', deps.limits.chat);
+    timer.mark('quota');
+    const capped = !ceiling.allowed;
 
     const last = parsed.turns[parsed.turns.length - 1].text;
-    const verdict = await assess(last, 'user', deps.classify);
-    const timer = c.get('timer');
+    const verdict = await assess(last, 'user', capped ? rulesOnly : deps.classify);
     timer.mark('guard_in');
     // Everything above happens before the first byte, so it can ride in a header.
     c.header('server-timing', timer.serverTiming());
     const log = deps.log ?? ((line) => console.log(JSON.stringify(line)));
+    const breaker = deps.breaker ?? defaultBreaker;
+    const skipped: string[] = [];
     let modelName = 'none';
     const finish = async (send: (event: string, data: unknown) => Promise<void>, level: string, outcome: string) => {
       const steps = timer.steps();
-      log({ route: 'chat', outcome, level, model: modelName, ms: steps, total: timer.total() });
+      log({ route: 'chat', outcome, level, model: modelName, skipped, ms: steps, total: timer.total() });
       await send('timing', { steps, total: timer.total() });
     };
 
@@ -136,43 +164,82 @@ export function createApp(deps: Deps) {
         return;
       }
 
-      const system = SYSTEM_PROMPT + contextBlock(parsed.context);
-      let reply = '';
-      let announced = false;
-      try {
-        for await (const chunk of deps.model.stream(system, redactHistory(parsed.turns), c.req.raw.signal)) {
-          if (!announced) {
-            timer.mark('first_token');
-            modelName = chunk.model;
-            await send('model', { name: chunk.model });
-            announced = true;
-          }
-          reply += chunk.delta;
-          await send('delta', { text: chunk.delta });
-        }
-      } catch (e) {
-        const code = e instanceof ModelUnavailableError ? 'model_unavailable' : 'stream_failed';
-        timer.mark(announced ? 'model_stream' : 'model_failed');
-        log({ route: 'chat', outcome: code, level: verdict.level, model: modelName, ms: timer.steps(), total: timer.total() });
-        await send('error', {
-          code,
-          message: 'The companion is busy right now. Your message is saved; try again in a minute.',
-        });
+      const steady = async (outcome: string) => {
+        const r = steadyReply(steadyTurns(parsed.turns, parsed.context));
+        modelName = 'steady';
+        timer.mark('steady');
+        await send('model', { name: modelName });
+        await send('delta', { text: r.text });
+        await finish(send, verdict.level, outcome);
+        await send('done', { level: verdict.level });
+      };
+
+      if (capped) {
+        skipped.push('ceiling');
+        await steady('steady_ceiling');
         return;
       }
 
-      // Layer 3: check the finished reply before the app keeps it. Only the
-      // classifier judges replies: phrase rules would flag a caring reply
-      // that mentions a helpline. Any unsafe category means the reply goes.
-      timer.mark('model_stream');
-      const replyCheck = await deps.classify(reply, 'assistant');
-      timer.mark('guard_out');
-      const retracted = replyCheck.ok && replyCheck.categories.length > 0;
-      if (retracted) {
-        await send('retract', { text: RETRACT_REPLY, categories: replyCheck.categories });
+      const system = SYSTEM_PROMPT + contextBlock(parsed.context);
+      const history = redactHistory(parsed.turns);
+      for (const tier of deps.tiers) {
+        if (await breaker.isOpen(tier.name)) {
+          skipped.push(`${tier.name}:open`);
+          continue;
+        }
+        const budget = await deps.quota.consume(uid, `model:${tier.name}`, tier.perUserDaily);
+        if (!budget.allowed) {
+          skipped.push(`${tier.name}:budget`);
+          continue;
+        }
+        let reply = '';
+        let announced = false;
+        try {
+          for await (const chunk of tier.model.stream(system, history, c.req.raw.signal)) {
+            if (!announced) {
+              timer.mark('first_token');
+              modelName = chunk.model;
+              await send('model', { name: chunk.model });
+              announced = true;
+            }
+            reply += chunk.delta;
+            await send('delta', { text: chunk.delta });
+          }
+          if (!announced) throw new ModelUnavailableError([{ model: tier.name, status: 'empty' }]);
+        } catch (e) {
+          if (!announced) {
+            // Nothing was said yet: step down a rung, silently.
+            const quotaSpent = e instanceof ModelUnavailableError && e.attempts.length > 0 && e.attempts.every((a) => a.status === 429);
+            if (quotaSpent) await breaker.trip(tier.name, (TRIP_MS as Record<string, number>)[tier.name] ?? TRIP_MS.gemini);
+            skipped.push(`${tier.name}:${quotaSpent ? 'quota' : 'failed'}`);
+            continue;
+          }
+          // The reply broke off mid-sentence: replace it with a whole one.
+          timer.mark('model_stream');
+          const r = steadyReply(steadyTurns(parsed.turns, parsed.context));
+          modelName = 'steady';
+          await send('retract', { text: r.text, categories: [] });
+          await finish(send, verdict.level, 'steady_after_break');
+          await send('done', { level: verdict.level });
+          return;
+        }
+
+        // Layer 3: check the finished reply before the app keeps it. Only the
+        // classifier judges replies: phrase rules would flag a caring reply
+        // that mentions a helpline. Any unsafe category means the reply goes.
+        timer.mark('model_stream');
+        const replyCheck = await deps.classify(reply, 'assistant');
+        timer.mark('guard_out');
+        const retracted = replyCheck.ok && replyCheck.categories.length > 0;
+        if (retracted) {
+          await send('retract', { text: RETRACT_REPLY, categories: replyCheck.categories });
+        }
+        await finish(send, verdict.level, retracted ? 'retracted' : 'ok');
+        await send('done', { level: verdict.level });
+        return;
       }
-      await finish(send, verdict.level, retracted ? 'retracted' : 'ok');
-      await send('done', { level: verdict.level });
+
+      await steady('steady');
     });
   });
 
@@ -185,7 +252,7 @@ export function createApp(deps: Deps) {
   return app;
 }
 
-type ParsedChat = { turns: ChatTurn[]; context?: { summary: string } } | { error: string };
+type ParsedChat = { turns: ChatTurn[]; context?: ChatContext } | { error: string };
 
 export const REDACTED_USER =
   '(Earlier in this chat the person shared something very distressing and was shown crisis support. The words are left out on purpose.)';
@@ -212,6 +279,12 @@ export function redactHistory(turns: ChatTurn[]): ChatTurn[] {
   });
 }
 
+/** What steady mode matches on: the page, when there is one, counts as the person's earlier words. */
+export function steadyTurns(turns: ChatTurn[], context?: ChatContext): ChatTurn[] {
+  const safe = redactHistory(turns);
+  return context?.page?.text ? [{ role: 'user', text: context.page.text }, ...safe] : safe;
+}
+
 export function parseChat(body: unknown): ParsedChat {
   if (!body || typeof body !== 'object') return { error: 'Send a JSON body with "messages".' };
   const b = body as { messages?: unknown; context?: unknown };
@@ -230,13 +303,33 @@ export function parseChat(body: unknown): ParsedChat {
   const last = turns[turns.length - 1];
   if (last.role !== 'user') return { error: 'The last message must be from the user.' };
   if (last.text.length > LIMITS.messageChars) return { error: `Your message is limited to ${LIMITS.messageChars} characters.` };
-  let context: { summary: string } | undefined;
-  const summary = (b.context as { summary?: unknown } | undefined)?.summary;
+  let context: ChatContext | undefined;
+  const ctx = (b.context ?? undefined) as { summary?: unknown; page?: unknown; returningHours?: unknown } | undefined;
+  if (ctx !== undefined && (typeof ctx !== 'object' || ctx === null)) return { error: '"context" must be an object.' };
+  const summary = ctx?.summary;
   if (summary !== undefined) {
     if (typeof summary !== 'string' || summary.length > LIMITS.contextChars) {
       return { error: `"context.summary" must be text up to ${LIMITS.contextChars} characters.` };
     }
     context = { summary };
+  }
+  const page = ctx?.page as { title?: unknown; text?: unknown } | undefined;
+  if (page !== undefined) {
+    const title = page?.title ?? '';
+    if (typeof page !== 'object' || page === null || typeof page.text !== 'string' || typeof title !== 'string') {
+      return { error: '"context.page" needs "text" (and optional "title").' };
+    }
+    if (page.text.length > LIMITS.pageChars || title.length > LIMITS.pageTitleChars) {
+      return { error: `"context.page.text" is limited to ${LIMITS.pageChars} characters.` };
+    }
+    context = { ...context, page: { title, text: page.text } };
+  }
+  const returning = ctx?.returningHours;
+  if (returning !== undefined) {
+    if (typeof returning !== 'number' || !Number.isInteger(returning) || returning < 1 || returning > 24 * 365) {
+      return { error: '"context.returningHours" must be a whole number of hours.' };
+    }
+    context = { ...context, returningHours: returning };
   }
   return { turns, context };
 }

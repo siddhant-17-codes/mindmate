@@ -115,6 +115,8 @@ flutter:
   assets:
     # On-device safety phrases, shared with the backend (one source of truth).
     - shared/safety/phrases.json
+    # Irene's steady-mode replies, shared with the backend.
+    - shared/irene/responses.json
     - assets/
     - assets/text/
     - assets/elements/

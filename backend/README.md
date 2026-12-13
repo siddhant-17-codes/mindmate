@@ -6,7 +6,8 @@ AI parts behind a safety pipeline.
 
 ```
 app ──(Firebase ID token)──▶ Worker ──▶ Gemini (companion, fallback chain)
-                               │──────▶ Workers AI: Llama Guard 3 (safety)
+                               │──────▶ Workers AI: Llama 3.1 8B (second rung), Llama Guard 3 (safety)
+                               │──────▶ Steady mode: shared/irene/responses.json (no model)
                                └──────▶ Durable Object per user (quotas, SQLite)
 ```
 
@@ -43,10 +44,10 @@ Response events, in order:
 | Event | Data | Meaning |
 |---|---|---|
 | `risk` | `{ level, layers, help }` | Safety verdict for the user's message. `help` is Tele-MANAS when level is not `none` |
-| `model` | `{ name }` | Which model answered (`safety-script` for crisis) |
+| `model` | `{ name }` | Which rung answered: a model name, `steady`, or `safety-script` for crisis |
 | `delta` | `{ text }` | Next piece of the reply |
 | `retract` | `{ text, categories }` | The finished reply failed the safety check: replace it with `text` |
-| `error` | `{ code, message }` | `model_unavailable` or `stream_failed` |
+| `retract` | | Also sent when a model reply broke off mid-sentence; `text` is a whole steady reply |
 | `done` | `{ level }` | End of reply |
 
 ## Safety pipeline
@@ -86,5 +87,6 @@ fakes and never call Google or Cloudflare.
    lists for the key.
 4. `npm run deploy`
 
-Limits per user per day are set in `wrangler.toml` (`DAILY_CHAT_LIMIT`,
-`DAILY_SAFETY_LIMIT`) and reset at midnight UTC.
+Limits per user per day are set in `wrangler.toml` and reset at midnight UTC.
+`/v1/chat` never answers with an error for quotas: see the reply ladder in
+`docs/IRENE.md`. `DAILY_SAFETY_LIMIT` still applies to `/v1/safety/check`.

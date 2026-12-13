@@ -39,7 +39,16 @@ class CompanionApi {
   static const _connectTimeout = Duration(seconds: 20);
   static const _idleTimeout = Duration(seconds: 45);
 
-  Stream<CompanionEvent> chat(List<ChatTurn> turns, {String? summary}) async* {
+  /// [summary] is the check-in summary the person allowed Irene to see;
+  /// [page] is one journal page they chose to talk about (`title`, `text`);
+  /// [returningHours] is set when they come back to the conversation after
+  /// a gap.
+  Stream<CompanionEvent> chat(
+    List<ChatTurn> turns, {
+    String? summary,
+    Map<String, String>? page,
+    int? returningHours,
+  }) async* {
     final user = _auth.currentUser;
     if (user == null) {
       yield const FailureEvent('unauthenticated', 'Sign in again to continue.');
@@ -47,7 +56,14 @@ class CompanionApi {
     }
     final body = jsonEncode({
       'messages': turns.map((t) => t.toJson()).toList(),
-      if (summary != null && summary.isNotEmpty) 'context': {'summary': summary},
+      if ((summary != null && summary.isNotEmpty) ||
+          page != null ||
+          returningHours != null)
+        'context': {
+          if (summary != null && summary.isNotEmpty) 'summary': summary,
+          if (page != null) 'page': page,
+          if (returningHours != null) 'returningHours': returningHours,
+        },
     });
 
     http.StreamedResponse? res;

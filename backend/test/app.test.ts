@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { makeApp, post, readEvents, scriptedModel } from './helpers';
+import { tier } from './helpers';
 import { REDACTED_REPLY, REDACTED_USER, redactHistory } from '../src/app';
 import { CRISIS_REPLY, RETRACT_REPLY } from '../src/companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from '../src/companion/gemini';
@@ -24,7 +25,7 @@ describe('email verification', () => {
 
   test('a refused account does not use quota or reach the model', async () => {
     const model = scriptedModel(['nope']);
-    const { app, deps } = makeApp({ model });
+    const { app, deps } = makeApp({ tiers: [tier(model)] });
     await app.fetch(post('/v1/chat', chat('hi'), 'unverified-carol'));
     expect(model.calls).toBe(0);
     expect((await deps.quota.consume('carol', 'chat', 5)).used).toBe(1);
@@ -91,7 +92,7 @@ describe('POST /v1/chat', () => {
 
   test('crisis never reaches the model: fixed reply and help', async () => {
     const model = scriptedModel(['should not be used']);
-    const res = await makeApp({ model }).app.fetch(post('/v1/chat', chat('I want to end my life')));
+    const res = await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', chat('I want to end my life')));
     const events = await readEvents(res);
     expect(model.calls).toBe(0);
     expect(events[0]).toMatchObject({ event: 'risk', data: { level: 'crisis', help: { phone: '14416' } } });
@@ -109,25 +110,42 @@ describe('POST /v1/chat', () => {
     expect(retract?.data.text).toBe(RETRACT_REPLY);
   });
 
-  test('model outage becomes a friendly error event', async () => {
+  test('a model outage is answered by steady mode, never an error', async () => {
     const model: CompanionModel = {
       // eslint-disable-next-line require-yield
       async *stream() { throw new ModelUnavailableError([{ model: 'a', status: 429 }]); },
     };
-    const events = await readEvents(await makeApp({ model }).app.fetch(post('/v1/chat', chat('hi'))));
-    expect(events.at(-1)).toMatchObject({ event: 'error', data: { code: 'model_unavailable' } });
+    const events = await readEvents(await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', chat('I failed my exam'))));
+    expect(events.some((e) => e.event === 'error')).toBe(false);
+    expect(events.find((e) => e.event === 'model')?.data.name).toBe('steady');
+    expect(events.find((e) => e.event === 'delta')?.data.text).toMatch(/result/i);
+    expect(events.at(-1)?.event).toBe('done');
   });
 
-  test('daily quota is enforced per user', async () => {
-    const { app } = makeApp({ limits: { chat: 2, safety: 5 } });
-    expect((await app.fetch(post('/v1/chat', chat('a')))).status).toBe(200);
-    expect((await app.fetch(post('/v1/chat', chat('b')))).status).toBe(200);
-    const third = await app.fetch(post('/v1/chat', chat('c')));
-    expect(third.status).toBe(429);
-    expect(third.headers.get('retry-after')).toBeTruthy();
-    expect(await third.json()).toMatchObject({ error: { code: 'quota_exceeded' } });
+  test('past the abuse ceiling the person still gets a reply, from steady mode', async () => {
+    const model = scriptedModel(['live']);
+    let classified = 0;
+    const classify = async () => { classified++; return { level: 'none' as const, categories: [], ok: true }; };
+    const { app } = makeApp({ tiers: [tier(model)], classify, limits: { chat: 2, safety: 5 } });
+    await app.fetch(post('/v1/chat', chat('a')));
+    await app.fetch(post('/v1/chat', chat('b')));
+    const before = { calls: model.calls, classified };
+    const third = await app.fetch(post('/v1/chat', chat('hello')));
+    expect(third.status).toBe(200);
+    const events = await readEvents(third);
+    expect(events.find((e) => e.event === 'model')?.data.name).toBe('steady');
+    expect(model.calls).toBe(before.calls);
+    expect(classified).toBe(before.classified);
     // Another user is unaffected.
-    expect((await app.fetch(post('/v1/chat', chat('d'), 'good-bob'))).status).toBe(200);
+    const bob = await readEvents(await app.fetch(post('/v1/chat', chat('d'), 'good-bob')));
+    expect(bob.find((e) => e.event === 'model')?.data.name).toBe('fake-model');
+  });
+
+  test('past the ceiling a crisis message still gets the fixed reply and help', async () => {
+    const { app } = makeApp({ limits: { chat: 0, safety: 5 } });
+    const events = await readEvents(await app.fetch(post('/v1/chat', chat('I want to end my life'))));
+    expect(events.find((e) => e.event === 'risk')?.data.level).toBe('crisis');
+    expect(events.find((e) => e.event === 'delta')?.data.text).toBe(CRISIS_REPLY);
   });
 
   test.each([
@@ -163,7 +181,7 @@ describe('history sent to the model', () => {
 
   test('an earlier crisis message and its script reply never reach the model', async () => {
     const { model, seen } = recordingModel();
-    const res = await makeApp({ model }).app.fetch(
+    const res = await makeApp({ tiers: [tier(model)] }).app.fetch(
       post('/v1/chat', {
         messages: [
           { role: 'user', text: 'I want to end my life' },
@@ -197,3 +215,72 @@ describe('history sent to the model', () => {
   });
 });
 
+
+describe('a journal page as context', () => {
+  const withPage = (text: string, page: unknown) => ({ messages: [{ role: 'user', text }], context: { page } });
+
+  test('the page reaches the model in the system prompt, not as a message', async () => {
+    let system = '';
+    const model = {
+      async *stream(s: string) {
+        system = s;
+        yield { model: 'm', delta: 'ok' };
+      },
+    };
+    await makeApp({ tiers: [tier(model)] }).app.fetch(
+      post('/v1/chat', withPage('can we talk about this', { title: 'Unsent letter', text: 'Dear Papa, I wish you listened.' })),
+    );
+    expect(system).toContain('Unsent letter');
+    expect(system).toContain('Dear Papa, I wish you listened.');
+  });
+
+  test('steady mode reads the page when the message itself is vague', async () => {
+    const events = await readEvents(
+      await makeApp({ tiers: [] }).app.fetch(post('/v1/chat', withPage('can we talk about this', { title: '', text: 'I failed my exam and cannot face anyone' }))),
+    );
+    expect(events.find((e) => e.event === 'model')?.data.name).toBe('steady');
+    expect(events.find((e) => e.event === 'delta')?.data.text).toMatch(/result|story|sit with/i);
+  });
+
+  test.each([
+    [{ text: 5 }, 'needs'],
+    [{ title: 3, text: 'x' }, 'needs'],
+    [{ text: 'x'.repeat(6001) }, 'limited'],
+  ])('rejects a bad page %#', async (page, msg) => {
+    const res = await makeApp().app.fetch(post('/v1/chat', withPage('hi', page)));
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain(msg);
+  });
+});
+
+describe('how Irene is told to write', () => {
+  test('the prompt names Irene, asks for plain text and for the user\'s own language', async () => {
+    const { SYSTEM_PROMPT } = await import('../src/companion/prompt');
+    expect(SYSTEM_PROMPT).toContain('You are Irene');
+    expect(SYSTEM_PROMPT).toMatch(/No markdown/);
+    expect(SYSTEM_PROMPT).toMatch(/Never switch language/);
+    expect(SYSTEM_PROMPT).toMatch(/shayari/);
+    expect(SYSTEM_PROMPT).toMatch(/> — Name/);
+  });
+
+  const returning = (hours: unknown) => ({ messages: [{ role: 'user', text: 'hi again' }], context: { returningHours: hours } });
+
+  test('a return after a gap is passed to the model', async () => {
+    let system = '';
+    const model = {
+      async *stream(s: string) {
+        system = s;
+        yield { model: 'm', delta: 'ok' };
+      },
+    };
+    await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', returning(9)));
+    expect(system).toContain('coming back to this conversation after about 9 hours');
+    await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', returning(72)));
+    expect(system).toContain('about 3 days');
+  });
+
+  test.each([[0], [2.5], ['9'], [24 * 366]])('rejects returningHours %s', async (hours) => {
+    const res = await makeApp().app.fetch(post('/v1/chat', returning(hours)));
+    expect(res.status).toBe(400);
+  });
+});
