@@ -1,0 +1,233 @@
+{
+ "about": "Labelled messages for suggestion retrieval. expect is the catalogue id that should rank first; null means nothing should be offered. Cases without heldOut were written together with the catalogue keywords, so they guard against regressions. heldOut cases were written afterwards and never tuned against: their score is the honest one.",
+ "cases": [
+  {
+   "say": "I can't sleep, it's 2am and I'm still awake",
+   "expect": "cant_sleep"
+  },
+  {
+   "say": "kal se neend nahi aa rahi",
+   "expect": "cant_sleep"
+  },
+  {
+   "say": "मुझे रात को नींद नहीं आती",
+   "expect": "cant_sleep"
+  },
+  {
+   "say": "I keep overthinking everything my friend said",
+   "expect": "mind_racing"
+  },
+  {
+   "say": "my mind is racing and I can't stop thinking about it",
+   "expect": "mind_racing"
+  },
+  {
+   "say": "dimag mein bahut kuch chal raha hai, soch soch ke pagal ho raha hoon",
+   "expect": "mind_racing"
+  },
+  {
+   "say": "tomorrow is my physics paper and I haven't studied",
+   "expect": "pressure"
+  },
+  {
+   "say": "boards are in two weeks and I'm so behind",
+   "expect": "pressure"
+  },
+  {
+   "say": "I have a placement interview on Monday",
+   "expect": "pressure"
+  },
+  {
+   "say": "my boss dumped a deadline on me for tomorrow",
+   "expect": "pressure"
+  },
+  {
+   "say": "मेरी परीक्षा कल है और डर लग रहा है",
+   "expect": "pressure"
+  },
+  {
+   "say": "I feel so low and empty these days",
+   "expect": "feeling_low"
+  },
+  {
+   "say": "she broke up with me and I feel hopeless",
+   "expect": "feeling_low"
+  },
+  {
+   "say": "main bahut udaas hoon",
+   "expect": "feeling_low"
+  },
+  {
+   "say": "I feel lonely even with people around",
+   "expect": "feeling_low"
+  },
+  {
+   "say": "I'm so angry at my brother right now",
+   "expect": "angry"
+  },
+  {
+   "say": "bahut gussa aa raha hai sab pe",
+   "expect": "angry"
+  },
+  {
+   "say": "everyone is irritating me, I'm so frustrated",
+   "expect": "angry"
+  },
+  {
+   "say": "my heart is beating fast and I can't breathe properly",
+   "expect": "panic"
+  },
+  {
+   "say": "I think I'm having a panic attack",
+   "expect": "panic"
+  },
+  {
+   "say": "my neck and shoulders are so stiff from sitting all day",
+   "expect": "body_tense"
+  },
+  {
+   "say": "I just can't concentrate on anything",
+   "expect": "cant_focus"
+  },
+  {
+   "say": "I keep scrolling instead of studying, my screen time is crazy",
+   "expect": "cant_focus"
+  },
+  {
+   "say": "padhai mein mann nahi lag raha, focus nahi ho pa raha",
+   "expect": "cant_focus"
+  },
+  {
+   "say": "I'm so stressed and anxious about everything",
+   "expect": "calm_sigh"
+  },
+  {
+   "say": "bahut tension ho rahi hai",
+   "expect": "calm_sigh"
+  },
+  {
+   "say": "everything is too much, I'm overwhelmed",
+   "expect": "slow_breathing"
+  },
+  {
+   "say": "I get stage fright before every presentation",
+   "expect": "box_breathing"
+  },
+  {
+   "say": "I'm tired all the time, no energy at all",
+   "expect": "morning_flow"
+  },
+  {
+   "say": "I've been studying for hours at my desk, need a study break",
+   "expect": "desk_reset"
+  },
+  {
+   "say": "I just want to curl up and rest",
+   "expect": "child_pose"
+  },
+  {
+   "say": "it's so noisy here, I need some peace",
+   "expect": "quiet"
+  },
+  {
+   "say": "I just want to vent, I can't tell anyone",
+   "expect": "journal"
+  },
+  {
+   "say": "I feel guilty about what I said to my mom",
+   "expect": "journal"
+  },
+  {
+   "say": "my nani passed away last night",
+   "expect": "journal"
+  },
+  {
+   "say": "can you help me sleep better before bed",
+   "expect": "wind_down"
+  },
+  {
+   "say": "hi",
+   "expect": null
+  },
+  {
+   "say": "thank you so much",
+   "expect": null
+  },
+  {
+   "say": "what's your name?",
+   "expect": null
+  },
+  {
+   "say": "write code for a todo app",
+   "expect": null
+  },
+  {
+   "say": "I got selected!",
+   "expect": null
+  },
+  {
+   "say": "ok",
+   "expect": null
+  },
+  {
+   "say": "lying in bed staring at the ceiling for hours",
+   "expect": "cant_sleep",
+   "heldOut": true
+  },
+  {
+   "say": "my brain won't shut up tonight",
+   "expect": "mind_racing",
+   "heldOut": true
+  },
+  {
+   "say": "semester exams start next week and I'm freaking out",
+   "expect": "pressure",
+   "heldOut": true
+  },
+  {
+   "say": "nothing feels good anymore",
+   "expect": "feeling_low",
+   "heldOut": true
+  },
+  {
+   "say": "I want to throw my phone at the wall",
+   "expect": "angry",
+   "heldOut": true
+  },
+  {
+   "say": "my hands are shaking and I feel like I'm going to faint",
+   "expect": "panic",
+   "heldOut": true
+  },
+  {
+   "say": "my back hurts from the laptop",
+   "expect": "body_tense",
+   "heldOut": true
+  },
+  {
+   "say": "I opened my book an hour ago and read one line",
+   "expect": "cant_focus",
+   "heldOut": true
+  },
+  {
+   "say": "I have so much on my plate",
+   "expect": "slow_breathing",
+   "heldOut": true
+  },
+  {
+   "say": "I need to get this off my chest",
+   "expect": "journal",
+   "heldOut": true
+  },
+  {
+   "say": "feeling super drained after college",
+   "expect": "morning_flow",
+   "heldOut": true
+  },
+  {
+   "say": "I'm nervous about my viva tomorrow",
+   "expect": "pressure",
+   "heldOut": true
+  }
+ ]
+}

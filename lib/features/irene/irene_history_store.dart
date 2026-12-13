@@ -308,6 +308,13 @@ class IreneHistory extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Keeps how a suggested step went (on the phone only).
+  void setOutcome(IreneConversation conversation, String id, String outcome) {
+    archive.setOutcome(conversation, id, outcome);
+    _persist();
+    notifyListeners();
+  }
+
   /// Deletes the words of single messages, on the phone and in the account.
   /// A marker stays on screen where each one was.
   void deleteMessages(IreneConversation conversation, Iterable<String> ids) {

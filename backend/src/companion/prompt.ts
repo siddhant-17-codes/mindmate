@@ -1,4 +1,5 @@
 import bank from '../../../shared/irene/responses.json';
+import { byId } from './suggest';
 // The companion's instructions. Kept short and explicit; behaviour that must
 // never depend on the model (crisis handling) is done in code, not here.
 
@@ -31,7 +32,22 @@ export interface ChatContext {
   page?: { title: string; text: string };
   /** Whole hours since the person last wrote in this conversation, when they come back after a gap. */
   returningHours?: number;
+  /** Suggestion ids already shown in this conversation, so none repeats. */
+  shown?: string[];
+  /** A step Irene suggested that the person has just done, and how it went. */
+  step?: { id: string; outcome: StepOutcome };
 }
+
+export const STEP_OUTCOMES = ['better', 'same', 'worse', 'finished', 'left'] as const;
+export type StepOutcome = (typeof STEP_OUTCOMES)[number];
+
+const OUTCOME_WORDS: Record<StepOutcome, string> = {
+  better: 'finished it and said they feel better than before',
+  same: 'finished it and said they feel about the same as before',
+  worse: 'finished it and said they feel worse than before. Take that seriously and gently; do not push the same step again',
+  finished: 'finished it and chose not to say how they feel',
+  left: 'stopped part-way, before the end. That is fine; do not suggest they should have finished',
+};
 
 export function contextBlock(ctx?: ChatContext): string {
   let out = '';
@@ -49,6 +65,13 @@ export function contextBlock(ctx?: ChatContext): string {
     out +=
       `\n\nThe user is coming back to this conversation after ${gap}. ` +
       'Welcome them back gently. Do not assume the earlier topic is still on their mind; let them lead.';
+  }
+  if (ctx?.step) {
+    const what = byId(ctx.step.id)?.title ?? 'the small step you suggested';
+    out +=
+      `\n\nThe person has just come back from "${what}", a step in the app that you suggested. They ${OUTCOME_WORDS[ctx.step.outcome]}. ` +
+      'Their next message may be one of a few tap-to-send replies. Respond to what they say in light of this, ' +
+      'briefly and warmly. Do not ask how they feel again if they have already told you.';
   }
   return out;
 }

@@ -353,7 +353,23 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
           tight: tight,
           today: today,
           onActions: _actions,
+          onStepBack: (m, {required finished, feel}) {
+            chat.stepBack(m, finished: finished, feel: feel);
+            _toEnd();
+          },
           showAvatar: !m.isUser && lastOfRun,
+        ),
+      );
+    }
+    // Back from a step Irene suggested: a few ways to carry on, as things
+    // a person would say. They go once the person writes anything.
+    final back = ireneStepBack(chat.conversation);
+    if (back != null && !chat.busy) {
+      items.add(
+        _FollowUps(
+          key: const Key('irene-followups'),
+          choices: ireneFollowUps(back.outcome, stepId: back.suggest),
+          onPick: _send,
         ),
       );
     }
@@ -984,6 +1000,43 @@ class _Composer extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ways to carry on after a step, as things a person would say.
+class _FollowUps extends StatelessWidget {
+  const _FollowUps({super.key, required this.choices, required this.onPick});
+
+  final List<String> choices;
+  final Future<void> Function([String?]) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, left: 40),
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (var i = 0; i < choices.length; i++)
+            ActionChip(
+              key: Key('irene-followup-$i'),
+              label: Text(choices[i]),
+              onPressed: () => onPick(choices[i]),
+              backgroundColor: c.surface2,
+              side: BorderSide(color: c.accent.withValues(alpha: 0.5)),
+              labelStyle: TextStyle(
+                color: c.text,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+              shape: const StadiumBorder(),
             ),
         ],
       ),

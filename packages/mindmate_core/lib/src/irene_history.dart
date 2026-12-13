@@ -16,6 +16,8 @@ class IreneEntry {
     required this.at,
     this.risk = RiskLevel.none,
     this.deleted = false,
+    this.suggest,
+    this.outcome,
   });
 
   final String id;
@@ -27,6 +29,14 @@ class IreneEntry {
   /// The person deleted this message. Only a marker is kept, so the
   /// conversation keeps its order; the words are gone.
   final bool deleted;
+
+  /// The step Irene offered with this reply (a moment or practice id).
+  final String? suggest;
+
+  /// What happened with the suggested step, once the person came back:
+  /// `better`, `same`, `worse`, `finished` (no answer) or `left` (stopped
+  /// before the end).
+  String? outcome;
 
   bool get isUser => role == 'user';
 
@@ -41,6 +51,8 @@ class IreneEntry {
     'at': at.millisecondsSinceEpoch,
     'risk': risk.name,
     if (deleted) 'deleted': true,
+    if (suggest != null) 'suggest': suggest,
+    if (outcome != null) 'outcome': outcome,
   };
 
   static IreneEntry? fromJson(Object? raw) {
@@ -59,6 +71,8 @@ class IreneEntry {
         orElse: () => RiskLevel.none,
       ),
       deleted: raw['deleted'] == true,
+      suggest: raw['suggest'] is String ? raw['suggest'] as String : null,
+      outcome: raw['outcome'] is String ? raw['outcome'] as String : null,
     );
   }
 }
@@ -217,6 +231,13 @@ class IreneArchive {
     return gone;
   }
 
+  /// Records how a suggested step went.
+  void setOutcome(IreneConversation conversation, String id, String outcome) {
+    for (final e in conversation.entries) {
+      if (e.id == id) e.outcome = outcome;
+    }
+  }
+
   /// Deletes the words of these messages but keeps a marker in their place,
   /// so what was said before and after still reads in order. Returns the
   /// ids that were deleted.
@@ -294,6 +315,60 @@ List<IreneEntry> ireneContextEntries(
     recent = recent.sublist(1);
   }
   return recent;
+}
+
+/// The steps already offered in [conversation], so none is offered twice.
+List<String> ireneShownSuggestions(IreneConversation conversation) => [
+  for (final e in conversation.entries)
+    if (e.suggest != null && !e.deleted) e.suggest!,
+];
+
+/// The step the person was last offered, and how it went, if it is the
+/// latest thing Irene said: what to tell her with the next message, and
+/// when to show the follow-up choices.
+IreneEntry? ireneStepBack(IreneConversation conversation) {
+  final last = conversation.entries.where((e) => !e.deleted).lastOrNull;
+  return last != null &&
+          !last.isUser &&
+          last.suggest != null &&
+          last.outcome != null
+      ? last
+      : null;
+}
+
+/// What they may tap after a step, written as things a person would say.
+/// Nothing is asked of them; each is a way to carry on.
+List<String> ireneFollowUps(String? outcome, {String? stepId}) {
+  final first = switch (stepId) {
+    'cant_sleep' || 'wind_down' || 'slow_breathing' => 'I feel a bit sleepier',
+    'journal' => 'Writing it down helped',
+    'panic' || 'calm_sigh' || 'box_breathing' => 'My breathing feels slower',
+    'angry' => 'The anger has eased a bit',
+    _ => 'I feel a little calmer',
+  };
+  return switch (outcome) {
+    'better' => [
+      first,
+      'Better, but something is still on my mind',
+      "I'd like to talk",
+    ],
+    'same' => [
+      'Not much changed',
+      'Something else is bothering me',
+      'Can we try something different?',
+    ],
+    'worse' => [
+      "It's still hard",
+      'I feel worse than before',
+      "I'd like to talk about it",
+    ],
+    'left' => [
+      "I couldn't finish it",
+      "It wasn't helping",
+      "Not now, let's just talk",
+    ],
+    _ => [first, 'Not much changed', 'Something else is bothering me'],
+  };
 }
 
 /// Whole hours since the last message when the person comes back after

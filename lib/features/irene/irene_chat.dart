@@ -33,6 +33,12 @@ class IreneMessage {
 
   /// The person deleted it; only a marker is shown.
   bool deleted;
+
+  /// A step from the app offered with this reply (moment or practice id).
+  String? suggestion;
+
+  /// How that step went, once the person came back (see [IreneEntry.outcome]).
+  String? outcome;
   RiskLevel risk = RiskLevel.none;
 
   /// Which rung answered (a model name, `steady`, or `safety-script`).
@@ -73,7 +79,10 @@ class IreneChat extends ChangeNotifier {
           at: e.at,
           text: e.text,
           deleted: e.deleted,
-        )..risk = e.risk,
+        )
+          ..risk = e.risk
+          ..suggestion = e.suggest
+          ..outcome = e.outcome,
       );
       // A crisis in the last day keeps the helpline pinned when the
       // conversation is opened again.
@@ -163,6 +172,8 @@ class IreneChat extends ChangeNotifier {
 
     final now = history.now();
     final returning = ireneReturningHours(conversation, now);
+    // Read before this message is added: it is about the step just done.
+    final step = _stepContext();
     final entry = IreneEntry(
       id: IreneHistory.newId(),
       role: 'user',
@@ -175,7 +186,7 @@ class IreneChat extends ChangeNotifier {
         ..risk = local,
     );
     history.record(conversation, entry);
-    await _reply(local, returning);
+    await _reply(local, returning, step);
     return null;
   }
 
@@ -222,7 +233,27 @@ class IreneChat extends ChangeNotifier {
     }
   }
 
-  Future<void> _reply(RiskLevel local, int? returning) async {
+  /// The person came back from a step Irene suggested. Her next message
+  /// carries what they did, so she can answer it; nothing is asked of them.
+  void stepBack(IreneMessage reply, {required bool finished, MoodChange? feel}) {
+    final outcome = !finished ? 'left' : (feel?.name ?? 'finished');
+    reply.outcome = outcome;
+    history.setOutcome(conversation, reply.id, outcome);
+    _changed();
+  }
+
+  /// What the next message tells Irene about the step just done.
+  Map<String, Object?>? _stepContext() {
+    final back = ireneStepBack(conversation);
+    if (back == null) return null;
+    return {'id': back.suggest, 'outcome': back.outcome};
+  }
+
+  Future<void> _reply(
+    RiskLevel local,
+    int? returning,
+    Map<String, Object?>? step,
+  ) async {
     final turns = _turns();
     final reply = IreneMessage(
       id: IreneHistory.newId(),
@@ -249,6 +280,8 @@ class IreneChat extends ChangeNotifier {
                   ? null
                   : {'title': topic!.title, 'text': topic!.text},
           returningHours: returning,
+          shown: ireneShownSuggestions(conversation),
+          step: step,
         )
         .listen(
           (event) {
@@ -280,6 +313,7 @@ class IreneChat extends ChangeNotifier {
 
     // No answer from the server, or it broke off: answer here instead.
     if (failed || reply.text.trim().isEmpty) {
+      reply.suggestion = null;
       reply.text = await _steady(turns, local);
       reply.model = 'steady-phone';
     }
@@ -293,6 +327,8 @@ class IreneChat extends ChangeNotifier {
         text: reply.text,
         at: reply.at,
         risk: reply.risk,
+        suggest: reply.suggestion,
+        outcome: reply.outcome,
       ),
     );
     _changed();
@@ -322,6 +358,10 @@ class IreneChat extends ChangeNotifier {
         reply.text += piece;
       case RetractEvent(text: final replacement):
         reply.text = replacement;
+        reply.suggestion = null;
+      case SuggestEvent(:final id):
+        // Only a step this version of the app can open.
+        if (ireneStepExists(id) && !crisis) reply.suggestion = id;
       case FailureEvent():
         break; // answered from the phone once the stream ends
       case TimingEvent():
@@ -344,3 +384,7 @@ class IreneChat extends ChangeNotifier {
       ChatTurn(e.role, e.text),
   ];
 }
+
+/// Whether [id] is a moment or practice this app can open.
+bool ireneStepExists(String id) =>
+    momentById(id) != null || practiceById(id) != null;

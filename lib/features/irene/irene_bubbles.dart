@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
 import '../../ui/irene_moon.dart';
+import '../practices/practice_widgets.dart' show lastFinishedProvider;
+import '../practices/practices_page.dart' show openMoment, openPractice;
 import 'irene_chat.dart';
 
 /// Irene's moon, breathing slowly while she is writing. With [breaths], it
@@ -126,12 +129,17 @@ class IreneBubble extends StatefulWidget {
     required this.tight,
     required this.today,
     required this.onActions,
+    required this.onStepBack,
   });
 
   final IreneMessage message;
 
   /// Called on a long press, to offer copy, edit and delete.
   final void Function(IreneMessage message) onActions;
+
+  /// Called when the person comes back from the step on this reply.
+  final void Function(IreneMessage message, {required bool finished, MoodChange? feel})
+  onStepBack;
 
   /// The day it is now, so a tapped time can leave out this year.
   final DateTime today;
@@ -268,6 +276,16 @@ class _IreneBubbleState extends State<IreneBubble> {
                 const SizedBox(width: 8),
                 Flexible(child: bubble),
               ],
+            ),
+          if (!user && m.done && m.suggestion != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 40, top: 8),
+              child: StepCard(
+                id: m.suggestion!,
+                tried: m.outcome != null,
+                onBack: ({required finished, feel}) =>
+                    widget.onStepBack(m, finished: finished, feel: feel),
+              ),
             ),
           time,
         ],
@@ -464,4 +482,133 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
   }
 
   static double _pulse(double x) => x < 0.5 ? x * 2 : (1 - x) * 2;
+}
+
+/// The one small step Irene offered, from the app itself. One tap starts it.
+class StepCard extends ConsumerWidget {
+  const StepCard({
+    super.key,
+    required this.id,
+    required this.onBack,
+    this.tried = false,
+  });
+
+  final String id;
+
+  /// They already did it once; the button says so.
+  final bool tried;
+
+  /// Called when they come back: whether they finished, and how they felt.
+  final void Function({required bool finished, MoodChange? feel}) onBack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = MmColors.of(context);
+    final moment = momentById(id);
+    final practice = moment == null ? practiceById(id) : null;
+    if (moment == null && practice == null) return const SizedBox.shrink();
+    final title = moment?.title ?? practice!.name;
+    final length = moment?.durationLabel ?? practice!.durationLabel;
+    final icon = switch (practice?.kind) {
+      PracticeKind.breathing => Icons.air_rounded,
+      PracticeKind.yoga || PracticeKind.flow => Icons.self_improvement_rounded,
+      PracticeKind.quiet => Icons.spa_outlined,
+      PracticeKind.journal => Icons.edit_note_rounded,
+      null => Icons.nights_stay_outlined,
+    };
+    final width = MediaQuery.sizeOf(context).width;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width * 0.78),
+      child: Material(
+        color: c.surface2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: c.accent.withValues(alpha: 0.45)),
+        ),
+        child: InkWell(
+          key: const Key('irene-step'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () async {
+            final started = DateTime.now();
+            final opened =
+                moment != null
+                    ? openMoment(context, moment)
+                    : openPractice(context, practice!);
+            final done = await opened;
+            final last = ref.read(lastFinishedProvider);
+            final mine =
+                last != null &&
+                !last.at.isBefore(started) &&
+                last.tool == (moment?.sessionId ?? id);
+            onBack(finished: done == true, feel: mine ? last.change : null);
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: c.accent.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 20, color: c.moonLit),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'A small step · $length',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                          color: c.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: c.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.button,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    tried ? 'Again' : 'Start',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: c.onButton,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

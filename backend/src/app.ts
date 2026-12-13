@@ -7,8 +7,9 @@ import { streamSSE } from 'hono/streaming';
 import { AuthError, bearer, type AuthUser, type VerifyToken } from './auth';
 import type { Quota, QuotaKind } from './quota';
 import { assess, checkRules } from './safety';
+import { MarkerFilter, STEADY_MIN_SCORE, choicesFor, stripMarker, suggestBlock, validChoice } from './companion/suggest';
 import type { Classifier } from './safety/classifier';
-import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock, type ChatContext } from './companion/prompt';
+import { CRISIS_REPLY, RETRACT_REPLY, STEP_OUTCOMES, SYSTEM_PROMPT, contextBlock, type ChatContext, type StepOutcome } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
 import { steadyReply } from './companion/steady';
 import { MemoryBreaker, TRIP_MS, type Breaker } from './breaker';
@@ -143,9 +144,11 @@ export function createApp(deps: Deps) {
     const breaker = deps.breaker ?? defaultBreaker;
     const skipped: string[] = [];
     let modelName = 'none';
+    let suggested: string | null = null;
+    const rules = { level: verdict.level, turns: parsed.turns, shown: parsed.context?.shown ?? [] };
     const finish = async (send: (event: string, data: unknown) => Promise<void>, level: string, outcome: string) => {
       const steps = timer.steps();
-      log({ route: 'chat', outcome, level, model: modelName, skipped, ms: steps, total: timer.total() });
+      log({ route: 'chat', outcome, level, model: modelName, skipped, suggested, ms: steps, total: timer.total() });
       await send('timing', { steps, total: timer.total() });
     };
 
@@ -170,6 +173,12 @@ export function createApp(deps: Deps) {
         timer.mark('steady');
         await send('model', { name: modelName });
         await send('delta', { text: r.text });
+        // No model to judge the moment, so only a clear match gets a card.
+        const pick = choicesFor(rules, STEADY_MIN_SCORE)[0];
+        if (pick && r.situation !== null) {
+          suggested = pick.id;
+          await send('suggest', { id: pick.id, kind: pick.kind, title: pick.title });
+        }
         await finish(send, verdict.level, outcome);
         await send('done', { level: verdict.level });
       };
@@ -180,7 +189,8 @@ export function createApp(deps: Deps) {
         return;
       }
 
-      const system = SYSTEM_PROMPT + contextBlock(parsed.context);
+      const choices = choicesFor(rules);
+      const system = SYSTEM_PROMPT + contextBlock(parsed.context) + suggestBlock(choices);
       const history = redactHistory(parsed.turns);
       for (const tier of deps.tiers) {
         if (await breaker.isOpen(tier.name)) {
@@ -194,6 +204,7 @@ export function createApp(deps: Deps) {
         }
         let reply = '';
         let announced = false;
+        const marker = new MarkerFilter();
         try {
           for await (const chunk of tier.model.stream(system, history, c.req.raw.signal)) {
             if (!announced) {
@@ -203,9 +214,12 @@ export function createApp(deps: Deps) {
               announced = true;
             }
             reply += chunk.delta;
-            await send('delta', { text: chunk.delta });
+            const shown = marker.push(chunk.delta);
+            if (shown) await send('delta', { text: shown });
           }
           if (!announced) throw new ModelUnavailableError([{ model: tier.name, status: 'empty' }]);
+          const tail = marker.end();
+          if (tail) await send('delta', { text: tail });
         } catch (e) {
           if (!announced) {
             // Nothing was said yet: step down a rung, silently.
@@ -228,11 +242,20 @@ export function createApp(deps: Deps) {
         // classifier judges replies: phrase rules would flag a caring reply
         // that mentions a helpline. Any unsafe category means the reply goes.
         timer.mark('model_stream');
-        const replyCheck = await deps.classify(reply, 'assistant');
+        const clean = stripMarker(reply);
+        const replyCheck = await deps.classify(clean.text, 'assistant');
         timer.mark('guard_out');
         const retracted = replyCheck.ok && replyCheck.categories.length > 0;
         if (retracted) {
           await send('retract', { text: RETRACT_REPLY, categories: replyCheck.categories });
+        } else {
+          const pick = validChoice(clean.id, choices);
+          if (pick) {
+            suggested = pick.id;
+            await send('suggest', { id: pick.id, kind: pick.kind, title: pick.title });
+          } else if (clean.id) {
+            skipped.push(`suggest:${clean.id}:invalid`);
+          }
         }
         await finish(send, verdict.level, retracted ? 'retracted' : 'ok');
         await send('done', { level: verdict.level });
@@ -330,6 +353,27 @@ export function parseChat(body: unknown): ParsedChat {
       return { error: '"context.returningHours" must be a whole number of hours.' };
     }
     context = { ...context, returningHours: returning };
+  }
+  const shown = (ctx as { shown?: unknown } | undefined)?.shown;
+  if (shown !== undefined) {
+    if (!Array.isArray(shown) || shown.length > 50 || !shown.every((x) => typeof x === 'string' && x.length <= 40)) {
+      return { error: '"context.shown" must be a short list of suggestion ids.' };
+    }
+    context = { ...context, shown: shown as string[] };
+  }
+  const step = (ctx as { step?: unknown } | undefined)?.step as { id?: unknown; outcome?: unknown } | undefined;
+  if (step !== undefined) {
+    if (
+      typeof step !== 'object' ||
+      step === null ||
+      typeof step.id !== 'string' ||
+      step.id.length > 40 ||
+      typeof step.outcome !== 'string' ||
+      !(STEP_OUTCOMES as readonly string[]).includes(step.outcome)
+    ) {
+      return { error: '"context.step" needs a suggestion "id" and an "outcome" (better, same, worse, finished or left).' };
+    }
+    context = { ...context, step: { id: step.id, outcome: step.outcome as StepOutcome } };
   }
   return { turns, context };
 }

@@ -48,6 +48,8 @@ class CompanionApi {
     String? summary,
     Map<String, String>? page,
     int? returningHours,
+    List<String> shown = const [],
+    Map<String, Object?>? step,
   }) async* {
     final user = _auth.currentUser;
     if (user == null) {
@@ -58,11 +60,15 @@ class CompanionApi {
       'messages': turns.map((t) => t.toJson()).toList(),
       if ((summary != null && summary.isNotEmpty) ||
           page != null ||
-          returningHours != null)
+          returningHours != null ||
+          shown.isNotEmpty ||
+          step != null)
         'context': {
           if (summary != null && summary.isNotEmpty) 'summary': summary,
           if (page != null) 'page': page,
           if (returningHours != null) 'returningHours': returningHours,
+          if (shown.isNotEmpty) 'shown': shown,
+          if (step != null) 'step': step,
         },
     });
 
