@@ -21,4 +21,10 @@ void main() {
     );
     expect(AuthValidation.signUp('a@b.co', 'longenough', 'longenough'), isNull);
   });
+
+  test('the name to be called by must exist and stay short', () {
+    expect(AuthValidation.displayName('   '), contains('nickname'));
+    expect(AuthValidation.displayName('x' * 41), contains('40'));
+    expect(AuthValidation.displayName(' Sid '), isNull);
+  });
 }

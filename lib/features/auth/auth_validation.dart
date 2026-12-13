@@ -27,4 +27,16 @@ abstract final class AuthValidation {
     if (password != confirm) return 'The two passwords are different.';
     return null;
   }
+
+  static const maxNameLength = 40;
+
+  /// The name to be called by. A nickname is fine; it only has to exist.
+  static String? displayName(String name) {
+    final n = name.trim();
+    if (n.isEmpty) return 'Tell us what to call you. A nickname is fine.';
+    if (n.length > maxNameLength) {
+      return 'Keep it to $maxNameLength characters or fewer.';
+    }
+    return null;
+  }
 }

@@ -1,9 +1,9 @@
 import 'package:mindmate/app/nav.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
 import 'package:mindmate/services/local_data.dart';
@@ -17,31 +17,27 @@ final Logger _logger = Logger();
 /// [authStateChanges] emits that user (or null) once at startup and again on
 /// every sign-in or sign-out. Every route decision is made here, once per
 /// change, so screens never race each other with their own navigation.
-class AuthController extends GetxController {
-  static AuthController get to => Get.find();
+///
+/// One instance for the whole app, started once from `main`. It is a plain
+/// object, not a widget's state, because it must outlive every screen.
+class AuthController {
+  AuthController._();
+
+  static final AuthController to = AuthController._();
 
   final FirebaseAuth auth = FirebaseAuth.instance;
   final GoogleSignIn googleSign = GoogleSignIn();
-  final isSignIn = false.obs;
 
   StreamSubscription<User?>? _sub;
   String? _routedUid;
   bool _routedOnce = false;
 
-  @override
-  void onInit() {
-    super.onInit();
-    _sub = auth.authStateChanges().listen(_onAuthChanged);
-  }
-
-  @override
-  void onClose() {
-    _sub?.cancel();
-    super.onClose();
+  /// Starts listening to sign-in changes. Safe to call twice.
+  void start() {
+    _sub ??= auth.authStateChanges().listen(_onAuthChanged);
   }
 
   Future<void> _onAuthChanged(User? user) async {
-    isSignIn.value = user != null;
     await _navigatorReady();
 
     // Ignore repeat events for the same state (token refresh, hot restart).
@@ -57,10 +53,10 @@ class AuthController extends GetxController {
     await routeSignedInUser();
   }
 
-  /// The first auth event can arrive before GetMaterialApp has built its
+  /// The first auth event can arrive before the app has built its
   /// navigator; wait for it (at most ~2 s) instead of navigating into nothing.
   Future<void> _navigatorReady() async {
-    for (var i = 0; i < 120 && Get.key.currentState == null; i++) {
+    for (var i = 0; i < 120 && rootNavigatorKey.currentState == null; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
   }

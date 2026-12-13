@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'package:mindmate/services/firebase/account_service.dart';
 import 'package:mindmate/utils/indicator.dart';
 import 'package:mindmate_core/mindmate_core.dart';
@@ -27,7 +27,7 @@ Future<void> exportMyData() async {
     json = await AccountService().exportJson();
   } catch (_) {
     Indicator.closeLoading();
-    Get.snackbar(
+    snack(
       'Could not export your data',
       'Check your connection and try again.',
     );
@@ -35,8 +35,8 @@ Future<void> exportMyData() async {
   }
   Indicator.closeLoading();
 
-  final choice = await Get.dialog<_ExportChoice>(
-    AlertDialog(
+  final choice = await showAppDialog<_ExportChoice>(
+    (dialogContext) => AlertDialog(
       title: const Text('Export your data'),
       content: const Text(
         'Your data is ready as a JSON file. Save it on this phone, or share '
@@ -44,15 +44,15 @@ Future<void> exportMyData() async {
       ),
       actions: [
         TextButton(
-          onPressed: () => Get.back(),
+          onPressed: () => Navigator.of(dialogContext).pop(),
           child: const Text('Cancel'),
         ),
         TextButton(
-          onPressed: () => Get.back(result: _ExportChoice.share),
+          onPressed: () => Navigator.of(dialogContext).pop(_ExportChoice.share),
           child: const Text('Share…'),
         ),
         TextButton(
-          onPressed: () => Get.back(result: _ExportChoice.save),
+          onPressed: () => Navigator.of(dialogContext).pop(_ExportChoice.save),
           child: const Text('Save to my phone'),
         ),
       ],
@@ -78,13 +78,13 @@ Future<void> _saveExport(String json) async {
       allowedExtensions: const ['json'],
     );
     if (saved == null) return;
-    Get.snackbar(
+    snack(
       'Saved',
       '$name is on your phone, in the folder you chose.',
     );
   } catch (e) {
     debugPrint('Export save failed: $e');
-    Get.snackbar(
+    snack(
       'Could not save the file',
       'Try again, or use Share instead. (${e.runtimeType})',
     );
@@ -105,10 +105,10 @@ Future<void> _shareExport(String json) async {
       ),
     );
     if (result.status == ShareResultStatus.success) {
-      Get.snackbar('Shared', 'Your copy was sent where you chose.');
+      snack('Shared', 'Your copy was sent where you chose.');
     }
   } catch (_) {
-    Get.snackbar('Could not share the file', 'Try Save to my phone instead.');
+    snack('Could not share the file', 'Try Save to my phone instead.');
   } finally {
     // The share sheet works on its own copy; do not leave ours behind.
     try {
@@ -125,8 +125,8 @@ Future<void> deleteMyAccount() async {
   final password = TextEditingController();
   final needsPassword = service.usesPassword;
 
-  final agreed = await Get.dialog<bool>(
-    StatefulBuilder(
+  final agreed = await showAppDialog<bool>(
+    (_) => StatefulBuilder(
       builder: (context, setState) {
         final ready =
             confirmation.text.trim() == _deleteWord &&
@@ -165,11 +165,11 @@ Future<void> deleteMyAccount() async {
           ),
           actions: [
             TextButton(
-              onPressed: () => Get.back(result: false),
+              onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Keep my account'),
             ),
             TextButton(
-              onPressed: ready ? () => Get.back(result: true) : null,
+              onPressed: ready ? () => Navigator.of(context).pop(true) : null,
               child: const Text(
                 'Delete everything',
                 style: TextStyle(color: Color(0xFFB4513F)),
@@ -191,7 +191,7 @@ Future<void> deleteMyAccount() async {
     await service.confirmIdentity(password: typedPassword);
     await service.deleteAccount();
     Indicator.closeLoading();
-    Get.snackbar('Account deleted', 'Everything has been removed.');
+    snack('Account deleted', 'Everything has been removed.');
   } on ReauthCancelled {
     Indicator.closeLoading();
   } on FirebaseAuthException catch (e) {
@@ -200,7 +200,7 @@ Future<void> deleteMyAccount() async {
         e.code == 'wrong-password' ||
         e.code == 'invalid-credential' ||
         e.code == 'missing-password';
-    Get.snackbar(
+    snack(
       'Nothing was deleted',
       wrongPassword
           ? 'That password did not match. Try again.'
@@ -208,7 +208,7 @@ Future<void> deleteMyAccount() async {
     );
   } catch (_) {
     Indicator.closeLoading();
-    Get.snackbar(
+    snack(
       'Something went wrong',
       'Check your connection and try again. If your data was already '
           'removed, deleting again will finish the job.',

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -26,7 +26,7 @@ class HelpCard extends StatelessWidget {
 
   Future<void> _call(String number, String name) async {
     final ok = await launchUrl(Uri(scheme: 'tel', path: number));
-    if (!ok) Get.snackbar('Call $name', 'Dial $number from your phone.');
+    if (!ok) snack('Call $name', 'Dial $number from your phone.');
   }
 
   @override

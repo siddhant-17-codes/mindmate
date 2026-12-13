@@ -1,10 +1,6 @@
-import 'package:mindmate/bindings/auth_binding.dart';
-import 'package:mindmate/bindings/onboarding_binding.dart';
-//import 'package:mindmate/bindings/specialist_binding.dart';
-import 'package:mindmate/bindings/survey_binding.dart';
-
-import 'package:mindmate/bindings/task_binding.dart';
 import 'package:mindmate/app/router.dart';
+import 'package:mindmate/controllers/auth_controller.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'package:mindmate/constants/themes.dart';
 import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate/services/size_config.dart';
@@ -25,7 +21,7 @@ Future<void> main() async {
   await removeLegacyLocalKeys(DeviceValues());
   await Firebase.initializeApp();
   await loadServices();
-  loadDependencies();
+  AuthController.to.start();
   runApp(const ProviderScope(child: MyApp()));
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
@@ -33,14 +29,6 @@ Future<void> main() async {
 }
 
 Future<void> loadServices() async {}
-
-void loadDependencies() {
-  AuthBinding().dependencies();
-  OnboardingBinding().dependencies();
-  SurveyBinding().dependencies();
-  TaskListBinding().dependencies();
-  //SpecialistBinding().dependencies();
-}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -50,6 +38,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'Mindmate - Mental Health Companion',
       routerConfig: appRouter,
+      scaffoldMessengerKey: rootMessengerKey,
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.light,
       theme: AppThemes.lightTheme,

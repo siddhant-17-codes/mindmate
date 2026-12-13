@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:mindmate/utils/error_text.dart';
 import 'package:logger/logger.dart';
@@ -23,7 +23,7 @@ class FirebaseAuthentication {
       // AuthController sends the user to the welcome page.
     } catch (e) {
       _logger.e("Logout error: ", error: e);
-      Get.snackbar("Error", friendlyError(e));
+      snack("Error", friendlyError(e));
     }
   }
 }
