@@ -367,6 +367,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(settings.value, isTrue);
       expect(find.textContaining('Irene gets exactly this'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('irene-about-close')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('irene-about-close')));
       await tester.pumpAndSettle();
       expect(find.byType(AboutIreneSheet), findsNothing);

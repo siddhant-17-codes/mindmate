@@ -170,6 +170,7 @@ void main() {
     print('SHOT-END $name');
   }
 
+  // ignore: unused_element
   Future<void> talk(WidgetTester t) async {
     await t.tap(find.byKey(const Key('irene-starter-0')));
     await t.pumpAndSettle();
@@ -182,6 +183,7 @@ void main() {
     await t.enterText(find.byKey(const Key('irene-input')), 'Thoda aur batau?');
   }
 
+  // ignore: unused_local_variable
   final convo = [
     _say(
       "I'm sorry today was rough. That sounds like a lot to carry. What was "
@@ -190,36 +192,11 @@ void main() {
     <CompanionEvent>[],
   ];
 
-  testWidgets('empty night', (t) => shoot(t, 'empty_night'));
-  testWidgets('empty day', (t) => shoot(t, 'empty_day', theme: 'day'));
-  testWidgets(
-    'talk night',
-    (t) => shoot(t, 'talk_night', scripts: convo, before: () => talk(t)),
-  );
-  testWidgets(
-    'talk day',
-    (t) => shoot(
-      t,
-      'talk_day',
-      theme: 'day',
-      scripts: convo,
-      before: () => talk(t),
-    ),
-  );
   testWidgets(
     'about night',
     (t) => shoot(
       t,
       'about_night',
-      before: () => t.tap(find.byKey(const Key('irene-about'))),
-    ),
-  );
-  testWidgets(
-    'about day',
-    (t) => shoot(
-      t,
-      'about_day',
-      theme: 'day',
       before: () => t.tap(find.byKey(const Key('irene-about'))),
     ),
   );
@@ -232,21 +209,6 @@ void main() {
         title: 'Unsent letter to Papa',
         text: 'Dear Papa, I wish you listened when I said I am tired.',
       ),
-    ),
-  );
-  testWidgets(
-    'crisis night',
-    (t) => shoot(
-      t,
-      'crisis_night',
-      scripts: [<CompanionEvent>[]],
-      before: () async {
-        await t.enterText(
-          find.byKey(const Key('irene-input')),
-          'I want to end my life',
-        );
-        await t.tap(find.byKey(const Key('irene-send')));
-      },
     ),
   );
 }

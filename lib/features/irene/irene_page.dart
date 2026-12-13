@@ -214,24 +214,23 @@ class _TopicChip extends StatelessWidget {
           Icon(Icons.description_outlined, size: 18, color: c.moonLit),
           const SizedBox(width: 10),
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'Talking about your page  ',
-                    style: TextStyle(color: c.muted, fontSize: 12.5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'About your page',
+                  style: TextStyle(color: c.muted, fontSize: 11.5),
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
                   ),
-                  TextSpan(
-                    text: label,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ],
@@ -281,8 +280,11 @@ class _Intro extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'I listen, help you make sense of things and suggest small '
-                "steps. I'm an AI, not a therapist.",
+                hasTopic
+                    ? 'I will read your page as we talk. Nothing else from '
+                          'Write it down is shared.'
+                    : 'I listen, help you make sense of things and suggest '
+                          "small steps. I'm an AI, not a therapist.",
                 textAlign: TextAlign.center,
                 style: TextStyle(color: c.muted, fontSize: 13.5, height: 1.45),
               ),

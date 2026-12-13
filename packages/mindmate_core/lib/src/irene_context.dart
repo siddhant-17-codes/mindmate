@@ -24,7 +24,7 @@ String? ireneContextSummary(List<Checkin> checkins, DateTime today) {
   ];
 
   final feel =
-      mood <= 2
+      mood <= 2.5
           ? 'mostly low'
           : mood < 3.5
           ? 'mixed'

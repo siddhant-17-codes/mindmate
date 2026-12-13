@@ -24,13 +24,14 @@ void main() {
   });
 
   test('a low week after a better one, with short sleep and tags', () {
-    final s = ireneContextSummary([
-      c(0, 2, sleep: 5, tags: ['exams']),
-      c(1, 1, sleep: 5.5, tags: ['exams', 'family']),
-      c(2, 2, sleep: 6, tags: ['family']),
-      c(8, 4),
-      c(9, 4),
-    ], today)!;
+    final s =
+        ireneContextSummary([
+          c(0, 2, sleep: 5, tags: ['exams']),
+          c(1, 1, sleep: 5.5, tags: ['exams', 'family']),
+          c(2, 2, sleep: 6, tags: ['family']),
+          c(8, 4),
+          c(9, 4),
+        ], today)!;
     expect(s, contains('3 check-ins in the last 7 days.'));
     expect(s, contains('Mood mostly low, lower than the week before.'));
     expect(s, contains('Sleep about 5.5 hours a night.'));
@@ -44,10 +45,11 @@ void main() {
   });
 
   test('notes are never included', () {
-    final s = ireneContextSummary([
-      c(0, 2, note: 'secret thing'),
-      c(1, 2, note: 'secret thing'),
-    ], today)!;
+    final s =
+        ireneContextSummary([
+          c(0, 2, note: 'secret thing'),
+          c(1, 2, note: 'secret thing'),
+        ], today)!;
     expect(s, isNot(contains('secret')));
   });
 }

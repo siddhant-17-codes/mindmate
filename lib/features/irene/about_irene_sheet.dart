@@ -107,7 +107,7 @@ class AboutIreneSheet extends ConsumerWidget {
                           children: [
                             const Expanded(
                               child: Text(
-                                'Let Irene see my recent check-ins',
+                                'Share my check-ins with Irene',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
