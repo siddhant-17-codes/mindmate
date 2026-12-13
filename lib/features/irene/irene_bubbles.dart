@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
@@ -118,7 +117,7 @@ class DayDivider extends StatelessWidget {
   }
 }
 
-/// One message. Tap shows its time; a long press copies it.
+/// One message. Tap shows its date and time; a long press offers actions.
 class IreneBubble extends StatefulWidget {
   const IreneBubble({
     super.key,
@@ -126,9 +125,13 @@ class IreneBubble extends StatefulWidget {
     required this.showAvatar,
     required this.tight,
     required this.today,
+    required this.onActions,
   });
 
   final IreneMessage message;
+
+  /// Called on a long press, to offer copy, edit and delete.
+  final void Function(IreneMessage message) onActions;
 
   /// The day it is now, so a tapped time can leave out this year.
   final DateTime today;
@@ -146,24 +149,6 @@ class IreneBubble extends StatefulWidget {
 class _IreneBubbleState extends State<IreneBubble> {
   bool _showTime = false;
 
-  Future<void> _copy() async {
-    final m = widget.message;
-    if (m.text.trim().isEmpty) return;
-    await Clipboard.setData(
-      ClipboardData(text: m.isUser ? m.text : ireneTextPlain(m.text)),
-    );
-    HapticFeedback.selectionClick();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Copied'),
-          duration: Duration(milliseconds: 1400),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
@@ -176,7 +161,7 @@ class _IreneBubbleState extends State<IreneBubble> {
 
     final bubble = GestureDetector(
       onTap: () => setState(() => _showTime = !_showTime),
-      onLongPress: _copy,
+      onLongPress: waiting ? null : () => widget.onActions(m),
       child: Container(
         constraints: BoxConstraints(maxWidth: width * (user ? 0.76 : 0.78)),
         padding: EdgeInsets.symmetric(
@@ -326,15 +311,56 @@ class IreneRichText extends StatelessWidget {
           ],
         ),
         IreneBlockKind.quote => Container(
-          padding: const EdgeInsets.fromLTRB(12, 2, 4, 2),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
           decoration: BoxDecoration(
+            color: c.accent.withValues(alpha: c.shadow.isEmpty ? 0.10 : 0.08),
+            borderRadius: const BorderRadius.horizontal(
+              left: Radius.circular(4),
+              right: Radius.circular(14),
+            ),
             border: Border(left: BorderSide(color: c.accent, width: 3)),
           ),
-          child: Text.rich(
-            spans(
-              b,
-              base.copyWith(fontStyle: FontStyle.italic, color: c.text),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '\u201C',
+                style: TextStyle(
+                  color: c.accent.withValues(alpha: 0.7),
+                  fontSize: 30,
+                  height: 0.6,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text.rich(
+                spans(
+                  b,
+                  base.copyWith(
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15.5,
+                    height: 1.55,
+                  ),
+                ),
+              ),
+              if (b.source != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '\u2014 ${b.source}',
+                    style: TextStyle(
+                      color: c.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       };

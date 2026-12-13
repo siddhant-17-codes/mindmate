@@ -128,12 +128,25 @@ class IreneChat extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Sends [raw]; returns why it was not sent, or null when it was.
-  Future<SendRefusal?> send(String raw) async {
-    final text = raw.trim();
+  /// Tidies what was typed or pasted: no space at the ends of lines, and at
+  /// most one blank line in a row.
+  static String tidy(String raw) => raw
+      .replaceAll('\r\n', '\n')
+      .split('\n')
+      .map((l) => l.trimRight())
+      .join('\n')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
+
+  /// Sends [raw]; returns why it was not sent, or null when it was. With
+  /// [replacing], that message of the person's and everything after it are
+  /// taken back first, so the new text takes its place.
+  Future<SendRefusal?> send(String raw, {String? replacing}) async {
+    final text = tidy(raw);
     if (text.isEmpty) return SendRefusal.empty;
     if (busy) return SendRefusal.busy;
     if (text.length > maxChars) return SendRefusal.tooLong;
+    if (replacing != null) _takeBackFrom(replacing);
 
     // On-device check first, so a crisis shows the helpline even offline.
     final local = (await _rules)?.check(text).level ?? RiskLevel.none;
@@ -155,6 +168,43 @@ class IreneChat extends ChangeNotifier {
     history.record(conversation, entry);
     await _reply(local, returning);
     return null;
+  }
+
+  /// Whether a message can be deleted or edited right now.
+  bool get canChange => !busy;
+
+  /// Deletes one message, here and in the account. Irene no longer sees it.
+  void deleteMessage(String id) {
+    if (busy) return;
+    messages.removeWhere((m) => m.id == id);
+    history.removeMessages(conversation, [id]);
+    _pinHelpline();
+    _changed();
+  }
+
+  /// Takes back the message [id] and every message after it.
+  void _takeBackFrom(String id) {
+    final at = messages.indexWhere((m) => m.id == id);
+    if (at < 0) return;
+    final ids = [for (final m in messages.sublist(at)) m.id];
+    messages.removeRange(at, messages.length);
+    history.removeMessages(conversation, ids);
+    _pinHelpline();
+  }
+
+  /// The helpline stays pinned only while a crisis message from the last
+  /// day is still in the conversation.
+  void _pinHelpline() {
+    final now = history.now();
+    final still = conversation.entries.any(
+      (e) =>
+          e.risk == RiskLevel.crisis &&
+          now.difference(e.at) < const Duration(hours: 24),
+    );
+    if (crisis && !still) {
+      crisis = false;
+      help = null;
+    }
   }
 
   Future<void> _reply(RiskLevel local, int? returning) async {

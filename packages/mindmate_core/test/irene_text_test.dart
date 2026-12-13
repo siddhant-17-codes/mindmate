@@ -88,8 +88,57 @@ void main() {
     test('quotes over several lines become one quote', () {
       final blocks = ireneBlocks('> You are\n> enough.\n\nKeep that.');
       expect(blocks.first.kind, IreneBlockKind.quote);
-      expect(blocks.first.text, 'You are enough.');
+      expect(blocks.first.text, 'You are\nenough.');
       expect(blocks.last.text, 'Keep that.');
+    });
+
+    test('a verse keeps its lines and its credit', () {
+      final blocks = ireneBlocks(
+        'Here is one.\n\n> The wound is the place\n> where the light enters you.\n> — Rumi\n\nHold that gently.',
+      );
+      expect(blocks.map((b) => b.kind), [
+        IreneBlockKind.paragraph,
+        IreneBlockKind.quote,
+        IreneBlockKind.paragraph,
+      ]);
+      expect(blocks[1].text, 'The wound is the place\nwhere the light enters you.');
+      expect(blocks[1].source, 'Rumi');
+    });
+
+    test('a credit on its own line after a quote belongs to it', () {
+      final blocks = ireneBlocks('> Keep going.\n\n— Anonymous');
+      expect(blocks.single.kind, IreneBlockKind.quote);
+      expect(blocks.single.source, 'Anonymous');
+    });
+
+    test('a bullet after a quote is not a credit', () {
+      final blocks = ireneBlocks('> Keep going.\n\n- Drink some water');
+      expect(blocks.last.kind, IreneBlockKind.bullet);
+      expect(blocks.first.source, isNull);
+    });
+
+    test('a line in quotation marks with a name becomes a quote', () {
+      final blocks = ireneBlocks(
+        '"You can\'t go back and change the beginning, but you can start where you are." — C.S. Lewis',
+      );
+      expect(blocks.single.kind, IreneBlockKind.quote);
+      expect(blocks.single.source, 'C.S. Lewis');
+      expect(blocks.single.text.startsWith('You can'), isTrue);
+    });
+
+    test('a short quoted phrase stays in the sentence', () {
+      final blocks = ireneBlocks('"I hear you."');
+      expect(blocks.single.kind, IreneBlockKind.paragraph);
+    });
+
+    test('a dash inside a quote line is not a credit', () {
+      final blocks = ireneBlocks('> Keep going — you are enough');
+      expect(blocks.single.source, isNull);
+      expect(blocks.single.text, 'Keep going — you are enough');
+    });
+
+    test('copying a quote keeps its credit', () {
+      expect(ireneTextPlain('> Be here.\n> — Ram Dass'), 'Be here.\n— Ram Dass');
     });
 
     test('headings become bold lines; rules and fences disappear', () {

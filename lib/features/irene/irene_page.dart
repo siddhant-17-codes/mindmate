@@ -15,6 +15,7 @@ import 'irene_bubbles.dart';
 import 'irene_chat.dart';
 import 'irene_history_store.dart';
 import 'irene_settings.dart';
+import 'message_actions_sheet.dart';
 import 'past_chats_sheet.dart';
 
 /// Makes the API client; tests swap in a scripted one.
@@ -90,6 +91,9 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
   final _focus = FocusNode();
   bool _awayFromEnd = false;
   int _seen = 0;
+
+  /// The message being edited, if any.
+  IreneMessage? _editing;
 
   @override
   void initState() {
@@ -180,9 +184,38 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
       return;
     }
     HapticFeedback.lightImpact();
+    final replacing = _editing?.id;
     _input.clear();
     _awayFromEnd = false;
-    await chat.send(raw);
+    setState(() => _editing = null);
+    await chat.send(raw, replacing: replacing);
+  }
+
+  Future<void> _actions(IreneMessage m) async {
+    final pick = await showMessageActions(
+      context,
+      message: m,
+      canChange: chat.canChange,
+    );
+    if (!mounted || pick == null) return;
+    switch (pick) {
+      case MessageAction.copy:
+        await copyIreneMessage(context, m);
+      case MessageAction.edit:
+        setState(() => _editing = m);
+        _input.text = m.text;
+        _input.selection = TextSelection.collapsed(offset: m.text.length);
+        _focus.requestFocus();
+      case MessageAction.delete:
+        if (!await confirmDeleteMessage(context) || !mounted) return;
+        if (_editing?.id == m.id) _stopEditing();
+        chat.deleteMessage(m.id);
+    }
+  }
+
+  void _stopEditing() {
+    _input.clear();
+    setState(() => _editing = null);
   }
 
   void _startFresh() {
@@ -270,6 +303,8 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
                       _Composer(
                         controller: _input,
                         focus: _focus,
+                        editing: _editing != null,
+                        onCancelEdit: _stopEditing,
                         busy: chat.busy,
                         hint:
                             chat.topic != null
@@ -317,6 +352,7 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
           message: m,
           tight: tight,
           today: today,
+          onActions: _actions,
           showAvatar: !m.isUser && lastOfRun,
         ),
       );
@@ -805,6 +841,8 @@ class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
     required this.focus,
+    required this.editing,
+    required this.onCancelEdit,
     required this.busy,
     required this.hint,
     required this.onSend,
@@ -812,6 +850,8 @@ class _Composer extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focus;
+  final bool editing;
+  final VoidCallback onCancelEdit;
   final bool busy;
   final String hint;
   final Future<void> Function([String?]) onSend;
@@ -820,9 +860,48 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     final ready = controller.text.trim().isNotEmpty && !busy;
+    final length = controller.text.trim().length;
+    final nearLimit = length > IreneChat.maxChars - 200;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-      child: Container(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (editing)
+            Container(
+              key: const Key('irene-editing'),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
+              decoration: BoxDecoration(
+                color: c.surface2,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: c.line),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.edit_outlined, size: 16, color: c.moonLit),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Editing your message. Irene will answer again from here.',
+                      style: TextStyle(
+                        color: c.muted,
+                        fontSize: 12.5,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('irene-edit-cancel'),
+                    tooltip: 'Cancel editing',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onCancelEdit,
+                    icon: Icon(Icons.close_rounded, size: 18, color: c.faint),
+                  ),
+                ],
+              ),
+            ),
+          Container(
         padding: const EdgeInsets.fromLTRB(16, 4, 5, 4),
         decoration: BoxDecoration(
           color: c.surface,
@@ -849,6 +928,7 @@ class _Composer extends StatelessWidget {
                 focusNode: focus,
                 minLines: 1,
                 maxLines: 5,
+                keyboardType: TextInputType.multiline,
                 textCapitalization: TextCapitalization.sentences,
                 style: TextStyle(color: c.text, fontSize: 15, height: 1.4),
                 cursorColor: c.accent,
@@ -888,6 +968,24 @@ class _Composer extends StatelessWidget {
             ),
           ],
         ),
+      ),
+          if (nearLimit)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 10),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '$length / ${IreneChat.maxChars}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: length > IreneChat.maxChars
+                        ? const Color(0xFFE5484D)
+                        : c.faint,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

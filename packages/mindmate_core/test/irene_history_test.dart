@@ -182,6 +182,30 @@ void main() {
   });
 
   group('labels', () {
+    test('removing messages keeps the conversation and its order', () {
+      final archive = IreneArchive();
+      final now = DateTime(2026, 12, 13, 20);
+      final chat = archive.open(now: now, newId: () => 'c1');
+      for (var i = 0; i < 4; i++) {
+        archive.record(
+          chat,
+          IreneEntry(
+            id: 'm$i',
+            role: i.isEven ? 'user' : 'assistant',
+            text: 'message $i',
+            at: now.add(Duration(minutes: i)),
+          ),
+        );
+      }
+      expect(archive.removeEntries(chat, {'m1', 'zzz'}), ['m1']);
+      expect(chat.entries.map((e) => e.id), ['m0', 'm2', 'm3']);
+      expect(chat.updatedAt, now.add(const Duration(minutes: 3)));
+      expect(archive.removeEntries(chat, {'m0', 'm2', 'm3'}), hasLength(3));
+      expect(chat.isEmpty, isTrue);
+      expect(archive.byId('c1'), same(chat));
+      expect(archive.past(), isEmpty);
+    });
+
     test('day dividers carry the date', () {
       final today = DateTime(2026, 12, 13);
       expect(

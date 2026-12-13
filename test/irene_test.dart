@@ -474,6 +474,71 @@ void main() {
       expect(find.text('13 Dec, 8:30 pm'), findsOneWidget);
     });
 
+    testWidgets('a long press offers to delete one message', (tester) async {
+      await pump(tester, scripts: [ok]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('I had a rough day'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('msg-copy')), findsOneWidget);
+      expect(find.byKey(const Key('msg-edit')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('msg-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-confirm-delete')));
+      await tester.pumpAndSettle();
+      expect(find.text('I had a rough day'), findsNothing);
+      expect(find.text('I hear you.'), findsOneWidget);
+    });
+
+    testWidgets('editing a message replaces it and what followed', (
+      tester,
+    ) async {
+      const second = [
+        RiskEvent(RiskLevel.none, null),
+        ModelEvent('gemini-3.5-flash-lite'),
+        DeltaEvent('Thank you for telling me.'),
+        DoneEvent(RiskLevel.none),
+      ];
+      await pump(tester, scripts: [ok, second]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('I had a rough day'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('msg-edit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('irene-editing')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('irene-input')),
+        'I had a hard day',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('irene-send')));
+      await tester.pumpAndSettle();
+      expect(find.text('I had a rough day'), findsNothing);
+      expect(find.text('I hear you.'), findsNothing);
+      expect(find.text('I had a hard day'), findsOneWidget);
+      expect(find.text('Thank you for telling me.'), findsOneWidget);
+      expect(find.byKey(const Key('irene-editing')), findsNothing);
+    });
+
+    testWidgets('a quote from someone else is set apart and credited', (
+      tester,
+    ) async {
+      const verse = [
+        RiskEvent(RiskLevel.none, null),
+        ModelEvent('gemini-3.5-flash-lite'),
+        DeltaEvent('Here is one.\n\n> The wound is the place\n'),
+        DeltaEvent('> where the light enters you.\n> \u2014 Rumi'),
+        DoneEvent(RiskLevel.none),
+      ];
+      await pump(tester, scripts: [verse]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('where the light enters you.'), findsOneWidget);
+      expect(find.text('\u2014 Rumi'), findsOneWidget);
+      expect(find.textContaining('> '), findsNothing);
+    });
+
     testWidgets('a chat about a page names the page', (tester) async {
       await pump(
         tester,

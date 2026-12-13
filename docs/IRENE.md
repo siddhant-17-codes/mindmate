@@ -83,7 +83,11 @@ Irene is a companion, not a task tool, so she works like a conversation with one
 
 ## Clean replies
 
-Models are told to write plain chat text (no markdown, quotes in ordinary quotation marks, never an invented quote). They still slip, so the app cleans every reply before showing it (`ireneBlocks` in the core package): `**bold**` and `*italic*` become real emphasis, `- ` and `1. ` lines become bullets and numbers, `> ` lines become a quote with a bar, headings become bold lines, and rules, code fences and any leftover half-pair of marks (common while a reply is still streaming in) are dropped. Copy (long press) gives the same clean text.
+Models are told to write plain chat text (no markdown, never an invented quote). The one exception: words someone else wrote (a quote, shayari, poem, song or book line) go on their own `> ` lines with the author on a last `> — Name` line. They still slip, so the app cleans every reply before showing it (`ireneBlocks` in the core package): `**bold**` and `*italic*` become real emphasis, `- ` and `1. ` lines become bullets and numbers, headings become bold lines, and rules, code fences and any leftover half-pair of marks (common while a reply is still streaming in) are dropped.
+
+**Quotes** are set apart from Irene's own voice: a tinted card with an accent bar, an opening mark, italics, the original line breaks (so a shayari keeps its lines), and the author on the right. A paragraph that is one long sentence in quotation marks followed by `— Name` is treated the same way. A plain dash inside a quote line is never read as a credit.
+
+**Messages** (long press): Copy gives clean text; *Edit and resend* puts your message back in the box, and sending replaces it and Irene's replies after it; *Delete message* removes one message from the phone and from the account, and Irene no longer sees it. Pasted text is tidied (no trailing spaces, at most one blank line in a row), and the box shows a counter near the 2,000-character limit.
 
 Language: the prompt asks for the language and script of the person's latest message, and forbids adding Hindi or Hinglish words to an English message.
 

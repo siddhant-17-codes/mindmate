@@ -259,6 +259,8 @@ describe('how Irene is told to write', () => {
     expect(SYSTEM_PROMPT).toContain('You are Irene');
     expect(SYSTEM_PROMPT).toMatch(/No markdown/);
     expect(SYSTEM_PROMPT).toMatch(/Never switch language/);
+    expect(SYSTEM_PROMPT).toMatch(/shayari/);
+    expect(SYSTEM_PROMPT).toMatch(/> — Name/);
   });
 
   const returning = (hours: unknown) => ({ messages: [{ role: 'user', text: 'hi again' }], context: { returningHours: hours } });

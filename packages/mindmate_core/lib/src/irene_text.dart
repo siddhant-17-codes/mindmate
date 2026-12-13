@@ -34,13 +34,16 @@ class IreneSpan {
 
 /// One paragraph, list item or quote.
 class IreneBlock {
-  const IreneBlock(this.kind, this.spans, {this.marker});
+  const IreneBlock(this.kind, this.spans, {this.marker, this.source});
 
   final IreneBlockKind kind;
   final List<IreneSpan> spans;
 
   /// The number of a numbered item, like "2.".
   final String? marker;
+
+  /// Who a quote is from, like "Rumi".
+  final String? source;
 
   String get text => spans.map((s) => s.text).join();
 }
@@ -52,22 +55,102 @@ final _heading = RegExp(r'^\s*#{1,6}\s+');
 final _rule = RegExp(r'^\s*([-*_])(\s*\1){2,}\s*$');
 final _fence = RegExp(r'^\s*```');
 
+/// A line that credits a quote: "— Rumi", "- Maya Angelou".
+final _credit = RegExp(r'^\s*[—–―~]+\s*(\S.{0,58})$');
+
+/// Inside a quote, a plain hyphen can credit it too: "> - Rumi".
+final _quoteCredit = RegExp(r'^\s*[—–―~-]+\s*(\S.{0,58})$');
+
+/// "Words that stand alone." — Name, on one line.
+final _tailCredit = RegExp(
+  r'^(.{12,}?[.!?…"”’])\s+[—–―]\s*([A-Z\u0900-\u097F~][^.!?:;]{1,40})$',
+);
+
+/// A paragraph that is one quotation in quotation marks.
+final _wholeQuotation = RegExp(r'^[“"](.{20,}?)[”"]$');
+
+bool _isCredit(String line, {bool inQuote = false}) {
+  final m = (inQuote ? _quoteCredit : _credit).firstMatch(line);
+  if (m == null) return false;
+  final who = m.group(1)!.trim();
+  return who.split(RegExp(r'\s+')).length <= 6 &&
+      !RegExp(r'[.!?]$').hasMatch(who);
+}
+
+String _creditName(String line) =>
+    _quoteCredit.firstMatch(line)!.group(1)!.trim();
+
+String _unquote(String text) {
+  final t = text.trim();
+  if (t.length > 2 &&
+      (t.startsWith('“') || t.startsWith('"')) &&
+      (t.endsWith('”') || t.endsWith('"'))) {
+    return t.substring(1, t.length - 1).trim();
+  }
+  return t;
+}
+
 /// The blocks of [raw], ready to show.
 List<IreneBlock> ireneBlocks(String raw) {
   final lines = raw.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
   final blocks = <IreneBlock>[];
   final paragraph = <String>[];
+  final quote = <String>[];
+
+  IreneBlock quoteBlock(String body, String? source) => IreneBlock(
+    IreneBlockKind.quote,
+    ireneSpans(_unquote(body)),
+    source: source == null || source.isEmpty ? null : ireneSpans(source).map((s) => s.text).join(),
+  );
+
+  void flushQuote() {
+    if (quote.isEmpty) return;
+    final kept = [...quote];
+    quote.clear();
+    while (kept.isNotEmpty && kept.first.trim().isEmpty) {
+      kept.removeAt(0);
+    }
+    while (kept.isNotEmpty && kept.last.trim().isEmpty) {
+      kept.removeLast();
+    }
+    if (kept.isEmpty) return;
+    String? source;
+    if (kept.length > 1 && _isCredit(kept.last, inQuote: true)) {
+      source = _creditName(kept.removeLast());
+      while (kept.isNotEmpty && kept.last.trim().isEmpty) {
+        kept.removeLast();
+      }
+    } else if (kept.length == 1) {
+      final tail = _tailCredit.firstMatch(kept.first.trim());
+      if (tail != null) {
+        kept[0] = tail.group(1)!;
+        source = tail.group(2)!.trim();
+      }
+    }
+    blocks.add(quoteBlock(kept.join('\n'), source));
+  }
 
   void flush() {
     if (paragraph.isEmpty) return;
     final text = paragraph.join(' ').trim();
     paragraph.clear();
-    if (text.isNotEmpty) {
-      blocks.add(IreneBlock(IreneBlockKind.paragraph, ireneSpans(text)));
+    if (text.isEmpty) return;
+    final whole = _wholeQuotation.firstMatch(text);
+    if (whole != null && !whole.group(1)!.contains('"')) {
+      blocks.add(quoteBlock(whole.group(1)!, null));
+      return;
     }
+    final tail = _tailCredit.firstMatch(text);
+    if (tail != null && _wholeQuotation.hasMatch(tail.group(1)!)) {
+      blocks.add(quoteBlock(tail.group(1)!, tail.group(2)!.trim()));
+      return;
+    }
+    blocks.add(IreneBlock(IreneBlockKind.paragraph, ireneSpans(text)));
   }
 
   for (final line in lines) {
+    final isQuoteLine = _quote.hasMatch(line);
+    if (!isQuoteLine) flushQuote();
     if (_fence.hasMatch(line) || _rule.hasMatch(line)) {
       flush();
       continue;
@@ -76,8 +159,26 @@ List<IreneBlock> ireneBlocks(String raw) {
       flush();
       continue;
     }
+    // "— Rumi" straight after a quote credits it.
+    final last = blocks.lastOrNull;
+    if (!isQuoteLine &&
+        paragraph.isEmpty &&
+        last != null &&
+        last.kind == IreneBlockKind.quote &&
+        last.source == null &&
+        _isCredit(line)) {
+      blocks[blocks.length - 1] = IreneBlock(
+        IreneBlockKind.quote,
+        last.spans,
+        source: _creditName(line),
+      );
+      continue;
+    }
     final number = _numbered.firstMatch(line);
-    if (number != null) {
+    if (isQuoteLine) {
+      flush();
+      quote.add(line.replaceFirst(_quote, ''));
+    } else if (number != null) {
       flush();
       blocks.add(
         IreneBlock(
@@ -94,19 +195,6 @@ List<IreneBlock> ireneBlocks(String raw) {
           ireneSpans(line.replaceFirst(_bullet, '')),
         ),
       );
-    } else if (_quote.hasMatch(line)) {
-      flush();
-      final text = line.replaceFirst(_quote, '');
-      final last = blocks.lastOrNull;
-      if (last != null && last.kind == IreneBlockKind.quote) {
-        // A quote that runs over several lines stays one quote.
-        blocks[blocks.length - 1] = IreneBlock(
-          IreneBlockKind.quote,
-          ireneSpans('${last.text} ${text.trim()}'),
-        );
-      } else {
-        blocks.add(IreneBlock(IreneBlockKind.quote, ireneSpans(text)));
-      }
     } else if (_heading.hasMatch(line)) {
       flush();
       final text = ireneSpans(line.replaceFirst(_heading, ''));
@@ -120,6 +208,7 @@ List<IreneBlock> ireneBlocks(String raw) {
     }
   }
   flush();
+  flushQuote();
   return [
     for (final b in blocks)
       if (b.text.trim().isNotEmpty) b,
@@ -278,7 +367,8 @@ String ireneTextPlain(String raw) {
         (b) => switch (b.kind) {
           IreneBlockKind.bullet => '• ${b.text}',
           IreneBlockKind.numbered => '${b.marker} ${b.text}',
-          IreneBlockKind.quote => b.text,
+          IreneBlockKind.quote =>
+            b.source == null ? b.text : '${b.text}\n— ${b.source}',
           IreneBlockKind.paragraph => b.text,
         },
       )

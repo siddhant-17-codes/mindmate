@@ -27,6 +27,9 @@ abstract interface class IreneHistoryStore {
 
   /// Removes conversations from the account.
   Future<void> forget(List<String> conversationIds);
+
+  /// Removes single messages of one conversation from the account.
+  Future<void> forgetMessages(String conversationId, List<String> messageIds);
 }
 
 /// Kept in memory only: for tests and when nobody is signed in.
@@ -36,6 +39,7 @@ class MemoryIreneHistoryStore implements IreneHistoryStore {
   Map<String, Object?>? _json;
   final mirrored = <String>[];
   final forgotten = <String>[];
+  final forgottenMessages = <String>[];
 
   @override
   Future<IreneArchive> load() async => IreneArchive.fromJson(
@@ -51,6 +55,10 @@ class MemoryIreneHistoryStore implements IreneHistoryStore {
 
   @override
   Future<void> forget(List<String> ids) async => forgotten.addAll(ids);
+
+  @override
+  Future<void> forgetMessages(String conversationId, List<String> ids) async =>
+      forgottenMessages.addAll(ids);
 }
 
 /// The phone's copy is a file in the app's private folder, named after the
@@ -211,6 +219,22 @@ class DeviceIreneHistoryStore implements IreneHistoryStore {
     }
   }
 
+  @override
+  Future<void> forgetMessages(String conversationId, List<String> ids) async {
+    try {
+      final messages = _chats.doc(conversationId).collection('messages');
+      for (var i = 0; i < ids.length; i += 400) {
+        final batch = FirebaseFirestore.instance.batch();
+        for (final id in ids.skip(i).take(400)) {
+          batch.delete(messages.doc(id));
+        }
+        await batch.commit();
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Irene messages not removed: $e');
+    }
+  }
+
   /// Removes the phone's copy for [uid]. Used when the account is deleted.
   static Future<void> eraseLocal(String uid) async {
     try {
@@ -281,6 +305,15 @@ class IreneHistory extends ChangeNotifier {
     archive.remove(id);
     _persist();
     store.forget([id]);
+    notifyListeners();
+  }
+
+  /// Deletes single messages, on the phone and in the account.
+  void removeMessages(IreneConversation conversation, Iterable<String> ids) {
+    final gone = archive.removeEntries(conversation, ids.toSet());
+    if (gone.isEmpty) return;
+    _persist();
+    store.forgetMessages(conversation.id, gone);
     notifyListeners();
   }
 

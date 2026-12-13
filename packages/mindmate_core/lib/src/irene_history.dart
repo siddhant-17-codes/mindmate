@@ -189,6 +189,21 @@ class IreneArchive {
   /// Ends the ongoing conversation; it stays in Past chats.
   void startFresh() => currentId = null;
 
+  /// Takes the messages with these ids out of [conversation]; returns the
+  /// ids that were there. The conversation stays, even when it is left
+  /// empty, so the next message goes into it.
+  List<String> removeEntries(IreneConversation conversation, Set<String> ids) {
+    final gone = [
+      for (final e in conversation.entries)
+        if (ids.contains(e.id)) e.id,
+    ];
+    conversation.entries.removeWhere((e) => ids.contains(e.id));
+    if (conversation.entries.isNotEmpty) {
+      conversation.updatedAt = conversation.entries.last.at;
+    }
+    return gone;
+  }
+
   void remove(String id) {
     conversations.removeWhere((c) => c.id == id);
     if (currentId == id) currentId = null;
