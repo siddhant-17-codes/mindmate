@@ -80,6 +80,7 @@ void main() {
     Widget page, {
     SafetyRules? rules,
     JournalBook? book,
+    List<Override> extra = const [],
   }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
@@ -101,6 +102,7 @@ void main() {
               JournalBook(journal, rules: rules),
             ),
           if (book != null) journalBookProvider.overrideWithValue(book),
+          ...extra,
         ],
         child: MaterialApp(home: page),
       ),
@@ -638,6 +640,42 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('sync-retry')));
       expect(find.byKey(const Key('sync-notice')), findsNothing);
       expect(remote.entries.single.text, 'a long day');
+    });
+    testWidgets('a journal that arrives after the screen still shows its pages', (
+      tester,
+    ) async {
+      final current = StateProvider<JournalBook?>(
+        (ref) => JournalBook(FakeJournal([])),
+      );
+      await show(
+        tester,
+        WriteHomePage(now: _now),
+        extra: [journalBookProvider.overrideWith((ref) => ref.watch(current))],
+      );
+      expect(find.text('Nothing here yet.'), findsOneWidget);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(WriteHomePage)),
+      );
+      container.read(current.notifier).state = JournalBook(
+        FakeJournal([poem]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Moonlit lines'), findsOneWidget);
+      expect(find.text('1 page'), findsOneWidget);
+    });
+
+    testWidgets('the privacy note is short and opens the full story', (
+      tester,
+    ) async {
+      await show(tester, WriteHomePage(now: _now));
+      await tapVisible(tester, find.byKey(const Key('privacy-note')));
+      expect(find.text('How your pages are kept'), findsOneWidget);
+      expect(find.textContaining('not end-to-end encrypted'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('privacy-close')));
+      await tester.pumpAndSettle();
+      expect(find.text('How your pages are kept'), findsNothing);
     });
   });
 }

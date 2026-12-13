@@ -44,7 +44,13 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
 
   Future<void> _load() async {
     try {
-      await ref.read(journalBookProvider)?.open();
+      await ref
+          .read(journalBookProvider)
+          ?.open(
+            onEarly: () {
+              if (mounted) setState(() => _loading = false);
+            },
+          );
     } catch (_) {
       // The list stays empty; writing still works.
     }
@@ -80,6 +86,11 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Another sign-in, or the account arriving a moment after the screen,
+    // gives a new journal: load it, or its pages would never show.
+    ref.listen<JournalBook?>(journalBookProvider, (before, now) {
+      if (now != null && !identical(before, now)) _load();
+    });
     return MmThemed(child: Builder(builder: _build));
   }
 
@@ -408,27 +419,57 @@ class _PurposeTile extends StatelessWidget {
 class _PrivacyNote extends StatelessWidget {
   const _PrivacyNote();
 
+  void _explain(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('How your pages are kept'),
+        content: const Text(
+          'They are saved on this phone first, then backed up to your '
+          'MindMate account.\n\n'
+          'Only you can open them. They are not end-to-end encrypted, so '
+          'leave passwords and card numbers out.\n\n'
+          'Delete a page any time. Deleting your account removes them all.\n\n'
+          'To speak instead of type, tap the microphone on your keyboard.',
+          style: TextStyle(height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('privacy-close'),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.lock_outline_rounded, size: 16, color: c.faint),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Your pages are kept in your MindMate account, and only you can '
-              'open them. They are not end-to-end encrypted, so leave out '
-              'passwords and card numbers. To speak instead of type, tap the '
-              'microphone on your keyboard.',
-              key: const Key('privacy-note'),
-              style: TextStyle(color: c.faint, fontSize: 12, height: 1.45),
+    return InkWell(
+      key: const Key('privacy-note'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _explain(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        child: Row(
+          children: [
+            Icon(Icons.lock_outline_rounded, size: 16, color: c.faint),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Private to you. See how your pages are kept.',
+                style: TextStyle(
+                  color: c.faint,
+                  fontSize: 12.5,
+                  decoration: TextDecoration.underline,
+                  decorationColor: c.faint,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

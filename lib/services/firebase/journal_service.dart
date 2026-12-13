@@ -146,6 +146,10 @@ class FileJournalLocal implements JournalLocalCopy {
       final dir = await getApplicationSupportDirectory();
       final id = _safe(uid);
       if (id.isEmpty) return;
+      if (_bookUid == uid) {
+        _bookUid = null;
+        _book = null;
+      }
       await for (final f in dir.list()) {
         final name = f.uri.pathSegments.last;
         if (name.startsWith('journal_$id.json') ||
@@ -159,13 +163,21 @@ class FileJournalLocal implements JournalLocalCopy {
   }
 }
 
+String? _bookUid;
+JournalBook? _book;
+
 /// The journal of the account [uid]: kept on this phone first, backed up to
 /// the account after. Null when nobody is signed in.
+///
+/// The same journal is returned for the same account, so every screen sees
+/// the same pages; a different account gets a fresh one.
 JournalBook? journalForUid(String? uid) {
   if (uid == null || uid.isEmpty) return null;
+  if (_bookUid == uid && _book != null) return _book;
   final book = JournalBook(
     SyncedJournalStore(FirestoreJournalStore(uid), FileJournalLocal(uid)),
   );
   loadSafetyRules().then((rules) => book.rules = rules);
-  return book;
+  _bookUid = uid;
+  return _book = book;
 }

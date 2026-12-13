@@ -247,11 +247,27 @@ class JournalBook {
   }
 
   /// Loads the entries from the store.
-  Future<void> open() async {
-    final loaded = [...await _store.load()];
-    loaded.sort(_newestFirst);
-    _entries.clear();
-    _entries.addAll(loaded);
+  ///
+  /// A store with a phone copy shows that first: [onEarly] runs as soon as
+  /// the pages on the phone are in, before the online copy has answered.
+  Future<void> open({void Function()? onEarly}) async {
+    final store = _store;
+    if (store is JournalSyncStatus) {
+      try {
+        _fill(await store.loadLocal());
+        onEarly?.call();
+      } catch (_) {
+        // The full load below says what went wrong.
+      }
+    }
+    _fill(await _store.load());
+  }
+
+  void _fill(List<JournalEntry> loaded) {
+    final sorted = [...loaded]..sort(_newestFirst);
+    _entries
+      ..clear()
+      ..addAll(sorted);
     _lastDeleted = null;
   }
 

@@ -19,7 +19,6 @@ class PageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    final paper = paperOf(entry.style.paper);
     final purpose = purposeById(entry.kind);
     final center = entry.style.align == 'center';
     // With no title of its own, the first line already is the title.
@@ -38,16 +37,6 @@ class PageTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 10,
-                height: 10,
-                margin: const EdgeInsets.only(right: 8),
-                decoration: BoxDecoration(
-                  color: paper.ground,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: c.faint),
-                ),
-              ),
               Expanded(
                 child: Text(
                   entryTitle(entry),

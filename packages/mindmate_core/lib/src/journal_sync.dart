@@ -20,6 +20,9 @@ abstract interface class JournalSyncStatus implements JournalStore {
 
   /// Why the last backup attempt failed; null when it worked or none ran.
   Object? get syncProblem;
+
+  /// The pages held on this phone, without waiting for the online copy.
+  Future<List<JournalEntry>> loadLocal();
 }
 
 /// The phone's own copy: one piece of text per account.
@@ -204,6 +207,12 @@ class SyncedJournalStore implements JournalStore, JournalSyncStatus {
 
   /// Saves carry on after [quick], even if the backup is still running.
   Future<void> _backUp() => _flush().timeout(quick, onTimeout: () {});
+
+  @override
+  Future<List<JournalEntry>> loadLocal() async {
+    await _open();
+    return [..._entries.values];
+  }
 
   @override
   Future<List<JournalEntry>> load() async {

@@ -37,7 +37,11 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
 
   Future<void> _load() async {
     try {
-      await _book?.open();
+      await _book?.open(
+        onEarly: () {
+          if (mounted) setState(() => _loading = false);
+        },
+      );
     } catch (_) {
       // Shown as an empty list; nothing else to do offline.
     }
@@ -59,6 +63,11 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Another sign-in, or the account arriving a moment after the screen,
+    // gives a new journal: load it, or its pages would never show.
+    ref.listen<JournalBook?>(journalBookProvider, (before, now) {
+      if (now != null && !identical(before, now)) _load();
+    });
     return MmThemed(child: Builder(builder: _build));
   }
 

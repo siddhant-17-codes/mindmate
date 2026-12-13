@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mindmate_core/mindmate_core.dart';
 import 'package:test/test.dart';
 
@@ -264,4 +266,38 @@ void main() {
     await book.save('still works');
     expect(book.entries.length, 1);
   });
+
+  test('pages on the phone show before the online copy answers', () async {
+    final phone = _Phone();
+    final offline = _Online()..failWith = StateError('offline');
+    final first = JournalBook(_store(offline, phone));
+    await first.open();
+    await first.save('already here');
+
+    final slow = _Slow();
+    final book = JournalBook(
+      SyncedJournalStore(slow, phone, loadWait: const Duration(seconds: 30)),
+    );
+    var early = 0;
+    final done = book.open(onEarly: () => early = book.entries.length);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(early, 1);
+    expect(book.entries.single.text, 'already here');
+
+    slow.release.complete();
+    await done;
+    expect(book.entries.length, 1);
+  });
+}
+
+class _Slow extends _Online {
+  final release = Completer<void>();
+
+  @override
+  Future<List<JournalEntry>> load() async {
+    await release.future;
+    return super.load();
+  }
 }
