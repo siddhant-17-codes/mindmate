@@ -33,7 +33,7 @@ class PrivacyCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Saved on this phone and in your account.',
+                  'Only you can open your pages.',
                   style: TextStyle(color: c.muted, fontSize: 12.5, height: 1.3),
                 ),
               ],
