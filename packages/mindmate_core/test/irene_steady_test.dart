@@ -73,7 +73,7 @@ void main() {
     expect(second, isNot(first));
   });
 
-  test('the crisis reply is the server's fixed text', () {
+  test('the crisis reply is the fixed text from the server', () {
     expect(bank.crisisReply, contains('14416'));
     expect(bank.crisisReply, startsWith("I'm really glad you told me."));
   });

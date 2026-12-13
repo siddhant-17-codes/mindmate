@@ -168,7 +168,7 @@ void main() {
         FakeApi([
           [
             const DeltaEvent('Something unsafe.'),
-            const RetractEvent('Safer words.', ['S1']),
+            const RetractEvent('Safer words.'),
             const DoneEvent(RiskLevel.none),
           ],
         ]),
