@@ -49,6 +49,7 @@ class CompanionApi {
     Map<String, String>? page,
     int? returningHours,
     List<String> shown = const [],
+    Map<String, Object?>? step,
   }) async* {
     final user = _auth.currentUser;
     if (user == null) {
@@ -60,12 +61,14 @@ class CompanionApi {
       if ((summary != null && summary.isNotEmpty) ||
           page != null ||
           returningHours != null ||
-          shown.isNotEmpty)
+          shown.isNotEmpty ||
+          step != null)
         'context': {
           if (summary != null && summary.isNotEmpty) 'summary': summary,
           if (page != null) 'page': page,
           if (returningHours != null) 'returningHours': returningHours,
           if (shown.isNotEmpty) 'shown': shown,
+          if (step != null) 'step': step,
         },
     });
 

@@ -28,6 +28,7 @@ class FakeApi extends CompanionApi {
   final pages = <Map<String, String>?>[];
   final returning = <int?>[];
   final shown = <List<String>>[];
+  final steps = <Map<String, Object?>?>[];
 
   @override
   Stream<CompanionEvent> chat(
@@ -36,8 +37,10 @@ class FakeApi extends CompanionApi {
     Map<String, String>? page,
     int? returningHours,
     List<String> shown = const [],
+    Map<String, Object?>? step,
   }) {
     sent.add(List.of(turns));
+    steps.add(step);
     this.shown.add(List.of(shown));
     summaries.add(summary);
     pages.add(page);
@@ -316,6 +319,45 @@ void main() {
       expect(api.sent.last.map((t) => t.text), ['back again']);
     });
 
+    test('Irene is told which step was done and how it went, once', () async {
+      const offer = [
+        RiskEvent(RiskLevel.none, null),
+        ModelEvent('gemini-3.5-flash-lite'),
+        DeltaEvent('A slow wind-down might help.'),
+        SuggestEvent('cant_sleep'),
+        DoneEvent(RiskLevel.none),
+      ];
+      final h = IreneHistory(MemoryIreneHistoryStore(), clock: () => fixedNow);
+      final api = FakeApi([ok, offer, ok, ok]);
+      final c = chatWith(api, history: h);
+      await c.send('hi');
+      await c.send('I cannot sleep');
+      expect(c.messages.last.suggestion, 'cant_sleep');
+      c.stepBack(c.messages.last, finished: true, feel: MoodChange.better);
+      await c.send('I feel a little calmer');
+      expect(api.steps.last, {'id': 'cant_sleep', 'outcome': 'better'});
+      await c.send('thanks');
+      expect(api.steps.last, isNull);
+    });
+
+    test('leaving a step early is told as such', () async {
+      const offer = [
+        RiskEvent(RiskLevel.none, null),
+        ModelEvent('gemini-3.5-flash-lite'),
+        DeltaEvent('A slow wind-down might help.'),
+        SuggestEvent('cant_sleep'),
+        DoneEvent(RiskLevel.none),
+      ];
+      final h = IreneHistory(MemoryIreneHistoryStore(), clock: () => fixedNow);
+      final api = FakeApi([ok, offer, ok]);
+      final c = chatWith(api, history: h);
+      await c.send('hi');
+      await c.send('I cannot sleep');
+      c.stepBack(c.messages.last, finished: false);
+      await c.send("couldn't finish");
+      expect(api.steps.last, {'id': 'cant_sleep', 'outcome': 'left'});
+    });
+
     test('a crisis in the last day keeps the helpline when reopened', () async {
       final h = IreneHistory(MemoryIreneHistoryStore(), clock: () => fixedNow);
       await chatWith(FakeApi([[]]), history: h).send('I want to end my life');
@@ -585,6 +627,39 @@ void main() {
       // id it cannot open.
       expect(api.shown.last, ['cant_sleep']);
       expect(find.byKey(const Key('irene-step')), findsOneWidget);
+    });
+
+    testWidgets('back from a step, the person can tap what to say', (
+      tester,
+    ) async {
+      final seed = IreneArchive();
+      final chat = seed.open(now: fixedNow, newId: () => 'c1');
+      seed.record(
+        chat,
+        IreneEntry(id: 'u', role: 'user', text: 'I cannot sleep', at: fixedNow),
+      );
+      seed.record(
+        chat,
+        IreneEntry(
+          id: 'a',
+          role: 'assistant',
+          text: 'A slow wind-down might help.',
+          at: fixedNow,
+          suggest: 'cant_sleep',
+          outcome: 'same',
+        ),
+      );
+      store = MemoryIreneHistoryStore(seed);
+      final api = FakeApi([ok]);
+      await pump(tester, api: api);
+      expect(find.byKey(const Key('irene-followups')), findsOneWidget);
+      expect(find.text('Not much changed'), findsOneWidget);
+      expect(find.text('Again'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('irene-followup-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('irene-followups')), findsNothing);
+      expect(api.steps.last, {'id': 'cant_sleep', 'outcome': 'same'});
+      expect(api.sent.last.last.text, 'Something else is bothering me');
     });
 
     testWidgets('a chat about a page names the page', (tester) async {

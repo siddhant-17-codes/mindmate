@@ -9,6 +9,21 @@ import '../checkin/checkin_store.dart';
 import 'practice_data.dart';
 import 'pose_image.dart';
 
+/// How the practice the person just finished ended, so Irene can follow up
+/// when a step she suggested was done.
+class FinishedStep {
+  const FinishedStep(this.tool, this.change, this.at);
+
+  /// The session id: a practice id, or `moment_<id>`.
+  final String tool;
+
+  /// Better, same or worse; null when they skipped the question.
+  final MoodChange? change;
+  final DateTime at;
+}
+
+final lastFinishedProvider = StateProvider<FinishedStep?>((ref) => null);
+
 /// Today's mood, if the person has checked in today.
 Future<int?> todaysMood(WidgetRef ref, {DateTime? now}) async {
   final key = checkinDay(now ?? DateTime.now());
@@ -54,6 +69,11 @@ Future<MoodChange?> finishPractice(
   } catch (_) {
     // Saving is a bonus for "Helped you"; never block the person.
   }
+  ref.read(lastFinishedProvider.notifier).state = FinishedStep(
+    tool,
+    change,
+    DateTime.now(),
+  );
   return change;
 }
 

@@ -9,7 +9,7 @@ import type { Quota, QuotaKind } from './quota';
 import { assess, checkRules } from './safety';
 import { MarkerFilter, STEADY_MIN_SCORE, choicesFor, stripMarker, suggestBlock, validChoice } from './companion/suggest';
 import type { Classifier } from './safety/classifier';
-import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock, type ChatContext } from './companion/prompt';
+import { CRISIS_REPLY, RETRACT_REPLY, STEP_OUTCOMES, SYSTEM_PROMPT, contextBlock, type ChatContext, type StepOutcome } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
 import { steadyReply } from './companion/steady';
 import { MemoryBreaker, TRIP_MS, type Breaker } from './breaker';
@@ -360,6 +360,20 @@ export function parseChat(body: unknown): ParsedChat {
       return { error: '"context.shown" must be a short list of suggestion ids.' };
     }
     context = { ...context, shown: shown as string[] };
+  }
+  const step = (ctx as { step?: unknown } | undefined)?.step as { id?: unknown; outcome?: unknown } | undefined;
+  if (step !== undefined) {
+    if (
+      typeof step !== 'object' ||
+      step === null ||
+      typeof step.id !== 'string' ||
+      step.id.length > 40 ||
+      typeof step.outcome !== 'string' ||
+      !(STEP_OUTCOMES as readonly string[]).includes(step.outcome)
+    ) {
+      return { error: '"context.step" needs a suggestion "id" and an "outcome" (better, same, worse, finished or left).' };
+    }
+    context = { ...context, step: { id: step.id, outcome: step.outcome as StepOutcome } };
   }
   return { turns, context };
 }

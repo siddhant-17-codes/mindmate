@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
 import '../../ui/irene_moon.dart';
+import '../practices/practice_widgets.dart' show lastFinishedProvider;
 import '../practices/practices_page.dart' show openMoment, openPractice;
 import 'irene_chat.dart';
 
@@ -127,12 +129,17 @@ class IreneBubble extends StatefulWidget {
     required this.tight,
     required this.today,
     required this.onActions,
+    required this.onStepBack,
   });
 
   final IreneMessage message;
 
   /// Called on a long press, to offer copy, edit and delete.
   final void Function(IreneMessage message) onActions;
+
+  /// Called when the person comes back from the step on this reply.
+  final void Function(IreneMessage message, {required bool finished, MoodChange? feel})
+  onStepBack;
 
   /// The day it is now, so a tapped time can leave out this year.
   final DateTime today;
@@ -273,7 +280,12 @@ class _IreneBubbleState extends State<IreneBubble> {
           if (!user && m.done && m.suggestion != null)
             Padding(
               padding: const EdgeInsets.only(left: 40, top: 8),
-              child: StepCard(id: m.suggestion!),
+              child: StepCard(
+                id: m.suggestion!,
+                tried: m.outcome != null,
+                onBack: ({required finished, feel}) =>
+                    widget.onStepBack(m, finished: finished, feel: feel),
+              ),
             ),
           time,
         ],
@@ -473,13 +485,24 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
 }
 
 /// The one small step Irene offered, from the app itself. One tap starts it.
-class StepCard extends StatelessWidget {
-  const StepCard({super.key, required this.id});
+class StepCard extends ConsumerWidget {
+  const StepCard({
+    super.key,
+    required this.id,
+    required this.onBack,
+    this.tried = false,
+  });
 
   final String id;
 
+  /// They already did it once; the button says so.
+  final bool tried;
+
+  /// Called when they come back: whether they finished, and how they felt.
+  final void Function({required bool finished, MoodChange? feel}) onBack;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = MmColors.of(context);
     final moment = momentById(id);
     final practice = moment == null ? practiceById(id) : null;
@@ -505,12 +528,18 @@ class StepCard extends StatelessWidget {
         child: InkWell(
           key: const Key('irene-step'),
           borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            if (moment != null) {
-              openMoment(context, moment);
-            } else {
-              openPractice(context, practice!);
-            }
+          onTap: () async {
+            final started = DateTime.now();
+            final done =
+                moment != null
+                    ? await openMoment(context, moment)
+                    : await openPractice(context, practice!);
+            final last = ref.read(lastFinishedProvider);
+            final mine =
+                last != null &&
+                !last.at.isBefore(started) &&
+                last.tool == (moment?.sessionId ?? id);
+            onBack(finished: done == true, feel: mine ? last.change : null);
           },
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
@@ -566,7 +595,7 @@ class StepCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'Start',
+                    tried ? 'Again' : 'Start',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,

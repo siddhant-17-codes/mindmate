@@ -328,4 +328,34 @@ describe('suggestion marker filter', () => {
     const res = await makeApp().app.fetch(post('/v1/chat', { messages: [{ role: 'user', text: 'hi' }], context: { shown: 'x' } }));
     expect(res.status).toBe(400);
   });
+  test('the model is told which step was done and how it went', async () => {
+    const seen: string[] = [];
+    const model: CompanionModel = {
+      async *stream(system) {
+        seen.push(system);
+        yield { model: 'fake-model', delta: 'ok' };
+      },
+    };
+    const { app } = makeApp({ tiers: [tier(model)] });
+    const send = (outcome: string) =>
+      app.fetch(
+        post('/v1/chat', {
+          messages: [{ role: 'user', text: 'I feel a little calmer' }],
+          context: { step: { id: 'cant_sleep', outcome } },
+        }),
+      );
+    await readEvents(await send('worse'));
+    await readEvents(await send('left'));
+    expect(seen[0]).toContain('Can\'t sleep');
+    expect(seen[0]).toContain('feel worse');
+    expect(seen[1]).toContain('stopped part-way');
+  });
+
+  test('context.step needs a known outcome', async () => {
+    const bad = (step: unknown) =>
+      makeApp().app.fetch(post('/v1/chat', { messages: [{ role: 'user', text: 'hi' }], context: { step } }));
+    expect((await bad({ id: 'cant_sleep', outcome: 'amazing' })).status).toBe(400);
+    expect((await bad({ outcome: 'better' })).status).toBe(400);
+    expect((await bad('better')).status).toBe(400);
+  });
 });
