@@ -22,7 +22,7 @@ message
 [1] Gemini (free tier, model chain)            best replies
   │ skipped when: circuit open, user over daily model budget, error before first token
   ▼
-[2] Workers AI open model (Cloudflare free allowance)   good replies
+[2] Workers AI open model (Cloudflare free allowance, about 10,000 Neurons/day shared with safety checks)   good replies, small volume
   │ skipped when: allowance spent, error before first token
   ▼
 [3] Steady mode on the Worker (no LLM)          always available
@@ -35,13 +35,14 @@ Every finished model reply (tiers 1 and 2) passes the reply safety check; a fail
 
 ### Steady mode (tiers 3 and 4)
 
-A deterministic responder, written by us, reviewed by a counsellor before release. It is the reason the chat can promise a reply.
+A deterministic responder, written by us, reviewed by a counsellor before release. It is the reason the chat can promise a reply. The tone is the same as the model's, and each reply continues the conversation so far, so a switch between tiers is not noticeable.
 
-- **Response bank** (`shared/irene/responses.json`): about 40 situations (exam stress, a fight at home, can't sleep, lonely, low mood, overthinking, anger, "I don't know", thanks, small talk, off-topic...), each with several reply variants in English, Hindi and Hinglish, written in Irene's voice: a reflection, one question, and optionally a step.
+- **Response bank** (`shared/irene/responses.json`): about 100 situations in groups: study and exams, family, friends and relationships, sleep, body and energy, loneliness, low mood, anxiety and overthinking, anger, shame and comparison, career worries, money worries, grief, change and moving, social media, health scares, "I don't know what I feel", thanks, small talk, off-topic, each with several reply variants in English, Hindi and Hinglish, written in Irene's voice: a reflection, one question, and optionally a step.
 - **Matching:** phrase and keyword scoring first (works with no network); on the Worker, embedding similarity improves the match when embeddings are available.
 - **Reflection:** a reply can echo the person's own words ("You said the viva is tomorrow...") through a few safe templates, so it does not feel canned.
 - **No repeats:** variants rotate per conversation.
-- **Honest:** a small, calm line under the reply says "Irene is in quiet mode right now"; no error, no countdown.
+- **Seamless, and honest once:** no banner, label or error on any reply; the conversation looks and feels the same. The truth is stated plainly in one stable place, the "How Irene works" sheet (next to "How your pages are kept"): Irene is an AI, she uses AI language models, and sometimes answers with replies written by our team. Steady replies never claim anything untrue (no "I remember", no pretending to have understood a message it did not match).
+- **No bad matches:** when nothing in the bank fits well, steady mode asks an open question ("Tell me a little more about that?") instead of forcing a wrong reply.
 
 The same JSON file is used by the Worker (TypeScript) and the phone (Dart), the same way the safety phrases already are.
 
