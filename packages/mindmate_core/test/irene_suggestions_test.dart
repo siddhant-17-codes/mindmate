@@ -16,9 +16,10 @@ void main() {
     for (final raw in catalogue) {
       final item = raw as Map<String, dynamic>;
       final id = item['id'] as String;
-      final found = item['kind'] == 'moment'
-          ? momentById(id) != null
-          : practiceById(id) != null;
+      final found =
+          item['kind'] == 'moment'
+              ? momentById(id) != null
+              : practiceById(id) != null;
       expect(found, isTrue, reason: '$id (${item['kind']}) is not in the app');
     }
   });
