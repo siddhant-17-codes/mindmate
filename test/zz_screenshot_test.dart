@@ -164,27 +164,6 @@ void main() {
     print('SHOT-END $name');
   }
 
-  testWidgets('shot home night', (t) => shoot(t, 'home_night', WriteHomePage(now: _now), height: 2400));
-  testWidgets('shot home day', (t) => shoot(t, 'home_day', WriteHomePage(now: _now), theme: 'day', height: 2400));
-  testWidgets(
-    'shot privacy sheet night',
-    (t) => shoot(t, 'privacy_night', WriteHomePage(now: _now), height: 1700, before: () async {
-      await t.ensureVisible(find.byKey(const Key('privacy-note')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('privacy-note')));
-    }),
-  );
-  testWidgets(
-    'shot privacy sheet day',
-    (t) => shoot(t, 'privacy_day', WriteHomePage(now: _now), theme: 'day', height: 1700, before: () async {
-      await t.ensureVisible(find.byKey(const Key('privacy-note')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('privacy-note')));
-    }),
-  );
-  testWidgets(
-    'shot editor open page',
-    (t) => shoot(t, 'ed_open', WriteEditorPage(entry: pages[3])),
-  );
-  testWidgets('shot library night', (t) => shoot(t, 'library', PagesLibraryPage(now: _now), height: 2000));
+  testWidgets('shot card night', (t) => shoot(t, 'card_night', WriteHomePage(now: _now), height: 3600));
+  testWidgets('shot card day', (t) => shoot(t, 'card_day', WriteHomePage(now: _now), theme: 'day', height: 3600));
 }
