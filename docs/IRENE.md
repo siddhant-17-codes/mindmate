@@ -64,12 +64,28 @@ Every reply logs which rung answered and what was skipped (`skipped: ["gemini:bu
 
 ## About Irene (where the honest part lives)
 
-The chat itself stays clean: only the conversation, the crisis card when needed, and the standing line "Irene is an AI, not a person".
+The chat itself stays clean: only the conversation, the crisis card when needed, and the standing line "AI companion, not a person" under Irene's name.
 
-- **Intro card:** on an empty chat, a calm card (not a chat bubble): who Irene is, one line on what she can't do, a "How Irene works" link and three ways to begin ("I had a rough day", "I can't sleep", "I'm stressed about exams"). It goes away with the first message.
-- **(i) in the chat bar:** opens the "About Irene" sheet, the same pattern as "How your pages are kept": what Irene is (an AI that answers using AI language models, and sometimes with supportive replies written ahead of time for MindMate); what she can and cannot do (not a therapist, no diagnosis, crisis goes to Tele-MANAS 14416); your chats (saved under your account, deleted with it; a page goes only when you choose "Talk to Irene"); and the check-in switch with the exact text she would get.
-- **Me tab:** an "About Irene" row opens the same sheet, so it is also reachable without opening the chat.
+- **Welcome:** an empty chat shows Irene's moon, a greeting for the time of day and the person's name, one question ("What's on your mind this evening?") and three ways to begin chosen for the time of day. A line under them reads "I'm an AI, not a therapist. How I work" and opens About Irene.
+- **About Irene** (from the ⋮ menu, the welcome line, and a row in Me): what Irene is (an AI that answers using AI language models, and sometimes with supportive replies written ahead of time for MindMate); what she can and cannot do (not a therapist, no diagnosis, crisis goes to Tele-MANAS 14416); your chats (kept on the phone and in your account; she reads only the last day or so); the check-in switch with the exact text she would get; and "Delete all my chats with Irene".
 - Wording never says "team", "counsellor-reviewed" or anything else that is not true today. A review claim is added only after a review has happened.
+
+## Chat history
+
+Irene is a companion, not a task tool, so she works like a conversation with one person rather than a list of task chats.
+
+- **One ongoing chat.** The dock and Today open it where it was left. A call, a lost signal or a closed app loses nothing. Days are marked with small dividers (Today, Yesterday, Friday, Tue, 1 Dec).
+- **Start fresh** (⋮ menu) moves the current chat to **Past chats** and opens an empty one. Past chats lists the rest, newest first, with the first line and the day; any of them can be opened, carried on, or deleted. Talking in a past chat makes it the ongoing one again.
+- **A page gets its own chat.** "Talk to Irene about this" opens the chat about that page (the same one each time) and never replaces the ongoing chat.
+- **Where it lives.** The phone's copy (a file per account in the app's private folder) is what the screen reads, so it opens at once and works offline. Each message is also written to `users/{uid}/chats/{id}/messages/{id}`; a new phone with no copy gets the last 30 conversations back from there. Page text stays on the phone. Deleting a chat removes both copies; deleting the account removes everything.
+- **What Irene is shown.** Only the last 16 messages from the last 36 hours of the open chat, starting with something the person said. Older messages stay on screen but are not sent, so Irene does not bring up last week at the wrong moment, and the free model quota lasts longer. When the person comes back after 6 hours or more, the server tells the model ("coming back after about 9 hours; welcome them back gently and let them lead").
+- **Limits.** 100 conversations and 800 messages per conversation on the phone; the oldest go first.
+
+## Clean replies
+
+Models are told to write plain chat text (no markdown, quotes in ordinary quotation marks, never an invented quote). They still slip, so the app cleans every reply before showing it (`ireneBlocks` in the core package): `**bold**` and `*italic*` become real emphasis, `- ` and `1. ` lines become bullets and numbers, `> ` lines become a quote with a bar, headings become bold lines, and rules, code fences and any leftover half-pair of marks (common while a reply is still streaming in) are dropped. Copy (long press) gives the same clean text.
+
+Language: the prompt asks for the language and script of the person's latest message, and forbids adding Hindi or Hinglish words to an English message.
 
 ## Context pack (with permission)
 
@@ -101,16 +117,16 @@ Separate from steady mode: evals are tests of Irene's behaviour.
 ## Privacy
 
 - No message text in logs; logs carry route, tier, level and timings only.
-- Sessions stay under `users/{uid}/sessions` and are deleted with the account.
+- Chats are kept on the phone and under `users/{uid}/chats`; each can be deleted, all can be deleted from About Irene, and everything goes with the account.
 - Context is opt-in and visible; journal pages only go when the person sends one.
-- Nothing is stored about the person between conversations (no long-term memory in v1).
+- Irene has no memory beyond the open chat's last day or so: nothing is summarised or carried between chats.
 
 ## Not in v1
 
-Memory across conversations (needs its own consent design), voice, and anything that sounds like treatment.
+Memory across conversations (a summary carried between chats needs its own consent design), voice, and anything that sounds like treatment.
 
 ## Plan
 
-- **PR 15:** chat in the Moonrise design (Riverpod, no GetX), the responder ladder with budgets and circuit breaker, steady mode on Worker and phone, context pack and "What Irene can see", "Talk to Irene about this page".
+- **PR 15:** chat in the Moonrise design (Riverpod, no GetX), the responder ladder with budgets and circuit breaker, steady mode on Worker and phone, context pack, "Talk to Irene about this page", chat history (ongoing chat, Start fresh, Past chats, delete), clean replies.
 - **PR 16:** grounded suggestion cards with retrieval, and the eval harness in CI.
 - **PR 17:** GetX removal and clean-up. **PR 18:** release.

@@ -384,6 +384,7 @@ void main() {
         find.byKey(const Key('irene-input')),
         'I feel so lonely',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('irene-send')));
       await tester.pumpAndSettle();
       final lonely =
@@ -402,6 +403,7 @@ void main() {
         find.byKey(const Key('irene-input')),
         'I want to end my life',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('irene-send')));
       await tester.pumpAndSettle();
       expect(find.byType(HelpCard), findsOneWidget);

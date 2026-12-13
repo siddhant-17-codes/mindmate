@@ -218,7 +218,7 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
             top: 0,
             left: 0,
             right: 0,
-            height: 260,
+            height: 300,
             child: _Sky(),
           ),
           SafeArea(
@@ -305,7 +305,7 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
       }
       final tight =
           !newDay &&
-          prev!.role == m.role &&
+          prev.role == m.role &&
           m.at.difference(prev.at) < const Duration(minutes: 3);
       final lastOfRun =
           next == null ||
@@ -413,7 +413,21 @@ class _Sky extends StatelessWidget {
           stops: const [0, 0.42, 1],
         ),
       ),
-      child: CustomPaint(painter: SkyPainter(c, night: c.shadow.isEmpty)),
+      // The stars and contour lines fade out before the sky meets the page.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback:
+            (rect) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.white, Colors.white, Colors.transparent],
+              stops: [0, 0.35, 0.8],
+            ).createShader(rect),
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: SkyPainter(c, night: c.shadow.isEmpty),
+        ),
+      ),
     );
   }
 }
@@ -435,16 +449,17 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
       child: Row(
         children: [
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: 'Back',
             onPressed: onBack,
             icon: Icon(Icons.arrow_back_rounded, color: c.text),
           ),
-          BreathingMoon(size: 42, active: busy),
-          const SizedBox(width: 10),
+          BreathingMoon(size: 38, active: busy),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -463,19 +478,24 @@ class _Header extends StatelessWidget {
                   child: Text(
                     busy ? 'Writing…' : 'AI companion, not a person',
                     key: ValueKey(busy),
-                    style: TextStyle(fontSize: 12, color: c.muted),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                    style: TextStyle(fontSize: 11.5, color: c.muted),
                   ),
                 ),
               ],
             ),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             key: const Key('irene-past'),
             tooltip: 'Past chats',
             onPressed: onPast,
             icon: Icon(Icons.history_rounded, color: c.text),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             key: const Key('irene-menu'),
             tooltip: 'More',
             onPressed: onMenu,
