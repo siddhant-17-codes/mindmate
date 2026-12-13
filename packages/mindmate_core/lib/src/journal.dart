@@ -5,6 +5,7 @@
 /// database, tests plug in memory.
 library;
 
+import 'journal_sync.dart';
 import 'safety_rules.dart';
 
 /// The most characters one entry may hold. The database rule allows the
@@ -192,11 +193,20 @@ enum JournalSaveStatus { saved, empty, tooLong, failed }
 /// [risk] is set even when saving failed: someone who wrote about wanting to
 /// die must see the helpline whether or not the phone could save the text.
 class JournalSave {
-  const JournalSave(this.status, {this.entry, this.risk = RiskLevel.none});
+  const JournalSave(
+    this.status, {
+    this.entry,
+    this.risk = RiskLevel.none,
+    this.error,
+  });
 
   final JournalSaveStatus status;
   final JournalEntry? entry;
   final RiskLevel risk;
+
+  /// Why the store refused, when [status] is `failed`. The app turns this
+  /// into a message; the engine does not look inside it.
+  final Object? error;
 }
 
 int _newestFirst(JournalEntry a, JournalEntry b) {
@@ -222,6 +232,19 @@ class JournalBook {
 
   /// Entries, newest first.
   List<JournalEntry> get entries => List.unmodifiable(_entries);
+
+  /// How many changes are only on this phone so far. Zero when the store
+  /// keeps no phone copy.
+  int get unsynced {
+    final store = _store;
+    return store is JournalSyncStatus ? store.unsynced : 0;
+  }
+
+  /// Why the last backup failed, if it did.
+  Object? get syncProblem {
+    final store = _store;
+    return store is JournalSyncStatus ? store.syncProblem : null;
+  }
 
   /// Loads the entries from the store.
   Future<void> open() async {
@@ -256,8 +279,8 @@ class JournalBook {
         kind: kind,
         style: style,
       );
-    } catch (_) {
-      return JournalSave(JournalSaveStatus.failed, risk: risk);
+    } catch (e) {
+      return JournalSave(JournalSaveStatus.failed, risk: risk, error: e);
     }
     _entries.add(entry);
     _entries.sort(_newestFirst);
@@ -298,8 +321,8 @@ class JournalBook {
     );
     try {
       await _store.update(next);
-    } catch (_) {
-      return JournalSave(JournalSaveStatus.failed, risk: risk);
+    } catch (e) {
+      return JournalSave(JournalSaveStatus.failed, risk: risk, error: e);
     }
     _entries[index] = next;
     return JournalSave(JournalSaveStatus.saved, entry: next, risk: risk);

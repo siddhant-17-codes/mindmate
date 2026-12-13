@@ -9,6 +9,8 @@ import '../../ui/mm_themed.dart';
 import '../../ui/sky_header.dart';
 import '../practices/moment_page.dart' show journalBookProvider;
 import '../practices/practice_widgets.dart';
+import 'draft_store.dart';
+import 'page_actions.dart';
 import 'page_tile.dart';
 import 'pages_library_page.dart';
 import 'write_editor_page.dart';
@@ -31,6 +33,9 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
   late String _spark = sparkForDay(widget.now ?? DateTime.now());
   bool _loading = true;
 
+  /// Purposes with words written but not saved yet.
+  Set<String> _drafts = const {};
+
   @override
   void initState() {
     super.initState();
@@ -43,7 +48,17 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
     } catch (_) {
       // The list stays empty; writing still works.
     }
+    await _loadDrafts();
     if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadDrafts() async {
+    try {
+      final kinds = await ref.read(draftStoreProvider).kinds();
+      if (mounted) setState(() => _drafts = kinds);
+    } catch (_) {
+      // No draft marks; writing still works.
+    }
   }
 
   Future<void> _write(WritingPurpose p, {String? spark}) async {
@@ -53,6 +68,7 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
       ),
     );
     if (mounted) setState(() {});
+    await _loadDrafts();
   }
 
   Future<void> _library() async {
@@ -139,6 +155,7 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
                               width: w,
                               child: _PurposeTile(
                                 purpose: p,
+                                hasDraft: _drafts.contains(p.id),
                                 onTap: () => _write(p),
                               ),
                             ),
@@ -157,9 +174,24 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
                         : '${pages.length} pages',
                     onSeeAll: pages.isEmpty ? null : _library,
                   ),
+                  SyncNotice(
+                    book: book,
+                    onChanged: () {
+                      if (mounted) setState(() {});
+                    },
+                  ),
                   for (final e in recent) ...[
                     PageTile(
                       entry: e,
+                      menu: book == null
+                          ? null
+                          : PageMenu(
+                              entry: e,
+                              book: book,
+                              onChanged: () {
+                                if (mounted) setState(() {});
+                              },
+                            ),
                       onTap: () async {
                         await Navigator.of(context).push<bool>(
                           MaterialPageRoute(
@@ -280,10 +312,17 @@ class _SparkCard extends StatelessWidget {
 }
 
 class _PurposeTile extends StatelessWidget {
-  const _PurposeTile({required this.purpose, required this.onTap});
+  const _PurposeTile({
+    required this.purpose,
+    required this.onTap,
+    this.hasDraft = false,
+  });
 
   final WritingPurpose purpose;
   final VoidCallback onTap;
+
+  /// Words were started here and not saved yet.
+  final bool hasDraft;
 
   @override
   Widget build(BuildContext context) {
@@ -309,7 +348,33 @@ class _PurposeTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(purposeIcon(purpose.icon), color: c.moonLit, size: 22),
+                Row(
+                  children: [
+                    Icon(purposeIcon(purpose.icon), color: c.moonLit, size: 22),
+                    const Spacer(),
+                    if (hasDraft)
+                      Container(
+                        key: Key('draft-${purpose.id}'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.surface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: c.line),
+                        ),
+                        child: Text(
+                          'Draft',
+                          style: TextStyle(
+                            color: c.muted,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
                 const Spacer(),
                 Text(
                   purpose.title,

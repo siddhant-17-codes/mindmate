@@ -81,9 +81,29 @@ class PageTile extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          Text(
-            '${purpose.title} · $time${entry.updatedAt != null ? ' · edited' : ''}',
-            style: TextStyle(color: c.muted, fontSize: 11.5),
+          // Where this page came from: the kind of writing it was made for.
+          Row(
+            children: [
+              Icon(purposeIcon(purpose.icon), size: 14, color: c.moonLit),
+              const SizedBox(width: 6),
+              Text(
+                purpose.title,
+                key: Key('page-source-${entry.id}'),
+                style: TextStyle(
+                  color: c.text,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  ' · $time${entry.updatedAt != null ? ' · edited' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: c.muted, fontSize: 11.5),
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -12,6 +12,7 @@ import '../practices/moment_page.dart' show journalBookProvider;
 import '../practices/practice_widgets.dart';
 import 'draft_store.dart';
 import 'look_sheet.dart';
+import 'page_actions.dart';
 import 'write_style.dart';
 
 /// Where the words go. A new page for a [purpose], or an existing [entry]
@@ -182,6 +183,7 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
       _say('Sign in to save your pages.');
       return;
     }
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     _sprint?.cancel();
     final JournalSave result;
@@ -210,7 +212,10 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
         _say('That is longer than one page holds. Split it in two.');
         return;
       case JournalSaveStatus.failed:
-        _say('Could not save. Your words are still here. Try again.');
+        _say(
+          'Could not save on this phone. Your words are still here. '
+          'Free up some space and try again.',
+        );
         return;
       case JournalSaveStatus.saved:
         break;
@@ -224,7 +229,55 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
     } else if (!_editing) {
       await finishPractice(context, ref, 'journal');
     }
+    // Said after the screen has closed, so it is the first thing seen on the
+    // list the page now belongs to.
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          book.unsynced > 0
+              ? 'Saved on this phone. It will back up when it can.'
+              : 'Saved to Your pages.',
+        ),
+      ),
+    );
     if (mounted) Navigator.of(context).pop(true);
+  }
+
+  /// Clears what was picked up from the draft and starts over.
+  Future<void> _startFresh() async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Start a fresh page?'),
+        content: const Text('What you wrote here so far will be cleared.'),
+        actions: [
+          TextButton(
+            key: const Key('fresh-keep'),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            key: const Key('fresh-clear'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Start fresh'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    for (final c in [..._boxes, _title, _to]) {
+      c.clear();
+    }
+    // Clearing the boxes started an autosave of the empty page: stop it.
+    _autosave?.cancel();
+    await _drafts.clear(_p.id);
+    if (!mounted) return;
+    setState(() {
+      _pickedUp = false;
+      _style = _p.style;
+      _first = _snapshot();
+    });
   }
 
   Future<void> _showHelp() => showModalBottomSheet<void>(
@@ -326,10 +379,28 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
                       if (_pickedUp)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: Text(
-                            'Picked up where you left off.',
-                            textAlign: align,
-                            style: label,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Picked up where you left off.',
+                                  textAlign: align,
+                                  style: label,
+                                ),
+                              ),
+                              TextButton(
+                                key: const Key('write-fresh'),
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(0, 36),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  foregroundColor: paper.ink,
+                                ),
+                                onPressed: _startFresh,
+                                child: const Text('Start fresh'),
+                              ),
+                            ],
                           ),
                         ),
                       if (widget.spark != null && !_editing)
@@ -463,7 +534,7 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _editing ? 'Your page' : _p.title,
+                  _p.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -473,7 +544,19 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
                     color: paper.ink,
                   ),
                 ),
-                Text(_words == 1 ? '1 word' : '$_words words', style: small),
+                Text(
+                  [
+                    _words == 1 ? '1 word' : '$_words words',
+                    if (_editing)
+                      dayLabel(
+                        journalDay(widget.entry!.createdAt),
+                        DateTime.now(),
+                      ),
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: small,
+                ),
               ],
             ),
           ),
@@ -490,6 +573,23 @@ class _WriteEditorPageState extends ConsumerState<WriteEditorPage> {
             icon: Icon(Icons.text_fields_rounded, color: paper.ink),
             onPressed: _openLook,
           ),
+          if (_editing && ref.read(journalBookProvider) != null)
+            PageMenu(
+              entry: widget.entry!.copyWith(
+                text: _text,
+                title: _pageTitle,
+                style: _style,
+              ),
+              book: ref.read(journalBookProvider)!,
+              iconColor: paper.ink,
+              onChanged: () {
+                if (mounted) setState(() {});
+              },
+              onDeleted: () {
+                _done = true;
+                if (mounted) Navigator.of(context).pop(true);
+              },
+            ),
           const SizedBox(width: 2),
           FilledButton(
             key: const Key('write-save'),

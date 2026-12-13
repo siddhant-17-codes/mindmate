@@ -1,13 +1,15 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:mindmate/services/safety_phrases.dart';
 import 'package:mindmate_core/mindmate_core.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// The journal in Firestore: `users/{uid}/journal/{id}`.
 ///
-/// A write that cannot reach the server within a few seconds is left to
-/// Firestore's own offline queue instead of freezing the screen; it is sent
-/// when the phone is back online.
+/// A call that gets no answer within a few seconds throws a
+/// timeout error; the phone copy in [SyncedJournalStore] keeps the page
+/// and tries again later.
 class FirestoreJournalStore implements JournalStore {
   FirestoreJournalStore(String uid, [FirebaseFirestore? db])
     : _entries = (db ?? FirebaseFirestore.instance)
@@ -90,16 +92,13 @@ class FirestoreJournalStore implements JournalStore {
       style: style,
       pinned: pinned,
     );
-    await ref.set(_fields(entry)).timeout(_wait, onTimeout: () {});
+    await ref.set(_fields(entry)).timeout(_wait);
     return entry;
   }
 
   @override
   Future<void> update(JournalEntry entry) {
-    return _entries
-        .doc(entry.id)
-        .set(_fields(entry))
-        .timeout(_wait, onTimeout: () {});
+    return _entries.doc(entry.id).set(_fields(entry)).timeout(_wait);
   }
 
   @override
@@ -107,16 +106,66 @@ class FirestoreJournalStore implements JournalStore {
 
   @override
   Future<void> remove(String id) {
-    return _entries.doc(id).delete().timeout(_wait, onTimeout: () {});
+    return _entries.doc(id).delete().timeout(_wait);
   }
 }
 
-/// The signed-in person's journal, with the on-device safety phrases attached
-/// once they have loaded. Null when nobody is signed in.
-JournalBook? journalForCurrentUser() {
-  final uid = FirebaseAuth.instance.currentUser?.uid;
+/// The phone's own copy of one person's journal: a file in the app's
+/// private folder, named after the account so two accounts on one phone
+/// never share it.
+class FileJournalLocal implements JournalLocalCopy {
+  FileJournalLocal(String uid) : _name = 'journal_${_safe(uid)}.json';
+
+  final String _name;
+
+  static String _safe(String uid) => uid.replaceAll(RegExp('[^A-Za-z0-9_-]'), '');
+
+  Future<File> _file([String suffix = '']) async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}/$_name$suffix');
+  }
+
+  @override
+  Future<String?> read() async {
+    final f = await _file();
+    return await f.exists() ? f.readAsString() : null;
+  }
+
+  @override
+  Future<void> write(String text) async {
+    // Written beside the real file first, so a crash never leaves half a page.
+    final temp = await _file('.tmp');
+    await temp.writeAsString(text, flush: true);
+    await temp.rename((await _file()).path);
+  }
+
+  /// Removes every file this feature keeps on the phone for [uid]: the
+  /// journal copy and the unsaved drafts. Used when the account is deleted.
+  static Future<void> eraseAll(String uid) async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final id = _safe(uid);
+      if (id.isEmpty) return;
+      await for (final f in dir.list()) {
+        final name = f.uri.pathSegments.last;
+        if (name.startsWith('journal_$id.json') ||
+            name.startsWith('write_draft_${id}_')) {
+          await f.delete();
+        }
+      }
+    } catch (_) {
+      // Nothing left to remove, or the folder is gone.
+    }
+  }
+}
+
+/// The journal of the account [uid]: kept on this phone first, backed up to
+/// the account after. Null when nobody is signed in.
+JournalBook? journalForUid(String? uid) {
   if (uid == null || uid.isEmpty) return null;
-  final book = JournalBook(FirestoreJournalStore(uid));
+  final book = JournalBook(
+    SyncedJournalStore(FirestoreJournalStore(uid), FileJournalLocal(uid)),
+  );
   loadSafetyRules().then((rules) => book.rules = rules);
   return book;
 }

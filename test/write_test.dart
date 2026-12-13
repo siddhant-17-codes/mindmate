@@ -29,8 +29,21 @@ class _Store implements CheckinStore {
   Future<void> save(Checkin checkin, {required bool isNew}) async {}
 }
 
+class _Phone implements JournalLocalCopy {
+  String? text;
+
+  @override
+  Future<String?> read() async => text;
+
+  @override
+  Future<void> write(String value) async => text = value;
+}
+
 class _Drafts implements DraftStore {
   final map = <String, WriteDraft>{};
+
+  @override
+  Future<Set<String>> kinds() async => map.keys.toSet();
 
   @override
   Future<WriteDraft?> load(String kind) async => map[kind];
@@ -66,6 +79,7 @@ void main() {
     WidgetTester tester,
     Widget page, {
     SafetyRules? rules,
+    JournalBook? book,
   }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
@@ -86,6 +100,7 @@ void main() {
             journalBookProvider.overrideWithValue(
               JournalBook(journal, rules: rules),
             ),
+          if (book != null) journalBookProvider.overrideWithValue(book),
         ],
         child: MaterialApp(home: page),
       ),
@@ -395,6 +410,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
+      expect(find.text('Delete this page?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('delete-confirm')));
+      await tester.pumpAndSettle();
       expect(find.text('Worried about exams'), findsNothing);
       expect(find.text('Page deleted.'), findsOneWidget);
 
@@ -500,6 +518,127 @@ void main() {
       expect(last, findsOneWidget);
       final mid = tester.getCenter(carousel).dx;
       expect((tester.getCenter(last).dx - mid).abs(), lessThan(40));
+    });
+  });
+  group('Saving and managing pages', () {
+    final poem = JournalEntry(
+      id: 'a',
+      text: 'Moonlit lines',
+      createdAt: DateTime(2026, 12, 12, 9, 30),
+      kind: 'poem',
+    );
+    final worry = JournalEntry(
+      id: 'b',
+      text: 'Worried about exams',
+      createdAt: DateTime(2026, 12, 11, 20),
+      kind: 'reframe',
+    );
+
+    testWidgets('each page shows the kind of writing it came from', (
+      tester,
+    ) async {
+      journal = FakeJournal([poem, worry]);
+      await show(tester, PagesLibraryPage(now: _now));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('page-source-a'))).data,
+        purposeById('poem').title,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('page-source-b'))).data,
+        purposeById('reframe').title,
+      );
+    });
+
+    testWidgets('a page can be deleted from inside it', (tester) async {
+      journal = FakeJournal([poem, worry]);
+      await show(tester, PagesLibraryPage(now: _now));
+      await tester.tap(find.text('Moonlit lines'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('write-body')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('page-menu-a')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      // Asked first; keeping it changes nothing.
+      await tester.tap(find.byKey(const Key('delete-keep')));
+      await tester.pumpAndSettle();
+      expect(journal.entries.map((e) => e.id), contains('a'));
+
+      await tester.tap(find.byKey(const Key('page-menu-a')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('delete-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(journal.entries.map((e) => e.id), ['b']);
+      expect(find.byKey(const Key('write-body')), findsNothing);
+      expect(find.text('Moonlit lines'), findsNothing);
+      expect(find.text('Page deleted.'), findsOneWidget);
+    });
+
+    testWidgets('the recent pages on the home page have the menu too', (
+      tester,
+    ) async {
+      journal = FakeJournal([poem, worry]);
+      await show(tester, WriteHomePage(now: _now));
+      await tapVisible(tester, find.byKey(const Key('page-menu-b')));
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(journal.entries.map((e) => e.id), ['a']);
+      expect(find.text('1 page'), findsOneWidget);
+    });
+
+    testWidgets('a draft is marked on its tile and can be cleared', (
+      tester,
+    ) async {
+      drafts.map['poem'] = const WriteDraft(answers: ['half a verse']);
+      await show(tester, WriteHomePage(now: _now));
+      await tester.ensureVisible(find.byKey(const Key('purpose-poem')));
+      expect(find.byKey(const Key('draft-poem')), findsOneWidget);
+      expect(find.byKey(const Key('draft-free')), findsNothing);
+
+      await tapVisible(tester, find.byKey(const Key('purpose-poem')));
+      expect(find.text('Picked up where you left off.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('write-fresh')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('fresh-clear')));
+      await tester.pumpAndSettle();
+
+      final body = tester.widget<TextField>(find.byKey(const Key('write-body')));
+      expect(body.controller!.text, isEmpty);
+      expect(find.text('Picked up where you left off.'), findsNothing);
+      expect(drafts.map, isEmpty);
+    });
+
+    testWidgets('a refused backup keeps the page and says so', (tester) async {
+      final remote = FakeJournal()..failWith = StateError('refused');
+      final book = JournalBook(SyncedJournalStore(remote, _Phone()));
+      await show(tester, WriteHomePage(now: _now), book: book);
+      await tapVisible(tester, find.byKey(const Key('purpose-free')));
+      await tester.enterText(find.byKey(const Key('write-body')), 'a long day');
+      await save(tester);
+      // The page is saved even though the server said no.
+      expect(find.text('Well done.'), findsOneWidget);
+      await tester.tap(find.text('Better'));
+      await tester.pumpAndSettle();
+
+      expect(book.entries.single.text, 'a long day');
+      expect(find.text('1 page'), findsOneWidget);
+      expect(find.byKey(const Key('sync-notice')), findsOneWidget);
+      expect(
+        find.textContaining('1 change is only on this phone'),
+        findsOneWidget,
+      );
+
+      remote.failWith = null;
+      await tester.tap(find.byKey(const Key('sync-retry')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sync-notice')), findsNothing);
+      expect(remote.entries.single.text, 'a long day');
     });
   });
 }

@@ -140,8 +140,19 @@ class FakeJournal implements JournalStore {
   /// Every page the store holds.
   final List<JournalEntry> entries;
 
+  /// When set, every call throws it (a refused or unreachable server).
+  Object? failWith;
+
+  void _check() {
+    final problem = failWith;
+    if (problem != null) throw problem;
+  }
+
   @override
-  Future<List<JournalEntry>> load() async => [...entries];
+  Future<List<JournalEntry>> load() async {
+    _check();
+    return [...entries];
+  }
 
   @override
   Future<JournalEntry> add(
@@ -152,6 +163,7 @@ class FakeJournal implements JournalStore {
     PageStyle style = const PageStyle(),
     bool pinned = false,
   }) async {
+    _check();
     added.add(text);
     final e = JournalEntry(
       id: 'j${added.length}',
@@ -168,16 +180,23 @@ class FakeJournal implements JournalStore {
 
   @override
   Future<void> update(JournalEntry entry) async {
+    _check();
     final i = entries.indexWhere((e) => e.id == entry.id);
-    if (i >= 0) entries[i] = entry;
+    if (i >= 0) {
+      entries[i] = entry;
+    } else {
+      entries.add(entry);
+    }
   }
 
   @override
   Future<void> restore(JournalEntry entry) async => entries.add(entry);
 
   @override
-  Future<void> remove(String id) async =>
-      entries.removeWhere((e) => e.id == id);
+  Future<void> remove(String id) async {
+    _check();
+    entries.removeWhere((e) => e.id == id);
+  }
 }
 
 /// Overrides for the stores the main screens read, plus a fixed clock.

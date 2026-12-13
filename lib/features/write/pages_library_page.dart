@@ -6,7 +6,7 @@ import '../../app/theme/mm_colors.dart';
 import '../../ui/mm_themed.dart';
 import '../practices/moment_page.dart' show journalBookProvider;
 import 'page_tile.dart';
-import 'share_card.dart';
+import 'page_actions.dart';
 import 'write_editor_page.dart';
 import 'write_style.dart';
 
@@ -57,50 +57,6 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _delete(JournalEntry e) async {
-    final book = _book;
-    if (book == null) return;
-    final ok = await book.delete(e.id);
-    if (!mounted) return;
-    setState(() {});
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(ok ? 'Page deleted.' : 'Could not delete that page.'),
-        action: ok
-            ? SnackBarAction(
-                label: 'Undo',
-                onPressed: () async {
-                  await book.undoDelete();
-                  if (mounted) setState(() {});
-                },
-              )
-            : null,
-      ),
-    );
-  }
-
-  Future<void> _pin(JournalEntry e) async {
-    final ok = await _book?.setPinned(e.id, !e.pinned) ?? false;
-    if (!mounted) return;
-    setState(() {});
-    if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Could not pin that page.')));
-    }
-  }
-
-  Future<void> _sharePicture(JournalEntry e) async {
-    final ok = await sharePageImage(context, e);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not make the picture. Share as text instead.')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return MmThemed(child: Builder(builder: _build));
@@ -144,13 +100,15 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
           child: PageTile(
             entry: e,
             onTap: () => _open(e),
-            menu: _Menu(
-              entry: e,
-              onPin: () => _pin(e),
-              onText: () => sharePageText(e),
-              onPicture: () => _sharePicture(e),
-              onDelete: () => _delete(e),
-            ),
+            menu: book == null
+                ? null
+                : PageMenu(
+                    entry: e,
+                    book: book,
+                    onChanged: () {
+                      if (mounted) setState(() {});
+                    },
+                  ),
           ),
         ),
       );
@@ -163,6 +121,12 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
               children: [
+                SyncNotice(
+                  book: book,
+                  onChanged: () {
+                    if (mounted) setState(() {});
+                  },
+                ),
                 TextField(
                   key: const Key('pages-search'),
                   controller: _search,
@@ -218,43 +182,6 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
                   ...rows,
               ],
             ),
-    );
-  }
-}
-
-class _Menu extends StatelessWidget {
-  const _Menu({
-    required this.entry,
-    required this.onPin,
-    required this.onText,
-    required this.onPicture,
-    required this.onDelete,
-  });
-
-  final JournalEntry entry;
-  final VoidCallback onPin;
-  final VoidCallback onText;
-  final VoidCallback onPicture;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<int>(
-      key: Key('page-menu-${entry.id}'),
-      tooltip: 'More',
-      icon: const Icon(Icons.more_vert_rounded, size: 20),
-      onSelected: (v) => switch (v) {
-        0 => onPin(),
-        1 => onText(),
-        2 => onPicture(),
-        _ => onDelete(),
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(value: 0, child: Text(entry.pinned ? 'Unpin' : 'Pin to top')),
-        const PopupMenuItem(value: 1, child: Text('Share as text')),
-        const PopupMenuItem(value: 2, child: Text('Share as picture')),
-        const PopupMenuItem(value: 3, child: Text('Delete')),
-      ],
     );
   }
 }
