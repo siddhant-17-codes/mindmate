@@ -1,18 +1,15 @@
 import 'package:mindmate/app/nav.dart';
 import 'package:mindmate/constants/constants.dart';
-import 'package:mindmate/controllers/onboarding_controller.dart';
 import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/shadow_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class OnBoarding extends ConsumerWidget {
+class OnBoarding extends StatelessWidget {
   const OnBoarding({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.watch(onboardingControllerProvider);
+  Widget build(BuildContext context) {
     SizeConfig().init(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
