@@ -41,7 +41,7 @@ A deterministic responder, written by us, reviewed by a counsellor before releas
 - **Matching:** phrase and keyword scoring first (works with no network); on the Worker, embedding similarity improves the match when embeddings are available.
 - **Reflection:** a reply can echo the person's own words ("You said the viva is tomorrow...") through a few safe templates, so it does not feel canned.
 - **No repeats:** variants rotate per conversation.
-- **Seamless, and honest once:** no banner, label or error on any reply; the conversation looks and feels the same. The truth is stated plainly in one stable place, the "How Irene works" sheet (next to "How your pages are kept"): Irene is an AI, she uses AI language models, and sometimes answers with replies written by our team. Steady replies never claim anything untrue (no "I remember", no pretending to have understood a message it did not match).
+- **Seamless, and honest once:** no banner, label or error on any reply; the conversation looks and feels the same. The truth is told in a fixed place outside the message stream (see "About Irene" below). Steady replies never claim anything untrue (no "I remember", no pretending to have understood a message it did not match), and the app never claims a review or a team that does not exist.
 - **No bad matches:** when nothing in the bank fits well, steady mode asks an open question ("Tell me a little more about that?") instead of forcing a wrong reply.
 
 The same JSON file is used by the Worker (TypeScript) and the phone (Dart), the same way the safety phrases already are.
@@ -51,6 +51,15 @@ The same JSON file is used by the Worker (TypeScript) and the phone (Dart), the 
 - **Per user:** a daily *model budget*. Past it, the person is answered by tier 2, then steady mode. Nobody is cut off.
 - **Abuse ceiling:** a high hard cap per user per day (far above what a person types) protects the free tiers from scripts. Only this returns 429, and the app shows it as steady mode, not an error.
 - **Circuit breaker:** when Gemini answers "quota exhausted" for the whole project, a Durable Object marks it open until the next reset, so later messages go straight to tier 2 instead of waiting on a failure each time.
+
+## About Irene (where the honest part lives)
+
+The chat itself stays clean: only the conversation, the crisis card when needed, and the standing line "Irene is an AI, not a person".
+
+- **Intro card:** on an empty chat, a calm card above the input (not a chat bubble): who Irene is, one line on what she can't do, and "Tap the (i) any time to see how Irene works." It shows until the first message, and once per account after that.
+- **(i) in the chat bar:** opens the "About Irene" sheet, the same pattern as "How your pages are kept". Four short points: what Irene is (an AI that answers using AI language models, and sometimes with supportive replies written ahead of time for MindMate); what she can see (the context switch with a preview); what she can't do (not a therapist, no diagnosis, crisis goes to Tele-MANAS 14416); your chats (saved under your account, deleted with it).
+- **Me tab:** an "About Irene" row opens the same sheet, so it is also reachable without opening the chat.
+- Wording never says "team", "counsellor-reviewed" or anything else that is not true today. A review claim is added only after a review has happened.
 
 ## Context pack (with permission)
 
