@@ -4,10 +4,13 @@ import 'package:test/test.dart';
 void main() {
   group('ireneSpans', () {
     test('double stars become bold, without the stars', () {
-      expect(ireneSpans('Here is one: **"You are stronger than you think."**'), [
-        const IreneSpan('Here is one: '),
-        const IreneSpan('"You are stronger than you think."', bold: true),
-      ]);
+      expect(
+        ireneSpans('Here is one: **"You are stronger than you think."**'),
+        [
+          const IreneSpan('Here is one: '),
+          const IreneSpan('"You are stronger than you think."', bold: true),
+        ],
+      );
     });
 
     test('single stars and underscores become italic', () {
@@ -76,7 +79,10 @@ void main() {
     test('a line starting with emphasis is not a list item', () {
       final blocks = ireneBlocks('*Really* tired today');
       expect(blocks.single.kind, IreneBlockKind.paragraph);
-      expect(blocks.single.spans.first, const IreneSpan('Really', italic: true));
+      expect(
+        blocks.single.spans.first,
+        const IreneSpan('Really', italic: true),
+      );
     });
 
     test('quotes over several lines become one quote', () {
@@ -87,7 +93,9 @@ void main() {
     });
 
     test('headings become bold lines; rules and fences disappear', () {
-      final blocks = ireneBlocks('## A thought\n---\n```\nBe kind to you.\n```');
+      final blocks = ireneBlocks(
+        '## A thought\n---\n```\nBe kind to you.\n```',
+      );
       expect(blocks.map((b) => b.text), ['A thought', 'Be kind to you.']);
       expect(blocks.first.spans.single.bold, isTrue);
     });

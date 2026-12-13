@@ -36,24 +36,27 @@ void main() {
       expect(archive.conversations.first.id, a.id);
     });
 
-    test('a page conversation is its own and never becomes the ongoing one', () {
-      final archive = IreneArchive();
-      final ongoing = archive.open(now: now, newId: newId);
-      archive.record(ongoing, entry('user', 'hello', now));
-      final page = archive.open(
-        topicTitle: 'Diary',
-        topicText: 'Today I felt…',
-        now: now,
-        newId: newId,
-      );
-      archive.record(page, entry('user', 'about my page', now));
-      expect(archive.currentId, ongoing.id);
-      expect(
-        archive.open(topicText: 'Today I felt…', now: now, newId: newId),
-        same(page),
-      );
-      expect(archive.open(now: now, newId: newId), same(ongoing));
-    });
+    test(
+      'a page conversation is its own and never becomes the ongoing one',
+      () {
+        final archive = IreneArchive();
+        final ongoing = archive.open(now: now, newId: newId);
+        archive.record(ongoing, entry('user', 'hello', now));
+        final page = archive.open(
+          topicTitle: 'Diary',
+          topicText: 'Today I felt…',
+          now: now,
+          newId: newId,
+        );
+        archive.record(page, entry('user', 'about my page', now));
+        expect(archive.currentId, ongoing.id);
+        expect(
+          archive.open(topicText: 'Today I felt…', now: now, newId: newId),
+          same(page),
+        );
+        expect(archive.open(now: now, newId: newId), same(ongoing));
+      },
+    );
 
     test('removing and clearing', () {
       final archive = IreneArchive();
@@ -107,7 +110,10 @@ void main() {
         ),
       );
       final b = archive.open(now: now, newId: newId);
-      archive.record(b, entry('user', 'b', now.add(const Duration(minutes: 1))));
+      archive.record(
+        b,
+        entry('user', 'b', now.add(const Duration(minutes: 1))),
+      );
       final json = archive.toJson();
       (json['conversations'] as List).add({'nonsense': true});
       final back = IreneArchive.fromJson(json);
@@ -133,9 +139,19 @@ void main() {
       final c = IreneConversation(id: 'w', startedAt: now);
       c.entries
         ..add(entry('user', 'last week', now.subtract(const Duration(days: 7))))
-        ..add(entry('assistant', 'old reply', now.subtract(const Duration(hours: 30))))
-        ..add(entry('user', 'yesterday', now.subtract(const Duration(hours: 20))))
-        ..add(entry('assistant', 'reply', now.subtract(const Duration(hours: 20))))
+        ..add(
+          entry(
+            'assistant',
+            'old reply',
+            now.subtract(const Duration(hours: 30)),
+          ),
+        )
+        ..add(
+          entry('user', 'yesterday', now.subtract(const Duration(hours: 20))),
+        )
+        ..add(
+          entry('assistant', 'reply', now.subtract(const Duration(hours: 20))),
+        )
         ..add(entry('user', 'now', now));
       expect(ireneContextEntries(c, now).map((e) => e.text), [
         'yesterday',

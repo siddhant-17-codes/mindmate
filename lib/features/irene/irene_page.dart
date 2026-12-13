@@ -305,8 +305,7 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
       }
       final tight =
           !newDay &&
-          prev != null &&
-          prev.role == m.role &&
+          prev!.role == m.role &&
           m.at.difference(prev.at) < const Duration(minutes: 3);
       final lastOfRun =
           next == null ||
@@ -651,7 +650,7 @@ class _Welcome extends ConsumerWidget {
       key: const Key('irene-intro'),
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
       children: [
-        const Center(child: BreathingMoon(size: 104, active: true)),
+        const Center(child: BreathingMoon(size: 104, active: true, breaths: 3)),
         const SizedBox(height: 18),
         Text(
           title,

@@ -29,8 +29,7 @@ class IreneSpan {
   int get hashCode => Object.hash(text, bold, italic);
 
   @override
-  String toString() =>
-      '${bold ? 'B' : ''}${italic ? 'I' : ''}"$text"';
+  String toString() => '${bold ? 'B' : ''}${italic ? 'I' : ''}"$text"';
 }
 
 /// One paragraph, list item or quote.
@@ -164,9 +163,7 @@ List<IreneSpan> ireneSpans(String text) {
       i++; // code marks: keep the words, lose the ticks
       continue;
     }
-    if ((ch == '*' || ch == '_') &&
-        i + 1 < text.length &&
-        text[i + 1] == ch) {
+    if ((ch == '*' || ch == '_') && i + 1 < text.length && text[i + 1] == ch) {
       if (pairs.contains(i)) {
         push();
         bold = !bold;

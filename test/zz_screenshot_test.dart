@@ -93,12 +93,6 @@ SafetyRules _rules() => SafetyRules.fromJson(
       as Map<String, dynamic>,
 );
 
-List<CompanionEvent> _say(String text) => [
-  const RiskEvent(RiskLevel.none, null),
-  const ModelEvent('gemini'),
-  DeltaEvent(text),
-  const DoneEvent(RiskLevel.none),
-];
 
 final now = DateTime(2026, 12, 13, 20, 31);
 

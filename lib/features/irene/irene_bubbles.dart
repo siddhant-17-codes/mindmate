@@ -6,12 +6,19 @@ import '../../app/theme/mm_colors.dart';
 import '../../ui/irene_moon.dart';
 import 'irene_chat.dart';
 
-/// Irene's moon, breathing slowly while she is writing.
+/// Irene's moon, breathing slowly while she is writing. With [breaths], it
+/// breathes that many times when it appears, then rests.
 class BreathingMoon extends StatefulWidget {
-  const BreathingMoon({super.key, required this.size, this.active = false});
+  const BreathingMoon({
+    super.key,
+    required this.size,
+    this.active = false,
+    this.breaths,
+  });
 
   final double size;
   final bool active;
+  final int? breaths;
 
   @override
   State<BreathingMoon> createState() => _BreathingMoonState();
@@ -27,12 +34,25 @@ class _BreathingMoonState extends State<BreathingMoon>
   @override
   void initState() {
     super.initState();
-    if (widget.active) _t.repeat(reverse: true);
+    if (widget.breaths != null) {
+      _breathe(widget.breaths!);
+    } else if (widget.active) {
+      _t.repeat(reverse: true);
+    }
+  }
+
+  Future<void> _breathe(int times) async {
+    for (var i = 0; i < times && mounted; i++) {
+      await _t.forward(from: 0).orCancel.catchError((_) {});
+      if (!mounted) return;
+      await _t.reverse().orCancel.catchError((_) {});
+    }
   }
 
   @override
   void didUpdateWidget(BreathingMoon old) {
     super.didUpdateWidget(old);
+    if (widget.breaths != null) return;
     if (widget.active && !_t.isAnimating) {
       _t.repeat(reverse: true);
     } else if (!widget.active && _t.isAnimating) {

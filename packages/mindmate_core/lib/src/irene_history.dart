@@ -77,7 +77,8 @@ class IreneConversation {
 
   /// The first thing the person said, on one line, for the Past chats list.
   String get preview {
-    final first = entries.where((e) => e.isUser).firstOrNull ?? entries.firstOrNull;
+    final first =
+        entries.where((e) => e.isUser).firstOrNull ?? entries.firstOrNull;
     if (first == null) return '';
     final line = first.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     return line.length > 90 ? '${line.substring(0, 89).trimRight()}…' : line;
@@ -94,7 +95,9 @@ class IreneConversation {
 
   static IreneConversation? fromJson(Object? raw) {
     if (raw is! Map) return null;
-    final id = raw['id'], started = raw['startedAt'], updated = raw['updatedAt'];
+    final id = raw['id'],
+        started = raw['startedAt'],
+        updated = raw['updatedAt'];
     if (id is! String || started is! int) return null;
     final list = raw['entries'];
     return IreneConversation(
@@ -102,7 +105,8 @@ class IreneConversation {
       startedAt: DateTime.fromMillisecondsSinceEpoch(started),
       updatedAt:
           updated is int ? DateTime.fromMillisecondsSinceEpoch(updated) : null,
-      topicTitle: raw['topicTitle'] is String ? raw['topicTitle'] as String : null,
+      topicTitle:
+          raw['topicTitle'] is String ? raw['topicTitle'] as String : null,
       topicText: raw['topicText'] is String ? raw['topicText'] as String : null,
       entries: [
         if (list is List)
@@ -133,8 +137,7 @@ class IreneArchive {
   IreneConversation? byId(String id) =>
       conversations.where((c) => c.id == id).firstOrNull;
 
-  IreneConversation? get current =>
-      currentId == null ? null : byId(currentId!);
+  IreneConversation? get current => currentId == null ? null : byId(currentId!);
 
   /// The conversation to show: [id] if given; otherwise the one about this
   /// page if [topicText] is given; otherwise the ongoing one. A new one is
@@ -151,9 +154,8 @@ class IreneArchive {
       if (found != null) return found;
     }
     if (topicText != null && topicText.trim().isNotEmpty) {
-      final same = conversations
-          .where((c) => c.topicText == topicText)
-          .firstOrNull;
+      final same =
+          conversations.where((c) => c.topicText == topicText).firstOrNull;
       return same ??
           IreneConversation(
             id: newId(),
@@ -242,7 +244,9 @@ List<IreneEntry> ireneContextEntries(
     for (final e in conversation.entries)
       if (!e.at.isBefore(since) && e.text.trim().isNotEmpty) e,
   ];
-  if (recent.length > maxTurns) recent = recent.sublist(recent.length - maxTurns);
+  if (recent.length > maxTurns) {
+    recent = recent.sublist(recent.length - maxTurns);
+  }
   while (recent.isNotEmpty && !recent.first.isUser) {
     recent = recent.sublist(1);
   }
@@ -291,13 +295,17 @@ const _months = [
 String ireneDayLabel(DateTime day, DateTime today) {
   final d = DateTime(day.year, day.month, day.day);
   final t = DateTime(today.year, today.month, today.day);
-  final back = DateTime.utc(t.year, t.month, t.day)
-      .difference(DateTime.utc(d.year, d.month, d.day))
-      .inDays;
+  final back =
+      DateTime.utc(
+        t.year,
+        t.month,
+        t.day,
+      ).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
   if (back == 0) return 'Today';
   if (back == 1) return 'Yesterday';
   if (back > 1 && back < 7) return _weekdays[d.weekday - 1];
-  final short = '${_weekdays[d.weekday - 1].substring(0, 3)}, ${d.day} '
+  final short =
+      '${_weekdays[d.weekday - 1].substring(0, 3)}, ${d.day} '
       '${_months[d.month - 1]}';
   return d.year == t.year ? short : '$short ${d.year}';
 }
