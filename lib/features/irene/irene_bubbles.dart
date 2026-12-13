@@ -3,6 +3,7 @@ import 'package:mindmate_core/mindmate_core.dart';
 
 import '../../app/theme/mm_colors.dart';
 import '../../ui/irene_moon.dart';
+import '../practices/practices_page.dart' show openMoment, openPractice;
 import 'irene_chat.dart';
 
 /// Irene's moon, breathing slowly while she is writing. With [breaths], it
@@ -269,6 +270,11 @@ class _IreneBubbleState extends State<IreneBubble> {
                 Flexible(child: bubble),
               ],
             ),
+          if (!user && m.done && m.suggestion != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 40, top: 8),
+              child: StepCard(id: m.suggestion!),
+            ),
           time,
         ],
       ),
@@ -464,4 +470,115 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
   }
 
   static double _pulse(double x) => x < 0.5 ? x * 2 : (1 - x) * 2;
+}
+
+/// The one small step Irene offered, from the app itself. One tap starts it.
+class StepCard extends StatelessWidget {
+  const StepCard({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final moment = momentById(id);
+    final practice = moment == null ? practiceById(id) : null;
+    if (moment == null && practice == null) return const SizedBox.shrink();
+    final title = moment?.title ?? practice!.name;
+    final length = moment?.durationLabel ?? practice!.durationLabel;
+    final icon = switch (practice?.kind) {
+      PracticeKind.breathing => Icons.air_rounded,
+      PracticeKind.yoga || PracticeKind.flow => Icons.self_improvement_rounded,
+      PracticeKind.quiet => Icons.spa_outlined,
+      PracticeKind.journal => Icons.edit_note_rounded,
+      null => Icons.nights_stay_outlined,
+    };
+    final width = MediaQuery.sizeOf(context).width;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width * 0.78),
+      child: Material(
+        color: c.surface2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: c.accent.withValues(alpha: 0.45)),
+        ),
+        child: InkWell(
+          key: const Key('irene-step'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            if (moment != null) {
+              openMoment(context, moment);
+            } else {
+              openPractice(context, practice!);
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: c.accent.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 20, color: c.moonLit),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'A small step · $length',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                          color: c.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: c.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.button,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'Start',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: c.onButton,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -16,6 +16,7 @@ class IreneEntry {
     required this.at,
     this.risk = RiskLevel.none,
     this.deleted = false,
+    this.suggest,
   });
 
   final String id;
@@ -27,6 +28,9 @@ class IreneEntry {
   /// The person deleted this message. Only a marker is kept, so the
   /// conversation keeps its order; the words are gone.
   final bool deleted;
+
+  /// The step Irene offered with this reply (a moment or practice id).
+  final String? suggest;
 
   bool get isUser => role == 'user';
 
@@ -41,6 +45,7 @@ class IreneEntry {
     'at': at.millisecondsSinceEpoch,
     'risk': risk.name,
     if (deleted) 'deleted': true,
+    if (suggest != null) 'suggest': suggest,
   };
 
   static IreneEntry? fromJson(Object? raw) {
@@ -59,6 +64,7 @@ class IreneEntry {
         orElse: () => RiskLevel.none,
       ),
       deleted: raw['deleted'] == true,
+      suggest: raw['suggest'] is String ? raw['suggest'] as String : null,
     );
   }
 }
@@ -295,6 +301,12 @@ List<IreneEntry> ireneContextEntries(
   }
   return recent;
 }
+
+/// The steps already offered in [conversation], so none is offered twice.
+List<String> ireneShownSuggestions(IreneConversation conversation) => [
+  for (final e in conversation.entries)
+    if (e.suggest != null && !e.deleted) e.suggest!,
+];
 
 /// Whole hours since the last message when the person comes back after
 /// [gap] or more; null otherwise or when there is nothing before.

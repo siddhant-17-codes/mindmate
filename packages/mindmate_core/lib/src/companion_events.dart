@@ -131,6 +131,9 @@ sealed class CompanionEvent {
           },
           totalMs: j['total'] is num ? (j['total'] as num).round() : 0,
         );
+      case 'suggest':
+        final id = json()['id'];
+        return id is String && id.isNotEmpty ? SuggestEvent(id) : null;
       case 'done':
         return DoneEvent(_level(json()['level']));
     }
@@ -167,6 +170,13 @@ class DeltaEvent extends CompanionEvent {
 class RetractEvent extends CompanionEvent {
   const RetractEvent(this.text);
   final String text;
+}
+
+/// One small step from the app that Irene offers with this reply: the id
+/// of a moment or practice. The server only sends ids it offered the model.
+class SuggestEvent extends CompanionEvent {
+  const SuggestEvent(this.id);
+  final String id;
 }
 
 /// The reply could not be produced. [code] is stable; [message] is for users.

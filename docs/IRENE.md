@@ -100,23 +100,26 @@ Built on the phone (`ireneContextSummary` in the core package) from the last 14 
 
 ## Grounded suggestions (retrieval)
 
-The practice library and today's steps are the knowledge base (about 40 items). Each has a short description and tags.
+The knowledge base is `shared/irene/suggestions.json`: 17 things that exist in the app (the 8 Moments and 9 practices), each with a one-line description and keywords in English, Hinglish and Hindi. A Dart test checks that every id is a real Moment or practice, so the catalogue cannot point at something the app cannot open.
 
-1. The Worker embeds the catalogue once (multilingual embedding model on Workers AI) and keeps the vectors with the code; no vector database at this size.
-2. For a message, it ranks the catalogue by cosine similarity (keyword fallback if embeddings are down) and gives the model the top few.
-3. The model replies and may return one structured suggestion `{kind, id}` or none.
-4. The server checks the id against the real catalogue; an unknown id is dropped, so Irene cannot invent a practice.
-5. The app shows the suggestion as a card under the reply; one tap opens it.
+1. **Retrieve.** The Worker scores the catalogue against the person's latest message (the one before counts at half weight). A phrase match ("can't sleep") counts more than a single word ("low"). The top three above the bar become the only choices (`backend/src/companion/suggest.ts`).
+2. **Ask.** Those three, and only those, are added to the prompt. If one genuinely helps and the person seems open to doing something, the model mentions it in a sentence and ends with `<<step:id>>`.
+3. **Cut.** The marker is removed from the stream as it arrives, even when it is split across chunks, so the person never sees it.
+4. **Check.** The id must be one of the three it was offered. An invented or unoffered id is dropped and logged.
+5. **Show.** The app gets a `suggest` event and shows one card under the reply ("A small step · 6 min", the title, Start). One tap opens the Moment or practice. The card is kept with the chat, and an id the app cannot open is ignored.
 
-Rules: no suggestion in the first reply, none in a crisis, at most one per reply, not the same one twice in a conversation.
+Rules, enforced on the server: none in the first reply (listen first), none in a crisis, at most one per reply, and none already offered in this conversation (the app sends `context.shown`). In steady mode, with no model to judge the moment, a card comes only on a clear match.
+
+**Why keywords and not embeddings yet:** at 17 items, keyword retrieval is fast, free, explainable and testable in CI. The held-out evals below show it is precise but misses unfamiliar phrasing. In a wellbeing app a wrong suggestion is worse than none, so precision came first. Multilingual embeddings (bge-m3 on Workers AI) are the next step to raise recall.
 
 ## Evals
 
-Separate from steady mode: evals are tests of Irene's behaviour.
+Run in CI on every pull request (`backend/test/evals.test.ts`, data in `backend/evals/`).
 
-- About 40 scripted conversations (`backend/evals/`) with expected behaviour: crisis caught and never sent to a model, no diagnosis words, replies in the person's language, at most one question, suggestion valid or absent, steady mode always answers.
-- They run in CI against fakes on every pull request.
-- A manual live run scores real Gemini and the Workers AI model; the latest scores go in this file.
+- **Retrieval, 42 labelled messages** in English, Hinglish and Hindi, including six where nothing should be offered ("hi", "write code for a todo app", "I got selected!"). These were written with the keywords, so they guard against regressions: top-1 36/36, nothing offered when nothing fits 6/6.
+- **Held-out, 12 phrasings** written afterwards and never tuned against ("my brain won't shut up tonight"): top-1 4/12, **wrong card 0/12**, no card 8/12. CI fails if wrong cards go above 20%.
+- **17 scripted conversations** against a fake model: no card in a first reply even if the model adds one; a card after listening; the marker cut at any split; unoffered and invented ids dropped; no repeats; crisis gets the script and no card; Hindi and Hinglish; a real `<` kept; only the first marker counts; steady mode's rules.
+- Every catalogue item is reached by at least one case.
 
 ## Privacy
 
@@ -133,4 +136,4 @@ Memory across conversations (a summary carried between chats needs its own conse
 
 - **PR 15:** chat in the Moonrise design (Riverpod, no GetX), the responder ladder with budgets and circuit breaker, steady mode on Worker and phone, context pack, "Talk to Irene about this page", chat history (ongoing chat, Start fresh, Past chats, delete), clean replies.
 - **PR 16:** grounded suggestion cards with retrieval, and the eval harness in CI.
-- **PR 17:** GetX removal and clean-up. **PR 18:** release.
+- **PR 17:** GetX removal and clean-up. **PR 18:** refinements and optimizations. **PR 19:** release.

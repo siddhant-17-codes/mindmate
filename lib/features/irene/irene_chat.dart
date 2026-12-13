@@ -33,6 +33,9 @@ class IreneMessage {
 
   /// The person deleted it; only a marker is shown.
   bool deleted;
+
+  /// A step from the app offered with this reply (moment or practice id).
+  String? suggestion;
   RiskLevel risk = RiskLevel.none;
 
   /// Which rung answered (a model name, `steady`, or `safety-script`).
@@ -73,7 +76,9 @@ class IreneChat extends ChangeNotifier {
           at: e.at,
           text: e.text,
           deleted: e.deleted,
-        )..risk = e.risk,
+        )
+          ..risk = e.risk
+          ..suggestion = e.suggest,
       );
       // A crisis in the last day keeps the helpline pinned when the
       // conversation is opened again.
@@ -249,6 +254,7 @@ class IreneChat extends ChangeNotifier {
                   ? null
                   : {'title': topic!.title, 'text': topic!.text},
           returningHours: returning,
+          shown: ireneShownSuggestions(conversation),
         )
         .listen(
           (event) {
@@ -280,6 +286,7 @@ class IreneChat extends ChangeNotifier {
 
     // No answer from the server, or it broke off: answer here instead.
     if (failed || reply.text.trim().isEmpty) {
+      reply.suggestion = null;
       reply.text = await _steady(turns, local);
       reply.model = 'steady-phone';
     }
@@ -293,6 +300,7 @@ class IreneChat extends ChangeNotifier {
         text: reply.text,
         at: reply.at,
         risk: reply.risk,
+        suggest: reply.suggestion,
       ),
     );
     _changed();
@@ -322,6 +330,10 @@ class IreneChat extends ChangeNotifier {
         reply.text += piece;
       case RetractEvent(text: final replacement):
         reply.text = replacement;
+        reply.suggestion = null;
+      case SuggestEvent(:final id):
+        // Only a step this version of the app can open.
+        if (ireneStepExists(id) && !crisis) reply.suggestion = id;
       case FailureEvent():
         break; // answered from the phone once the stream ends
       case TimingEvent():
@@ -344,3 +356,7 @@ class IreneChat extends ChangeNotifier {
       ChatTurn(e.role, e.text),
   ];
 }
+
+/// Whether [id] is a moment or practice this app can open.
+bool ireneStepExists(String id) =>
+    momentById(id) != null || practiceById(id) != null;

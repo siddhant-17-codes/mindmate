@@ -27,6 +27,7 @@ class FakeApi extends CompanionApi {
   final summaries = <String?>[];
   final pages = <Map<String, String>?>[];
   final returning = <int?>[];
+  final shown = <List<String>>[];
 
   @override
   Stream<CompanionEvent> chat(
@@ -34,8 +35,10 @@ class FakeApi extends CompanionApi {
     String? summary,
     Map<String, String>? page,
     int? returningHours,
+    List<String> shown = const [],
   }) {
     sent.add(List.of(turns));
+    this.shown.add(List.of(shown));
     summaries.add(summary);
     pages.add(page);
     returning.add(returningHours);
@@ -330,13 +333,14 @@ void main() {
       IreneTopic? topic,
       List<Checkin> checkins = const [],
       Widget? child,
+      FakeApi? api,
     }) async {
       final settings = _Settings();
-      final api = FakeApi([...scripts]);
+      api ??= FakeApi([...scripts]);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            companionApiProvider.overrideWithValue(() => api),
+            companionApiProvider.overrideWithValue(() => api!),
             ireneUidProvider.overrideWith((_) => Stream.value('tester')),
             ireneHistoryStoreProvider.overrideWithValue((_) => store),
             ireneClockProvider.overrideWithValue(() => fixedNow),
@@ -543,6 +547,44 @@ void main() {
       expect(find.textContaining('where the light enters you.'), findsOneWidget);
       expect(find.text('\u2014 Rumi'), findsOneWidget);
       expect(find.textContaining('> '), findsNothing);
+    });
+
+    testWidgets('a suggested step shows as a card, and is remembered', (
+      tester,
+    ) async {
+      const step = [
+        RiskEvent(RiskLevel.none, null),
+        ModelEvent('gemini-3.5-flash-lite'),
+        DeltaEvent('A slow wind-down might help.'),
+        SuggestEvent('cant_sleep'),
+        DoneEvent(RiskLevel.none),
+      ];
+      const unknown = [
+        RiskEvent(RiskLevel.none, null),
+        ModelEvent('gemini-3.5-flash-lite'),
+        DeltaEvent('Okay.'),
+        SuggestEvent('not_in_this_app'),
+        DoneEvent(RiskLevel.none),
+      ];
+      final api = FakeApi([ok, step, unknown]);
+      await pump(tester, api: api);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('irene-step')), findsNothing);
+      await tester.enterText(find.byKey(const Key('irene-input')), 'I cannot sleep');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('irene-send')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('irene-step')), findsOneWidget);
+      expect(find.text("Can't sleep"), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('irene-input')), 'thanks');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('irene-send')));
+      await tester.pumpAndSettle();
+      // The app tells the server what was already offered, and ignores an
+      // id it cannot open.
+      expect(api.shown.last, ['cant_sleep']);
+      expect(find.byKey(const Key('irene-step')), findsOneWidget);
     });
 
     testWidgets('a chat about a page names the page', (tester) async {

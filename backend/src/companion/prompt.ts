@@ -31,6 +31,8 @@ export interface ChatContext {
   page?: { title: string; text: string };
   /** Whole hours since the person last wrote in this conversation, when they come back after a gap. */
   returningHours?: number;
+  /** Suggestion ids already shown in this conversation, so none repeats. */
+  shown?: string[];
 }
 
 export function contextBlock(ctx?: ChatContext): string {

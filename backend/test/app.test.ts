@@ -284,3 +284,48 @@ describe('how Irene is told to write', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('suggestion marker filter', () => {
+  test('cuts the marker at any split, and keeps ordinary angle brackets', async () => {
+    const { MarkerFilter } = await import('../src/companion/suggest');
+    const wire = 'Try this one.\n<<step:cant_sleep>>';
+    for (let cut = 1; cut < wire.length; cut++) {
+      const f = new MarkerFilter();
+      const out = f.push(wire.slice(0, cut)) + f.push(wire.slice(cut)) + f.end();
+      expect(out.trimEnd(), `cut at ${cut}`).toBe('Try this one.');
+      expect(f.id).toBe('cant_sleep');
+    }
+    const g = new MarkerFilter();
+    expect(g.push('a < b and c <') + g.push('< d') + g.end()).toBe('a < b and c << d');
+  });
+
+  test('the model is told the choices only once a card may be offered', async () => {
+    const seen: string[] = [];
+    const model: CompanionModel = {
+      async *stream(system) {
+        seen.push(system);
+        yield { model: 'fake-model', delta: 'ok' };
+      },
+    };
+    const { app } = makeApp({ tiers: [tier(model)] });
+    await readEvents(await app.fetch(post('/v1/chat', chat("I can't sleep"))));
+    await readEvents(
+      await app.fetch(
+        post('/v1/chat', {
+          messages: [
+            { role: 'user', text: 'hi' },
+            { role: 'assistant', text: 'Hello.' },
+            { role: 'user', text: "I can't sleep" },
+          ],
+        }),
+      ),
+    );
+    expect(seen[0]).not.toContain('<<step:');
+    expect(seen[1]).toContain('cant_sleep');
+  });
+
+  test('context.shown must be a short list of ids', async () => {
+    const res = await makeApp().app.fetch(post('/v1/chat', { messages: [{ role: 'user', text: 'hi' }], context: { shown: 'x' } }));
+    expect(res.status).toBe(400);
+  });
+});

@@ -11,6 +11,15 @@ List<CompanionEvent> parseAll(List<String> chunks) {
 }
 
 void main() {
+  test('a suggest frame carries the step id; an empty one is ignored', () {
+    final events = parseAll([
+      'event: suggest\ndata: {"id":"cant_sleep","kind":"moment"}\n\n',
+      'event: suggest\ndata: {}\n\n',
+    ]);
+    expect(events, hasLength(1));
+    expect((events.single as SuggestEvent).id, 'cant_sleep');
+  });
+
   group('SseParser', () {
     test('parses a frame split across chunks at any point', () {
       const wire =
