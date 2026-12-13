@@ -16,7 +16,8 @@ String? ireneContextSummary(List<Checkin> checkins, DateTime today) {
   final before = checkins.where((c) => lastWeek.contains(c.day)).toList();
   if (now.isEmpty) return null;
 
-  double avg(Iterable<num> xs) => xs.reduce((a, b) => a + b) / xs.length;
+  double avg(Iterable<num> xs) =>
+      xs.fold<double>(0, (a, b) => a + b) / xs.length;
   final mood = avg(now.map((c) => c.mood));
   final parts = <String>[
     '${now.length} check-in${now.length == 1 ? '' : 's'} in the last 7 days.',
