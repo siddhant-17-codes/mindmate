@@ -22,6 +22,7 @@ class IreneMessage {
     required this.at,
     this.text = '',
     this.done = true,
+    this.deleted = false,
   });
 
   final String id;
@@ -29,6 +30,9 @@ class IreneMessage {
   final DateTime at;
   String text;
   bool done;
+
+  /// The person deleted it; only a marker is shown.
+  bool deleted;
   RiskLevel risk = RiskLevel.none;
 
   /// Which rung answered (a model name, `steady`, or `safety-script`).
@@ -63,8 +67,13 @@ class IreneChat extends ChangeNotifier {
     final now = history.now();
     for (final e in conversation.entries) {
       messages.add(
-        IreneMessage(id: e.id, role: e.role, at: e.at, text: e.text)
-          ..risk = e.risk,
+        IreneMessage(
+          id: e.id,
+          role: e.role,
+          at: e.at,
+          text: e.text,
+          deleted: e.deleted,
+        )..risk = e.risk,
       );
       // A crisis in the last day keeps the helpline pinned when the
       // conversation is opened again.
@@ -173,11 +182,17 @@ class IreneChat extends ChangeNotifier {
   /// Whether a message can be deleted or edited right now.
   bool get canChange => !busy;
 
-  /// Deletes one message, here and in the account. Irene no longer sees it.
+  /// Deletes one message, here and in the account. Irene no longer sees it;
+  /// a marker stays where it was so the conversation keeps its order.
   void deleteMessage(String id) {
     if (busy) return;
-    messages.removeWhere((m) => m.id == id);
-    history.removeMessages(conversation, [id]);
+    final at = messages.indexWhere((m) => m.id == id);
+    if (at < 0) return;
+    messages[at]
+      ..text = ''
+      ..deleted = true
+      ..risk = RiskLevel.none;
+    history.deleteMessages(conversation, [id]);
     _pinHelpline();
     _changed();
   }

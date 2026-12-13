@@ -15,6 +15,7 @@ class IreneEntry {
     required this.text,
     required this.at,
     this.risk = RiskLevel.none,
+    this.deleted = false,
   });
 
   final String id;
@@ -23,7 +24,15 @@ class IreneEntry {
   final DateTime at;
   final RiskLevel risk;
 
+  /// The person deleted this message. Only a marker is kept, so the
+  /// conversation keeps its order; the words are gone.
+  final bool deleted;
+
   bool get isUser => role == 'user';
+
+  /// This message with its words removed.
+  IreneEntry tombstone() =>
+      IreneEntry(id: id, role: role, text: '', at: at, deleted: true);
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -31,6 +40,7 @@ class IreneEntry {
     'text': text,
     'at': at.millisecondsSinceEpoch,
     'risk': risk.name,
+    if (deleted) 'deleted': true,
   };
 
   static IreneEntry? fromJson(Object? raw) {
@@ -48,6 +58,7 @@ class IreneEntry {
         (r) => r.name == raw['risk'],
         orElse: () => RiskLevel.none,
       ),
+      deleted: raw['deleted'] == true,
     );
   }
 }
@@ -73,12 +84,13 @@ class IreneConversation {
   final List<IreneEntry> entries;
 
   bool get hasTopic => topicText != null && topicText!.trim().isNotEmpty;
-  bool get isEmpty => entries.isEmpty;
+  /// No message with words in it.
+  bool get isEmpty => entries.every((e) => e.deleted);
 
   /// The first thing the person said, on one line, for the Past chats list.
   String get preview {
-    final first =
-        entries.where((e) => e.isUser).firstOrNull ?? entries.firstOrNull;
+    final kept = entries.where((e) => !e.deleted);
+    final first = kept.where((e) => e.isUser).firstOrNull ?? kept.firstOrNull;
     if (first == null) return '';
     final line = first.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     return line.length > 90 ? '${line.substring(0, 89).trimRight()}…' : line;
@@ -200,6 +212,21 @@ class IreneArchive {
     conversation.entries.removeWhere((e) => ids.contains(e.id));
     if (conversation.entries.isNotEmpty) {
       conversation.updatedAt = conversation.entries.last.at;
+    }
+    return gone;
+  }
+
+  /// Deletes the words of these messages but keeps a marker in their place,
+  /// so what was said before and after still reads in order. Returns the
+  /// ids that were deleted.
+  List<String> markDeleted(IreneConversation conversation, Set<String> ids) {
+    final gone = <String>[];
+    for (var i = 0; i < conversation.entries.length; i++) {
+      final e = conversation.entries[i];
+      if (ids.contains(e.id) && !e.deleted) {
+        conversation.entries[i] = e.tombstone();
+        gone.add(e.id);
+      }
     }
     return gone;
   }

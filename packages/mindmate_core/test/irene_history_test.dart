@@ -206,6 +206,43 @@ void main() {
       expect(archive.past(), isEmpty);
     });
 
+    test('a deleted message leaves a marker and no words', () {
+      final archive = IreneArchive();
+      final now = DateTime(2026, 12, 13, 20);
+      final chat = archive.open(now: now, newId: () => 'c1');
+      for (var i = 0; i < 3; i++) {
+        archive.record(
+          chat,
+          IreneEntry(
+            id: 'm$i',
+            role: i.isEven ? 'user' : 'assistant',
+            text: 'message $i',
+            at: now.add(Duration(minutes: i)),
+          ),
+        );
+      }
+      expect(archive.markDeleted(chat, {'m0', 'zzz'}), ['m0']);
+      expect(archive.markDeleted(chat, {'m0'}), isEmpty);
+      expect(chat.entries.map((e) => e.id), ['m0', 'm1', 'm2']);
+      expect(chat.entries.first.deleted, isTrue);
+      expect(chat.entries.first.text, '');
+      expect(chat.preview, 'message 2');
+      // Irene is shown neither the marker nor anything before the next
+      // thing the person said.
+      expect(
+        ireneContextEntries(chat, now.add(const Duration(minutes: 5))).map(
+          (e) => e.id,
+        ),
+        ['m2'],
+      );
+      // It survives being saved and read back.
+      final back = IreneArchive.fromJson(archive.toJson());
+      expect(back.byId('c1')!.entries.first.deleted, isTrue);
+      archive.markDeleted(chat, {'m1', 'm2'});
+      expect(chat.isEmpty, isTrue);
+      expect(archive.past(), isEmpty);
+    });
+
     test('day dividers carry the date', () {
       final today = DateTime(2026, 12, 13);
       expect(

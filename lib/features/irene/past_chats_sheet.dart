@@ -150,7 +150,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     final page = conversation.topicTitle;
-    final count = conversation.entries.length;
+    final count = conversation.entries.where((e) => !e.deleted).length;
     final when = ireneWhen(conversation.updatedAt, today);
     return InkWell(
       borderRadius: BorderRadius.circular(16),

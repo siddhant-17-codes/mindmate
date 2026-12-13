@@ -487,7 +487,13 @@ void main() {
       await tester.tap(find.byKey(const Key('irene-confirm-delete')));
       await tester.pumpAndSettle();
       expect(find.text('I had a rough day'), findsNothing);
+      expect(find.text('You deleted this message'), findsOneWidget);
       expect(find.text('I hear you.'), findsOneWidget);
+      // The marker keeps its place: before Irene's reply, not after it.
+      expect(
+        tester.getTopLeft(find.byKey(const Key('irene-deleted'))).dy,
+        lessThan(tester.getTopLeft(find.text('I hear you.')).dy),
+      );
     });
 
     testWidgets('editing a message replaces it and what followed', (

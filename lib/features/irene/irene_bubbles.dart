@@ -159,6 +159,39 @@ class _IreneBubbleState extends State<IreneBubble> {
     const r = Radius.circular(20);
     const tail = Radius.circular(6);
 
+    if (m.deleted) {
+      // Only a marker is left, so the conversation keeps its order.
+      return Padding(
+        padding: EdgeInsets.only(top: widget.tight ? 3 : 12, left: user ? 0 : 40),
+        child: Align(
+          alignment: user ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            key: const Key('irene-deleted'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: c.line),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.block_rounded, size: 14, color: c.faint),
+                const SizedBox(width: 6),
+                Text(
+                  'You deleted this message',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontStyle: FontStyle.italic,
+                    color: c.faint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final bubble = GestureDetector(
       onTap: () => setState(() => _showTime = !_showTime),
       onLongPress: waiting ? null : () => widget.onActions(m),

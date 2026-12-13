@@ -308,7 +308,17 @@ class IreneHistory extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Deletes single messages, on the phone and in the account.
+  /// Deletes the words of single messages, on the phone and in the account.
+  /// A marker stays on screen where each one was.
+  void deleteMessages(IreneConversation conversation, Iterable<String> ids) {
+    final gone = archive.markDeleted(conversation, ids.toSet());
+    if (gone.isEmpty) return;
+    _persist();
+    store.forgetMessages(conversation.id, gone);
+    notifyListeners();
+  }
+
+  /// Takes messages out altogether (used when a message is edited).
   void removeMessages(IreneConversation conversation, Iterable<String> ids) {
     final gone = archive.removeEntries(conversation, ids.toSet());
     if (gone.isEmpty) return;

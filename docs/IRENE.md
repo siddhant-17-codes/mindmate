@@ -87,7 +87,7 @@ Models are told to write plain chat text (no markdown, never an invented quote).
 
 **Quotes** are set apart from Irene's own voice: a tinted card with an accent bar, an opening mark, italics, the original line breaks (so a shayari keeps its lines), and the author on the right. A paragraph that is one long sentence in quotation marks followed by `— Name` is treated the same way. A plain dash inside a quote line is never read as a credit.
 
-**Messages** (long press): Copy gives clean text; *Edit and resend* puts your message back in the box, and sending replaces it and Irene's replies after it; *Delete message* removes one message from the phone and from the account, and Irene no longer sees it. Pasted text is tidied (no trailing spaces, at most one blank line in a row), and the box shows a counter near the 2,000-character limit.
+**Messages** (long press): Copy gives clean text; *Edit and resend* puts your message back in the box, and sending replaces it and Irene's replies after it; *Delete message* removes the words of one message from the phone and from the account, and Irene no longer sees it. A small marker, "You deleted this message", stays where it was so the conversation keeps its order and Irene's next reply does not seem to pile onto the one before it. Pasted text is tidied (no trailing spaces, at most one blank line in a row), and the box shows a counter near the 2,000-character limit.
 
 Language: the prompt asks for the language and script of the person's latest message, and forbids adding Hindi or Hinglish words to an English message.
 
