@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
@@ -16,10 +17,17 @@ import 'pose_image.dart';
 import 'practice_widgets.dart';
 import 'session_widgets.dart';
 
-/// The person's journal for writing steps; null when signed out.
-final journalBookProvider = Provider<JournalBook?>(
-  (ref) => journalForCurrentUser(),
+/// The id of the signed-in account, as it changes. Null when signed out.
+final authUidProvider = StreamProvider<String?>(
+  (ref) => FirebaseAuth.instance.authStateChanges().map((user) => user?.uid),
 );
+
+/// The signed-in person's journal; null when signed out. It follows the
+/// account: another sign-in gets its own journal, never the previous one.
+final journalBookProvider = Provider<JournalBook?>((ref) {
+  final uid = ref.watch(authUidProvider.select((v) => v.valueOrNull));
+  return journalForUid(uid ?? FirebaseAuth.instance.currentUser?.uid);
+});
 
 /// A moment ("Can't sleep"): a short intro with one Begin button, then one
 /// continuous session through its steps with music underneath. "Panic

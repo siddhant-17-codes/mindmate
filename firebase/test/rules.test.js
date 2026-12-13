@@ -207,6 +207,41 @@ describe('journal', () => {
     );
   });
 
+  const page = (over = {}) =>
+    entry({
+      title: 'For Maa',
+      kind: 'poem',
+      font: 'poem',
+      size: 2,
+      align: 'center',
+      paper: 'moon',
+      spacing: 2,
+      pinned: true,
+      updatedAt: Timestamp.fromMillis(1796900000000),
+      ...over,
+    });
+
+  test('a page with a title, purpose and look can be saved and edited', async () => {
+    const ref = doc(alice(), 'users/alice/journal/j1');
+    await assertSucceeds(setDoc(ref, page()));
+    await assertSucceeds(setDoc(ref, page({ pinned: false, text: 'Edited.' })));
+  });
+
+  test('the look must be one the app can show', async () => {
+    const ref = doc(alice(), 'users/alice/journal/j1');
+    await assertFails(setDoc(ref, page({ align: 'right' })));
+    await assertFails(setDoc(ref, page({ size: 4 })));
+    await assertFails(setDoc(ref, page({ size: 'big' })));
+    await assertFails(setDoc(ref, page({ spacing: 3 })));
+    await assertFails(setDoc(ref, page({ pinned: 'yes' })));
+  });
+
+  test('a title is limited to 120 characters', async () => {
+    const ref = doc(alice(), 'users/alice/journal/j1');
+    await assertSucceeds(setDoc(ref, page({ title: 'a'.repeat(120) })));
+    await assertFails(setDoc(ref, page({ title: 'a'.repeat(121) })));
+  });
+
   test('text is limited to 10000 characters', async () => {
     await assertSucceeds(
       setDoc(

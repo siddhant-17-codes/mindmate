@@ -12,6 +12,8 @@ export 'src/access_gate.dart';
 export 'src/local_data.dart';
 export 'src/daily_priority.dart';
 export 'src/journal.dart';
+export 'src/journal_sync.dart';
+export 'src/writing.dart';
 export 'src/planner.dart';
 export 'src/checkin.dart';
 export 'src/circle.dart';

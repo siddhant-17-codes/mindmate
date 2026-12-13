@@ -167,6 +167,21 @@ flutter:
       fonts:
         - asset: fonts/Fraunces-Regular.ttf
           weight: 400
+    # Fonts for "Write it down" (SIL Open Font License or Apache 2.0, see fonts/OFL-*.txt and fonts/Apache-*.txt).
+    - family: Caveat
+      fonts:
+        - asset: fonts/Caveat-Regular.ttf
+    - family: Kalam
+      fonts:
+        - asset: fonts/Kalam-Regular.ttf
+    - family: SpecialElite
+      fonts:
+        - asset: fonts/SpecialElite-Regular.ttf
+    - family: CormorantGaramond
+      fonts:
+        - asset: fonts/CormorantGaramond-MediumItalic.ttf
+          style: italic
+          weight: 500
     - family: JekoThin
       fonts:
         - asset: fonts/Jeko-Light.ttf

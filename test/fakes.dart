@@ -132,22 +132,71 @@ class FakeAudio implements AudioBackend {
 }
 
 class FakeJournal implements JournalStore {
+  FakeJournal([List<JournalEntry> start = const []]) : entries = [...start];
+
+  /// The text of each page saved.
   final added = <String>[];
 
-  @override
-  Future<List<JournalEntry>> load() async => const [];
+  /// Every page the store holds.
+  final List<JournalEntry> entries;
 
-  @override
-  Future<JournalEntry> add(String text, DateTime createdAt) async {
-    added.add(text);
-    return JournalEntry(id: 'j${added.length}', text: text, createdAt: createdAt);
+  /// When set, every call throws it (a refused or unreachable server).
+  Object? failWith;
+
+  void _check() {
+    final problem = failWith;
+    if (problem != null) throw problem;
   }
 
   @override
-  Future<void> restore(JournalEntry entry) async {}
+  Future<List<JournalEntry>> load() async {
+    _check();
+    return [...entries];
+  }
 
   @override
-  Future<void> remove(String id) async {}
+  Future<JournalEntry> add(
+    String text,
+    DateTime createdAt, {
+    String title = '',
+    String kind = 'free',
+    PageStyle style = const PageStyle(),
+    bool pinned = false,
+  }) async {
+    _check();
+    added.add(text);
+    final e = JournalEntry(
+      id: 'j${added.length}',
+      text: text,
+      createdAt: createdAt,
+      title: title,
+      kind: kind,
+      style: style,
+      pinned: pinned,
+    );
+    entries.add(e);
+    return e;
+  }
+
+  @override
+  Future<void> update(JournalEntry entry) async {
+    _check();
+    final i = entries.indexWhere((e) => e.id == entry.id);
+    if (i >= 0) {
+      entries[i] = entry;
+    } else {
+      entries.add(entry);
+    }
+  }
+
+  @override
+  Future<void> restore(JournalEntry entry) async => entries.add(entry);
+
+  @override
+  Future<void> remove(String id) async {
+    _check();
+    entries.removeWhere((e) => e.id == id);
+  }
 }
 
 /// Overrides for the stores the main screens read, plus a fixed clock.

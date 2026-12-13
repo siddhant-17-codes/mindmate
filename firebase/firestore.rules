@@ -151,8 +151,18 @@ service cloud.firestore {
       match /journal/{id} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
-          && onlyKeys(['text', 'day', 'createdAt', 'updatedAt'])
-          && shortText(data().text, 10000);
+          && onlyKeys(['text', 'day', 'createdAt', 'updatedAt', 'title',
+                       'kind', 'font', 'size', 'align', 'paper', 'spacing',
+                       'pinned'])
+          && shortText(data().text, 10000)
+          && optShortText('title', 120)
+          && optShortText('kind', 24)
+          && optShortText('font', 16)
+          && optShortText('paper', 16)
+          && (!('align' in data()) || data().align in ['left', 'center'])
+          && (!('size' in data()) || intIn(data().size, 0, 3))
+          && (!('spacing' in data()) || intIn(data().spacing, 0, 2))
+          && (!('pinned' in data()) || data().pinned is bool);
       }
 
       // The task list and today's priority: one small document.

@@ -19,15 +19,33 @@ class _MemoryStore implements JournalStore {
   }
 
   @override
-  Future<JournalEntry> add(String text, DateTime createdAt) async {
+  Future<JournalEntry> add(
+    String text,
+    DateTime createdAt, {
+    String title = '',
+    String kind = 'free',
+    PageStyle style = const PageStyle(),
+    bool pinned = false,
+  }) async {
     _check();
     final entry = JournalEntry(
       id: 'e${_next++}',
       text: text,
       createdAt: createdAt,
+      title: title,
+      kind: kind,
+      style: style,
+      pinned: pinned,
     );
     saved.add(entry);
     return entry;
+  }
+
+  @override
+  Future<void> update(JournalEntry entry) async {
+    _check();
+    final i = saved.indexWhere((e) => e.id == entry.id);
+    if (i >= 0) saved[i] = entry;
   }
 
   @override
@@ -168,5 +186,149 @@ void main() {
 
   test('journalDay uses the local date with two-digit parts', () {
     expect(journalDay(DateTime(2026, 3, 7, 23, 59)), '2026-03-07');
+  });
+
+  group('pages', () {
+    test('keeps the purpose, title and look of a new page', () async {
+      const style = PageStyle(font: 'poem', align: 'center', spacing: 2);
+      final result = await book.save(
+        'one line\nanother',
+        title: '  For Maa  ',
+        kind: 'poem',
+        style: style,
+      );
+
+      final e = result.entry!;
+      expect(e.title, 'For Maa');
+      expect(e.kind, 'poem');
+      expect(e.style, style);
+      expect(store.saved.single.kind, 'poem');
+    });
+
+    test('a long title is cut to the limit', () async {
+      final result = await book.save('x', title: 'a' * 500);
+
+      expect(result.entry!.title, hasLength(journalMaxTitle));
+    });
+
+    test('editing changes the words and marks the time', () async {
+      final e = (await book.save('first draft')).entry!;
+
+      final result = await book.update(e.id, text: ' second draft ');
+
+      expect(result.status, JournalSaveStatus.saved);
+      expect(book.entries.single.text, 'second draft');
+      expect(book.entries.single.createdAt, e.createdAt);
+      expect(book.entries.single.updatedAt, isNotNull);
+      expect(store.saved.single.text, 'second draft');
+    });
+
+    test('editing checks the new words for risk, and refuses empty', () async {
+      final e = (await book.save('fine')).entry!;
+
+      final risky = await book.update(e.id, text: 'I want to die');
+      final empty = await book.update(e.id, text: '  ');
+      final tooLong = await book.update(
+        e.id,
+        text: 'a' * (journalMaxChars + 1),
+      );
+
+      expect(risky.risk, RiskLevel.crisis);
+      expect(empty.status, JournalSaveStatus.empty);
+      expect(tooLong.status, JournalSaveStatus.tooLong);
+      expect(book.entries.single.text, 'I want to die');
+    });
+
+    test('a failed edit leaves the page as it was', () async {
+      final e = (await book.save('keep me')).entry!;
+      store.failing = true;
+
+      final result = await book.update(e.id, text: 'lost');
+
+      expect(result.status, JournalSaveStatus.failed);
+      expect(book.entries.single.text, 'keep me');
+    });
+
+    test('the look can change without touching the words', () async {
+      final e = (await book.save('words')).entry!;
+
+      await book.update(e.id, style: const PageStyle(paper: 'parchment'));
+
+      expect(book.entries.single.text, 'words');
+      expect(book.entries.single.style.paper, 'parchment');
+    });
+
+    test('pinned pages come first, then newest first', () async {
+      final a = (await book.save('a')).entry!;
+      await book.save('b');
+      await book.save('c');
+
+      expect(await book.setPinned(a.id, true), isTrue);
+
+      expect(book.find().map((e) => e.text), ['a', 'c', 'b']);
+      expect(await book.setPinned('nope', true), isFalse);
+    });
+
+    test('find matches words and titles, and filters by purpose', () async {
+      await book.save('Walked by the river', kind: 'free');
+      await book.save('Dear Maa', title: 'River song', kind: 'poem');
+      await book.save('Exam worries', kind: 'reframe');
+
+      expect(book.find(query: 'river'), hasLength(2));
+      expect(book.find(query: 'RIVER', kind: 'poem'), hasLength(1));
+      expect(book.find(kind: 'reframe').single.text, 'Exam worries');
+      expect(book.find(query: 'zzz'), isEmpty);
+    });
+
+    test('a page without a title is known by its first line', () {
+      final e = JournalEntry(
+        id: 'a',
+        text: '\n  First line here\nsecond',
+        createdAt: DateTime(2026),
+      );
+      expect(entryTitle(e), 'First line here');
+      expect(entryTitle(e.copyWith(title: 'Mine')), 'Mine');
+      expect(
+        entryTitle(JournalEntry(id: 'b', text: ' ', createdAt: DateTime(2026))),
+        'Untitled',
+      );
+    });
+  });
+
+  group('page style', () {
+    test('unknown stored values fall back to the default look', () {
+      final s = PageStyle.from(
+        font: 'comic',
+        size: 9,
+        align: 'right',
+        paper: 'neon',
+        spacing: -1,
+      );
+
+      expect(s, const PageStyle());
+    });
+
+    test('known values are kept', () {
+      final s = PageStyle.from(
+        font: 'hand',
+        size: 3,
+        align: 'center',
+        paper: 'day',
+        spacing: 2,
+      );
+
+      expect(s.font, 'hand');
+      expect(s.size, 3);
+      expect(s.align, 'center');
+      expect(s.paper, 'day');
+      expect(s.spacing, 2);
+    });
+
+    test('copyWith changes one thing and keeps the rest', () {
+      final s = const PageStyle(font: 'hand').copyWith(paper: 'moon');
+
+      expect(s.font, 'hand');
+      expect(s.paper, 'moon');
+    });
   });
 }
