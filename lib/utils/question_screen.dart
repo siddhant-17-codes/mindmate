@@ -3,9 +3,9 @@ import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/shadow_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class QuestionScreen extends StatelessWidget {
+class QuestionScreen extends ConsumerWidget {
   final String svgPath;
   final Widget child0;
   final Widget child1;
@@ -30,8 +30,9 @@ class QuestionScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     SizeConfig().init(context);
+    final survey = ref.watch(surveyControllerProvider);
     return Column(
       children: [
         SizedBox(height: SizeConfig.safeVertical! * 0.01),
@@ -46,25 +47,19 @@ class QuestionScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Obx(
-              () => ShadowBox(
-                ht: SizeConfig.safeVertical! * .18,
-                wd: SizeConfig.safeVertical! * .18,
-                isSelected: SurveyController.to.isCard0Selected,
-                onClicked: onTap0, // ✅ `onClicked` before `child`
-                child: Center(
-                  child: child0,
-                ), // ✅ Moved `child` to last position
-              ),
+            ShadowBox(
+              ht: SizeConfig.safeVertical! * .18,
+              wd: SizeConfig.safeVertical! * .18,
+              isSelected: survey.isSelected(0),
+              onClicked: onTap0,
+              child: Center(child: child0),
             ),
-            Obx(
-              () => ShadowBox(
-                ht: SizeConfig.safeVertical! * .18,
-                wd: SizeConfig.safeVertical! * .18,
-                isSelected: SurveyController.to.isCard1Selected,
-                onClicked: onTap1,
-                child: Center(child: child1),
-              ),
+            ShadowBox(
+              ht: SizeConfig.safeVertical! * .18,
+              wd: SizeConfig.safeVertical! * .18,
+              isSelected: survey.isSelected(1),
+              onClicked: onTap1,
+              child: Center(child: child1),
             ),
           ],
         ),
@@ -72,23 +67,19 @@ class QuestionScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Obx(
-              () => ShadowBox(
-                ht: SizeConfig.safeVertical! * .18,
-                wd: SizeConfig.safeVertical! * .18,
-                isSelected: SurveyController.to.isCard2Selected,
-                onClicked: onTap2,
-                child: Center(child: child2),
-              ),
+            ShadowBox(
+              ht: SizeConfig.safeVertical! * .18,
+              wd: SizeConfig.safeVertical! * .18,
+              isSelected: survey.isSelected(2),
+              onClicked: onTap2,
+              child: Center(child: child2),
             ),
-            Obx(
-              () => ShadowBox(
-                ht: SizeConfig.safeVertical! * .18,
-                wd: SizeConfig.safeVertical! * .18,
-                isSelected: SurveyController.to.isCard3Selected,
-                onClicked: onTap3,
-                child: Center(child: child3),
-              ),
+            ShadowBox(
+              ht: SizeConfig.safeVertical! * .18,
+              wd: SizeConfig.safeVertical! * .18,
+              isSelected: survey.isSelected(3),
+              onClicked: onTap3,
+              child: Center(child: child3),
             ),
           ],
         ),

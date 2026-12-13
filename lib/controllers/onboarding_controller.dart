@@ -1,38 +1,48 @@
 import 'package:mindmate/app/nav.dart';
 import 'dart:developer';
 
-import 'package:mindmate/controllers/task_controller.dart';
 import 'package:mindmate/services/firebase/firebase_functions.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'package:mindmate/utils/indicator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:mindmate/services/local_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-class OnboardingController extends GetxController {
-  static OnboardingController get to => Get.find();
+final onboardingControllerProvider =
+    ChangeNotifierProvider<OnboardingController>((ref) => OnboardingController());
+
+/// The two onboarding forms: personal details, or an anonymous name.
+class OnboardingController extends ChangeNotifier {
   final FirebaseAuth auth = FirebaseAuth.instance;
   final FirebaseFunctions _functions = FirebaseFunctions();
 
-  final _isChecked = false.obs;
-  get isChecked => _isChecked.value;
-  set isChecked(value) => _isChecked.value = value;
+  bool _isChecked = false;
+  bool get isChecked => _isChecked;
+  set isChecked(bool value) {
+    _isChecked = value;
+    notifyListeners();
+  }
 
   final TextEditingController dateInput = TextEditingController();
   final TextEditingController name = TextEditingController();
   final TextEditingController surname = TextEditingController();
   final TextEditingController getPhone = TextEditingController();
-  final TextEditingController priorityTask = TextEditingController();
   final TextEditingController anonymousName = TextEditingController();
 
-  final _phone = ''.obs;
-  get phone => _phone.value;
-  set phone(value) => _phone.value = value;
+  String _phone = '';
+  String get phone => _phone;
+  set phone(String value) {
+    _phone = value;
+    notifyListeners();
+  }
 
-  final _genderBool = false.obs;
-  get genderBool => _genderBool.value;
-  set genderBool(value) => _genderBool.value = value;
+  bool _genderBool = false;
+  bool get genderBool => _genderBool;
+  set genderBool(bool value) {
+    _genderBool = value;
+    notifyListeners();
+  }
 
   void handleCheckbox() {
     isChecked = !isChecked;
@@ -44,7 +54,7 @@ class OnboardingController extends GetxController {
         getPhone.text.isNotEmpty &&
         dateInput.text.isNotEmpty) {
       if (getPhone.text.length < 10) {
-        Get.snackbar("Error", "Phone number should be of 10 digits");
+        snack("Error", "Phone number should be of 10 digits");
       } else {
         Indicator.showLoading();
         String gender =
@@ -67,21 +77,7 @@ class OnboardingController extends GetxController {
             });
       }
     } else {
-      Get.snackbar("Error", "All Fields are required");
-    }
-  }
-
-  void onSubmitPriorityTask() {
-    if (priorityTask.text.isNotEmpty) {
-      TaskListController.to.setPriority(priorityTask.text);
-      markVisitedNow();
-      Nav.clearTo('/home-page', extra: auth.currentUser);
-      priorityTask.clear();
-    } else {
-      Get.snackbar(
-        "Can't Submit!",
-        "Please set your priority task for the day!",
-      );
+      snack("Error", "All Fields are required");
     }
   }
 
@@ -91,11 +87,11 @@ class OnboardingController extends GetxController {
       _functions.storeAnonymousName(anonymousName.text).then((value) {
         anonymousName.clear();
         FocusManager.instance.primaryFocus?.unfocus();
-        Get.back(); // Close the loading indicator if it's using a dialog
+        Indicator.closeLoading();
         Nav.clearTo('/survey'); // Navigate to the Survey Page
       });
     } else {
-      Get.snackbar("Can't continue!", "Please select a name for yourself");
+      snack("Can't continue!", "Please select a name for yourself");
     }
   }
 

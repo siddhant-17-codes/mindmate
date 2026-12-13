@@ -5,13 +5,14 @@ import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/shadow_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class OnBoarding extends GetView<OnboardingController> {
+class OnBoarding extends ConsumerWidget {
   const OnBoarding({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(onboardingControllerProvider);
     SizeConfig().init(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,

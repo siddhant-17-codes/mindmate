@@ -4,15 +4,16 @@ import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/rounded_button.dart';
 import 'package:mindmate/utils/textbox.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:sliding_switch/sliding_switch.dart';
 
-class PersonalDetails extends GetView<OnboardingController> {
+class PersonalDetails extends ConsumerWidget {
   const PersonalDetails({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(onboardingControllerProvider);
     SizeConfig().init(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -172,8 +173,7 @@ class PersonalDetails extends GetView<OnboardingController> {
                       ),
                     ),
                     SizedBox(height: SizeConfig.safeVertical! * 0.005),
-                    Obx(
-                      () => Visibility(
+                    Builder(builder: (_) => Visibility(
                         visible: !controller.isChecked,
                         child: SlidingSwitch(
                           value: controller.genderBool,
@@ -199,8 +199,7 @@ class PersonalDetails extends GetView<OnboardingController> {
                     SizedBox(height: SizeConfig.safeVertical! * 0.005),
                     Row(
                       children: [
-                        Obx(
-                          () => Checkbox(
+                        Builder(builder: (_) => Checkbox(
                             value: controller.isChecked,
                             fillColor: WidgetStateProperty.all(
                               CustomColors.appGreen,

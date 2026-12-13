@@ -1,6 +1,6 @@
 import 'package:mindmate/app/nav.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:mindmate/ui/notify.dart';
 
 class SurveyOptionsScreen extends StatefulWidget {
   const SurveyOptionsScreen({super.key, this.showThankYou = false});
@@ -20,14 +20,7 @@ class _SurveyOptionsScreenState extends State<SurveyOptionsScreen> {
     if (widget.showThankYou) {
       // Delay to ensure context is ready
       Future.delayed(Duration.zero, () {
-        Get.snackbar(
-          'Assessment Completed',
-          'Thank you for giving the assessment!',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color.fromARGB(255, 244, 247, 244),
-          colorText: Colors.black,
-          duration: Duration(seconds: 3),
-        );
+        snack('Assessment Completed', 'Thank you for giving the assessment!');
       });
     }
   }

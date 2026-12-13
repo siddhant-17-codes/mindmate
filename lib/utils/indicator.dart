@@ -1,28 +1,24 @@
 import 'package:mindmate/services/custom_colors.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class Indicator {
+  static bool _open = false;
+
   static void showLoading() {
-    if (!Get.isDialogOpen!) {
-      Get.dialog(
-        Center(child: CircularProgressIndicator(color: CustomColors.appGreen)),
-        barrierDismissible: false,
-      );
-    }
+    if (_open) return;
+    _open = true;
+    showAppDialog<void>(
+      (_) =>
+          Center(child: CircularProgressIndicator(color: CustomColors.appGreen)),
+      barrierDismissible: false,
+    ).whenComplete(() => _open = false);
   }
 
-  /// Closes the loading dialog. It pops the dialog route directly because
-  /// `Get.back()` closes an open snackbar first and would leave the spinner
-  /// running when an error snackbar is already on screen.
+  /// Closes the loading dialog, and only that: a message on screen is left
+  /// alone.
   static void closeLoading() {
-    if (Get.isDialogOpen ?? false) {
-      final context = Get.overlayContext;
-      if (context != null) {
-        Navigator.of(context, rootNavigator: true).pop();
-      } else {
-        Get.back();
-      }
-    }
+    if (!_open) return;
+    rootNavigatorKey.currentState?.pop();
   }
 }

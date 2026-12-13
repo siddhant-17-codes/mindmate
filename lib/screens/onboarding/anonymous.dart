@@ -5,13 +5,14 @@ import 'package:mindmate/utils/rounded_button.dart';
 import 'package:mindmate/utils/textbox.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class Anonymous extends GetView<OnboardingController> {
+class Anonymous extends ConsumerWidget {
   const Anonymous({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(onboardingControllerProvider);
     SizeConfig().init(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,

@@ -1,7 +1,7 @@
 import 'package:mindmate/app/nav.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
+import 'package:mindmate/ui/notify.dart';
 import 'package:logger/logger.dart';
 import 'package:mindmate/utils/error_text.dart';
 //import 'package:mindmate/utils/indicator.dart';
@@ -115,7 +115,7 @@ class FirebaseFunctions {
 
       if (snapshot.exists && data != null && data.containsKey('phone')) {
         //await Indicator.closeLoading();
-        Get.snackbar('Warning', 'Details already filled');
+        snack('Warning', 'Details already filled');
       } else {
         await _firebaseFirestore.collection('users').doc(uid).set({
           "name": name,
@@ -133,7 +133,7 @@ class FirebaseFunctions {
     } catch (e) {
       //await Indicator.closeLoading();
       _logger.e("Error storing personal details:", error: e);
-      Get.snackbar('Something went wrong', friendlyError(e));
+      snack('Something went wrong', friendlyError(e));
     }
   }
 
@@ -148,7 +148,7 @@ class FirebaseFunctions {
 
       if (snapshot.exists && data != null && data.containsKey('username')) {
         //await Indicator.closeLoading();
-        Get.snackbar('Warning', 'Details already filled');
+        snack('Warning', 'Details already filled');
       } else {
         await _firebaseFirestore.collection('users').doc(uid).set({
           "username": username,
@@ -162,7 +162,7 @@ class FirebaseFunctions {
     } catch (e) {
       //await Indicator.closeLoading();
       _logger.e("Error storing anonymous name:", error: e);
-      Get.snackbar('Something went wrong', friendlyError(e));
+      snack('Something went wrong', friendlyError(e));
     }
   }
 }

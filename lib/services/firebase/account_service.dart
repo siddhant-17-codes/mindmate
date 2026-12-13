@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
 import 'package:mindmate/controllers/auth_controller.dart';
 import 'package:mindmate/features/irene/irene_history_store.dart';
 import 'package:mindmate/services/firebase/journal_service.dart';
@@ -107,7 +106,7 @@ class AccountService {
       );
       return;
     }
-    final google = Get.find<AuthController>().googleSign;
+    final google = AuthController.to.googleSign;
     final account = await google.signIn();
     if (account == null) throw const ReauthCancelled();
     final tokens = await account.authentication;
@@ -132,7 +131,7 @@ class AccountService {
     resetIreneHistories();
     await user.delete();
     try {
-      await Get.find<AuthController>().googleSign.signOut();
+      await AuthController.to.googleSign.signOut();
     } catch (_) {
       // Already signed out of Google: nothing to do.
     }

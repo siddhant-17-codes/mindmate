@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:step_progress_indicator/step_progress_indicator.dart';
 import 'package:mindmate/controllers/survey_controller.dart';
 import 'package:mindmate/services/custom_colors.dart';
@@ -8,11 +8,12 @@ import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate/utils/rounded_button.dart';
 import 'package:mindmate/utils/question_screen.dart';
 
-class NightCheckInScreen extends GetView<SurveyController> {
+class NightCheckInScreen extends ConsumerWidget {
   const NightCheckInScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(surveyControllerProvider);
     SizeConfig().init(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -24,8 +25,7 @@ class NightCheckInScreen extends GetView<SurveyController> {
         toolbarHeight: SizeConfig.safeVertical! * 0.12,
         flexibleSpace: SafeArea(
           child: Center(
-            child: Obx(
-              () => StepProgressIndicator(
+            child: Builder(builder: (_) => StepProgressIndicator(
                 totalSteps: 6,
                 currentStep: controller.nightProgressNum,
                 size: SizeConfig.safeVertical! * 0.02,
@@ -41,8 +41,7 @@ class NightCheckInScreen extends GetView<SurveyController> {
       body: SafeArea(
         child: Column(
           children: [
-            Obx(
-              () => QuestionScreen(
+            Builder(builder: (_) => QuestionScreen(
                 child0: SvgPicture.asset(
                   'assets/elements/object-${controller.nightProgressNum}-0.svg',
                   fit: BoxFit.contain,

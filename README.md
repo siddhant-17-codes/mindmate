@@ -24,7 +24,7 @@ Signal, practice library) is in [`docs/PRODUCT.md`](docs/PRODUCT.md).
 ## How it fits together
 
 ```
-Flutter app (lib/, GetX)                 packages/mindmate_core (pure Dart)
+Flutter app (lib/, Riverpod)                packages/mindmate_core (pure Dart)
   ├─ Firebase Auth (email + Google)        screening scores, Early Signal,
   ├─ Cloud Firestore (users/{uid}/...)     safety phrase rules, SSE parsing,
   └─ HTTPS + SSE ──► backend/ (Cloudflare  export/erase engine (unit tested)

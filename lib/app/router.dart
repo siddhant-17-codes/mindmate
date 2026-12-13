@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
+import '../ui/notify.dart';
 import '../features/auth/forgot_password_page.dart';
 import '../features/auth/sign_in_page.dart';
 import '../features/auth/sign_up_page.dart';
@@ -18,8 +18,6 @@ import '../features/shell/main_shell.dart';
 import '../screens/onboarding/anonymous.dart';
 import '../screens/onboarding/onboarding.dart';
 import '../screens/onboarding/personal_details.dart';
-import '../screens/onboarding/priority_task.dart';
-import '../screens/productivity/task_list.dart';
 import '../screens/screening/screening_choice_page.dart';
 import '../screens/survey/night_checkin_intro_screen.dart';
 import '../screens/survey/night_checkin_screen.dart';
@@ -28,13 +26,9 @@ import '../screens/survey/survey_options_screen.dart';
 import '../screens/survey/survey_screen.dart';
 
 /// Every screen of the app, by path.
-///
-/// The router uses GetX's navigator key, so GetX snackbars and dialogs keep
-/// working while screens move off GetX one by one.
 final GoRouter appRouter = GoRouter(
-  navigatorKey: Get.key,
+  navigatorKey: rootNavigatorKey,
   initialLocation: '/auth',
-  observers: [GetObserver(null, Get.routing)],
   routes: appRoutes,
 );
 
@@ -52,7 +46,6 @@ final List<GoRoute> appRoutes = [
   _page('/onboarding', (_) => const OnBoarding()),
   _page('/personal-details', (_) => const PersonalDetails()),
   _page('/anonymous', (_) => const Anonymous()),
-  _page('/priority-task', (_) => const PriorityTaskPage()),
   _page('/home-page', (_) => const MainShell()),
   _page(
     '/checkin',
@@ -63,7 +56,6 @@ final List<GoRoute> appRoutes = [
   ),
   _page('/profile', (_) => const MePage()),
   _page('/balance', (_) => const PracticesPage()),
-  _page('/tasks', (_) => const TaskList()),
   _page(
     '/survey',
     (s) => SurveyOptionsScreen(
