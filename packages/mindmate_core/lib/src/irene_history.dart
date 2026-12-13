@@ -84,6 +84,7 @@ class IreneConversation {
   final List<IreneEntry> entries;
 
   bool get hasTopic => topicText != null && topicText!.trim().isNotEmpty;
+
   /// No message with words in it.
   bool get isEmpty => entries.every((e) => e.deleted);
 

@@ -230,9 +230,10 @@ void main() {
       // Irene is shown neither the marker nor anything before the next
       // thing the person said.
       expect(
-        ireneContextEntries(chat, now.add(const Duration(minutes: 5))).map(
-          (e) => e.id,
-        ),
+        ireneContextEntries(
+          chat,
+          now.add(const Duration(minutes: 5)),
+        ).map((e) => e.id),
         ['m2'],
       );
       // It survives being saved and read back.
