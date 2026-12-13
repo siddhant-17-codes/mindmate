@@ -126,6 +126,18 @@ void main() {
       expect(blocks.single.text.startsWith('You can'), isTrue);
     });
 
+    test('a bold quote with a credit loses its marks', () {
+      final blocks = ireneBlocks(
+        '> **"You don\'t have to see the whole staircase, just take the first step."** — Martin Luther King Jr.',
+      );
+      expect(blocks.single.kind, IreneBlockKind.quote);
+      expect(blocks.single.source, 'Martin Luther King Jr.');
+      expect(
+        blocks.single.text,
+        "You don't have to see the whole staircase, just take the first step.",
+      );
+    });
+
     test('a short quoted phrase stays in the sentence', () {
       final blocks = ireneBlocks('"I hear you."');
       expect(blocks.single.kind, IreneBlockKind.paragraph);

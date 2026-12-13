@@ -63,7 +63,7 @@ final _quoteCredit = RegExp(r'^\s*[—–―~-]+\s*(\S.{0,58})$');
 
 /// "Words that stand alone." — Name, on one line.
 final _tailCredit = RegExp(
-  r'^(.{12,}?[.!?…"”’])\s+[—–―]\s*([A-Z\u0900-\u097F~][^!?:;]{1,40})$',
+  r'^(.{12,}?[.!?…"”’][*_]*)\s+[—–―]\s*([A-Z\u0900-\u097F~][^!?:;]{1,40})$',
 );
 
 /// A paragraph that is one quotation in quotation marks.
@@ -81,7 +81,10 @@ String _creditName(String line) =>
     _quoteCredit.firstMatch(line)!.group(1)!.trim();
 
 String _unquote(String text) {
-  final t = text.trim();
+  var t = text.trim();
+  // Emphasis wrapped around the whole quote adds nothing inside the card.
+  final wrapped = RegExp(r'^(\*{1,2}|_{1,2})(.+)\1$', dotAll: true).firstMatch(t);
+  if (wrapped != null) t = wrapped.group(2)!.trim();
   if (t.length > 2 &&
       (t.startsWith('“') || t.startsWith('"')) &&
       (t.endsWith('”') || t.endsWith('"'))) {
