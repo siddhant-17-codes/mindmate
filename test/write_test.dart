@@ -635,8 +635,7 @@ void main() {
       );
 
       remote.failWith = null;
-      await tester.tap(find.byKey(const Key('sync-retry')));
-      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('sync-retry')));
       expect(find.byKey(const Key('sync-notice')), findsNothing);
       expect(remote.entries.single.text, 'a long day');
     });

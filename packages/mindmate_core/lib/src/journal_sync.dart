@@ -147,9 +147,7 @@ class SyncedJournalStore implements JournalStore, JournalSyncStatus {
     }
     final pending = data['pending'];
     if (pending is List) {
-      _pending.addAll(
-        pending.whereType<String>().where(_entries.containsKey),
-      );
+      _pending.addAll(pending.whereType<String>().where(_entries.containsKey));
     }
     final removed = data['removed'];
     if (removed is List) _removed.addAll(removed.whereType<String>());

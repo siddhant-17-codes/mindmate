@@ -26,7 +26,11 @@ class _Online implements JournalStore {
     bool pinned = false,
   }) async {
     _check();
-    final e = JournalEntry(id: 'x${pages.length}', text: text, createdAt: createdAt);
+    final e = JournalEntry(
+      id: 'x${pages.length}',
+      text: text,
+      createdAt: createdAt,
+    );
     pages[e.id] = e;
     return e;
   }
@@ -196,7 +200,11 @@ void main() {
 
   test('pages from other devices appear', () async {
     final online = _Online();
-    online.pages['far'] = JournalEntry(id: 'far', text: 'from my tablet', createdAt: _t);
+    online.pages['far'] = JournalEntry(
+      id: 'far',
+      text: 'from my tablet',
+      createdAt: _t,
+    );
     final book = JournalBook(_store(online, _Phone()));
 
     await book.open();
@@ -224,7 +232,13 @@ void main() {
       updatedAt: _t.add(const Duration(hours: 1)),
       title: 'T',
       kind: 'gratitude',
-      style: const PageStyle(font: 'type', size: 0, align: 'center', paper: 'day', spacing: 2),
+      style: const PageStyle(
+        font: 'type',
+        size: 0,
+        align: 'center',
+        paper: 'day',
+        spacing: 2,
+      ),
       pinned: true,
     );
 
