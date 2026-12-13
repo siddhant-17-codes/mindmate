@@ -8,7 +8,7 @@ import { AuthError, bearer, type AuthUser, type VerifyToken } from './auth';
 import type { Quota, QuotaKind } from './quota';
 import { assess, checkRules } from './safety';
 import type { Classifier } from './safety/classifier';
-import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock } from './companion/prompt';
+import { CRISIS_REPLY, RETRACT_REPLY, SYSTEM_PROMPT, contextBlock, type ChatContext } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
 import { steadyReply } from './companion/steady';
 import { MemoryBreaker, TRIP_MS, type Breaker } from './breaker';
@@ -52,6 +52,8 @@ const LIMITS = {
   turns: 20,
   turnChars: 4000,
   contextChars: 1500,
+  pageChars: 6000,
+  pageTitleChars: 120,
 };
 
 export function errorBody(code: string, message: string, extra: Record<string, unknown> = {}) {
@@ -163,7 +165,7 @@ export function createApp(deps: Deps) {
       }
 
       const steady = async (outcome: string) => {
-        const r = steadyReply(redactHistory(parsed.turns));
+        const r = steadyReply(steadyTurns(parsed.turns, parsed.context));
         modelName = 'steady';
         timer.mark('steady');
         await send('model', { name: modelName });
@@ -214,7 +216,7 @@ export function createApp(deps: Deps) {
           }
           // The reply broke off mid-sentence: replace it with a whole one.
           timer.mark('model_stream');
-          const r = steadyReply(history);
+          const r = steadyReply(steadyTurns(parsed.turns, parsed.context));
           modelName = 'steady';
           await send('retract', { text: r.text, categories: [] });
           await finish(send, verdict.level, 'steady_after_break');
@@ -250,7 +252,7 @@ export function createApp(deps: Deps) {
   return app;
 }
 
-type ParsedChat = { turns: ChatTurn[]; context?: { summary: string } } | { error: string };
+type ParsedChat = { turns: ChatTurn[]; context?: ChatContext } | { error: string };
 
 export const REDACTED_USER =
   '(Earlier in this chat the person shared something very distressing and was shown crisis support. The words are left out on purpose.)';
@@ -277,6 +279,12 @@ export function redactHistory(turns: ChatTurn[]): ChatTurn[] {
   });
 }
 
+/** What steady mode matches on: the page, when there is one, counts as the person's earlier words. */
+export function steadyTurns(turns: ChatTurn[], context?: ChatContext): ChatTurn[] {
+  const safe = redactHistory(turns);
+  return context?.page?.text ? [{ role: 'user', text: context.page.text }, ...safe] : safe;
+}
+
 export function parseChat(body: unknown): ParsedChat {
   if (!body || typeof body !== 'object') return { error: 'Send a JSON body with "messages".' };
   const b = body as { messages?: unknown; context?: unknown };
@@ -295,13 +303,26 @@ export function parseChat(body: unknown): ParsedChat {
   const last = turns[turns.length - 1];
   if (last.role !== 'user') return { error: 'The last message must be from the user.' };
   if (last.text.length > LIMITS.messageChars) return { error: `Your message is limited to ${LIMITS.messageChars} characters.` };
-  let context: { summary: string } | undefined;
-  const summary = (b.context as { summary?: unknown } | undefined)?.summary;
+  let context: ChatContext | undefined;
+  const ctx = (b.context ?? undefined) as { summary?: unknown; page?: unknown } | undefined;
+  if (ctx !== undefined && (typeof ctx !== 'object' || ctx === null)) return { error: '"context" must be an object.' };
+  const summary = ctx?.summary;
   if (summary !== undefined) {
     if (typeof summary !== 'string' || summary.length > LIMITS.contextChars) {
       return { error: `"context.summary" must be text up to ${LIMITS.contextChars} characters.` };
     }
     context = { summary };
+  }
+  const page = ctx?.page as { title?: unknown; text?: unknown } | undefined;
+  if (page !== undefined) {
+    const title = page?.title ?? '';
+    if (typeof page !== 'object' || page === null || typeof page.text !== 'string' || typeof title !== 'string') {
+      return { error: '"context.page" needs "text" (and optional "title").' };
+    }
+    if (page.text.length > LIMITS.pageChars || title.length > LIMITS.pageTitleChars) {
+      return { error: `"context.page.text" is limited to ${LIMITS.pageChars} characters.` };
+    }
+    context = { ...context, page: { title, text: page.text } };
   }
   return { turns, context };
 }

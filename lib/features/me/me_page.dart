@@ -12,6 +12,7 @@ import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
 import '../circle/check_on_me.dart';
+import '../irene/about_irene_sheet.dart';
 import '../shell/dock.dart';
 import '../today/today_page.dart';
 
@@ -184,6 +185,11 @@ class MePage extends ConsumerWidget {
                             ),
                           ],
                         ),
+                      ),
+                      row(
+                        'About Irene',
+                        Icons.nightlight_outlined,
+                        () => showAboutIrene(context),
                       ),
                       row(
                         'Export my data',

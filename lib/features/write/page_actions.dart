@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
+import '../../app/nav.dart';
+import '../irene/irene_chat.dart' show IreneTopic;
 import 'share_card.dart';
 
 /// Asks first, then deletes [e] and says so. Returns true when it is gone.
@@ -82,7 +84,7 @@ bool _pinned(JournalBook book, JournalEntry e) {
   return e.pinned;
 }
 
-/// The three-dot menu for one saved page: pin, share, delete.
+/// The three-dot menu for one saved page: talk to Irene, pin, share, delete.
 class PageMenu extends StatelessWidget {
   const PageMenu({
     super.key,
@@ -117,6 +119,11 @@ class PageMenu extends StatelessWidget {
             await pinPageFlow(context, book, entry, onChanged: onChanged);
           case 1:
             sharePageText(entry);
+          case 4:
+            Nav.push(
+              '/chat',
+              extra: IreneTopic(title: entry.title, text: entry.text),
+            );
           case 2:
             final ok = await sharePageImage(context, entry);
             if (!ok && context.mounted) {
@@ -140,6 +147,7 @@ class PageMenu extends StatelessWidget {
         }
       },
       itemBuilder: (_) => [
+        const PopupMenuItem(value: 4, child: Text('Talk to Irene about this')),
         PopupMenuItem(value: 0, child: Text(pinned ? 'Unpin' : 'Pin to top')),
         const PopupMenuItem(value: 1, child: Text('Share as text')),
         const PopupMenuItem(value: 2, child: Text('Share as picture')),

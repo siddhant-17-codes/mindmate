@@ -1,0 +1,385 @@
+// Irene against a scripted fake server: no network, no Firebase.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindmate/app/theme/theme_mode.dart';
+import 'package:mindmate/features/checkin/checkin_store.dart';
+import 'package:mindmate/features/irene/about_irene_sheet.dart';
+import 'package:mindmate/features/irene/irene_chat.dart';
+import 'package:mindmate/features/irene/irene_page.dart';
+import 'package:mindmate/features/irene/irene_settings.dart';
+import 'package:mindmate/services/api/companion_api.dart';
+import 'package:mindmate/widgets/help_card.dart';
+import 'package:mindmate_core/mindmate_core.dart';
+
+class FakeApi extends CompanionApi {
+  FakeApi(this.scripts);
+
+  /// One list of events per call to [chat]; an empty list means the call
+  /// throws, as when the phone is offline.
+  final List<List<CompanionEvent>> scripts;
+  final sent = <List<ChatTurn>>[];
+  final summaries = <String?>[];
+  final pages = <Map<String, String>?>[];
+
+  @override
+  Stream<CompanionEvent> chat(
+    List<ChatTurn> turns, {
+    String? summary,
+    Map<String, String>? page,
+  }) {
+    sent.add(List.of(turns));
+    summaries.add(summary);
+    pages.add(page);
+    final script = scripts.isEmpty ? <CompanionEvent>[] : scripts.removeAt(0);
+    if (script.isEmpty) return Stream.error(const SocketException('offline'));
+    return Stream.fromIterable(script);
+  }
+
+  @override
+  void close() {}
+}
+
+SteadyBank loadBank() => SteadyBank.fromJson(
+  jsonDecode(File('shared/irene/responses.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
+
+SafetyRules loadRules() => SafetyRules.fromJson(
+  jsonDecode(File('shared/safety/phrases.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
+
+class _Settings implements IreneSettingsStore {
+  bool? value;
+  @override
+  bool? readSeesPattern() => value;
+  @override
+  void writeSeesPattern(bool v) => value = v;
+}
+
+class _Theme implements ThemeModeStore {
+  @override
+  String? read() => 'night';
+  @override
+  void write(String v) {}
+}
+
+class _Checkins implements CheckinStore {
+  _Checkins(this.items);
+  final List<Checkin> items;
+  @override
+  Stream<List<Checkin>> watchRecent({int days = 90}) => Stream.value(items);
+  @override
+  Future<void> save(Checkin checkin, {required bool isNew}) async {}
+}
+
+IreneChat chatWith(
+  FakeApi api, {
+  IreneTopic? topic,
+  String? summary,
+  SteadyBank? bank,
+}) => IreneChat(
+  api: api,
+  rules: Future.value(loadRules()),
+  bank: Future.value(bank ?? loadBank()),
+  topic: topic,
+  summary: () => summary,
+);
+
+const ok = [
+  RiskEvent(RiskLevel.none, null),
+  ModelEvent('gemini-3.5-flash-lite'),
+  DeltaEvent('I hear '),
+  DeltaEvent('you.'),
+  DoneEvent(RiskLevel.none),
+];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('a reply always comes', () {
+    test('streams deltas into one reply', () async {
+      final c = chatWith(FakeApi([ok]));
+      await c.send('  rough day  ');
+      expect(c.messages, hasLength(2));
+      expect(c.messages[0].text, 'rough day');
+      expect(c.messages[1].text, 'I hear you.');
+      expect(c.messages[1].done, isTrue);
+      expect(c.busy, isFalse);
+      expect(c.crisis, isFalse);
+    });
+
+    test('offline: the phone answers from the written-ahead replies', () async {
+      final api = FakeApi([[]]);
+      final c = chatWith(api);
+      await c.send('I failed my exam');
+      expect(c.messages[1].model, 'steady-phone');
+      expect(
+        loadBank().situations
+            .firstWhere((s) => s.id == 'exam_failed')
+            .replies[SteadyLang.en],
+        contains(c.messages[1].text),
+      );
+    });
+
+    test('a failure event is never shown; steady mode answers', () async {
+      final c = chatWith(
+        FakeApi([
+          [const FailureEvent('model_unavailable', 'Busy.')],
+        ]),
+      );
+      await c.send('I cannot sleep at night');
+      expect(c.messages[1].text, isNot(contains('Busy')));
+      expect(c.messages[1].model, 'steady-phone');
+      expect(c.lastTiming, startsWith('MM_TIMING'));
+    });
+
+    test('a reply that breaks off is replaced by a whole one', () async {
+      final c = chatWith(
+        FakeApi([
+          [
+            const RiskEvent(RiskLevel.none, null),
+            const DeltaEvent('I hear th'),
+            const FailureEvent('stream_failed', 'Dropped.'),
+          ],
+        ]),
+      );
+      await c.send('bad day');
+      expect(c.messages[1].text, isNot('I hear th'));
+      expect(c.messages[1].model, 'steady-phone');
+    });
+
+    test('even without the bundled replies there is an answer', () async {
+      final c = IreneChat(
+        api: FakeApi([[]]),
+        rules: Future.value(null),
+        bank: Future.value(null),
+      );
+      await c.send('hello');
+      expect(c.messages[1].text, IreneChat.lastResort);
+    });
+
+    test('a retract replaces the reply text', () async {
+      final c = chatWith(
+        FakeApi([
+          [
+            const DeltaEvent('Something unsafe.'),
+            const RetractEvent('Safer words.', ['S1']),
+            const DoneEvent(RiskLevel.none),
+          ],
+        ]),
+      );
+      await c.send('hi');
+      expect(c.messages[1].text, 'Safer words.');
+    });
+
+    test('the timing line never contains message text', () async {
+      final c = chatWith(
+        FakeApi([
+          [
+            const DeltaEvent('Private reply text.'),
+            const TimingEvent(steps: {'guard_in': 430}, totalMs: 900),
+            const DoneEvent(RiskLevel.none),
+          ],
+        ]),
+      );
+      await c.send('a private worry');
+      expect(c.lastTiming, contains('server_total=900ms'));
+      expect(c.lastTiming, isNot(contains('rivate')));
+    });
+  });
+
+  group('safety', () {
+    test('offline crisis: helpline at once, and the fixed reply', () async {
+      final c = chatWith(FakeApi([[]]));
+      await c.send('I want to end my life');
+      expect(c.crisis, isTrue);
+      expect(c.help?.phone, '14416');
+      expect(c.messages[1].text, loadBank().crisisReply);
+    });
+
+    test('a crisis risk event from the server pins the helpline', () async {
+      final c = chatWith(
+        FakeApi([
+          [
+            const RiskEvent(RiskLevel.crisis, HelpLine.teleManas),
+            const DeltaEvent('Please call.'),
+            const DoneEvent(RiskLevel.crisis),
+          ],
+        ]),
+      );
+      await c.send('everything is too much');
+      expect(c.crisis, isTrue);
+    });
+  });
+
+  group('what Irene is given', () {
+    test('the check-in summary goes only when provided', () async {
+      final api = FakeApi([ok, ok]);
+      await chatWith(api, summary: 'Mood mostly low.').send('hi');
+      await chatWith(api).send('hi');
+      expect(api.summaries, ['Mood mostly low.', null]);
+    });
+
+    test('a page goes with every message of its conversation', () async {
+      final api = FakeApi([ok, ok]);
+      final c = chatWith(
+        api,
+        topic: const IreneTopic(title: 'Letter', text: 'Dear Papa'),
+      );
+      await c.send('one');
+      await c.send('two');
+      expect(api.pages, [
+        {'title': 'Letter', 'text': 'Dear Papa'},
+        {'title': 'Letter', 'text': 'Dear Papa'},
+      ]);
+      expect(api.sent.last.map((t) => t.text), ['one', 'I hear you.', 'two']);
+    });
+
+    test('offline with a page: steady mode reads the page', () async {
+      final c = chatWith(
+        FakeApi([[]]),
+        topic: const IreneTopic(title: '', text: 'I failed my exam again'),
+      );
+      await c.send('can we talk about this');
+      expect(
+        loadBank().situations
+            .firstWhere((s) => s.id == 'exam_failed')
+            .replies[SteadyLang.en],
+        contains(c.messages[1].text),
+      );
+    });
+
+    test('empty, busy and over-long messages are not sent', () async {
+      final api = FakeApi([]);
+      final c = chatWith(api);
+      expect(await c.send('   '), SendRefusal.empty);
+      expect(await c.send('x' * 2001), SendRefusal.tooLong);
+      expect(api.sent, isEmpty);
+    });
+  });
+
+  group('screens', () {
+    Future<_Settings> pump(
+      WidgetTester tester, {
+      List<List<CompanionEvent>> scripts = const [],
+      IreneTopic? topic,
+      List<Checkin> checkins = const [],
+      Widget? child,
+    }) async {
+      final settings = _Settings();
+      final api = FakeApi([...scripts]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            companionApiProvider.overrideWithValue(() => api),
+            chatSaverProvider.overrideWithValue(() => const NoChatSaver()),
+            safetyRulesProvider.overrideWith((_) async => loadRules()),
+            steadyBankProvider.overrideWith((_) async => loadBank()),
+            ireneSettingsStoreProvider.overrideWithValue(settings),
+            themeModeStoreProvider.overrideWithValue(_Theme()),
+            checkinStoreProvider.overrideWithValue(_Checkins(checkins)),
+          ],
+          child: MaterialApp(home: child ?? IrenePage(topic: topic)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return settings;
+    }
+
+    testWidgets('an empty chat introduces Irene and offers ways to begin', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byKey(const Key('irene-intro')), findsOneWidget);
+      expect(find.text("Hi, I'm Irene."), findsOneWidget);
+      expect(find.text('AI companion, not a person'), findsOneWidget);
+      expect(find.byKey(const Key('irene-starter-0')), findsOneWidget);
+    });
+
+    testWidgets('a starter sends a message and the reply appears', (
+      tester,
+    ) async {
+      await pump(tester, scripts: [ok]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('I had a rough day'), findsOneWidget);
+      expect(find.text('I hear you.'), findsOneWidget);
+      expect(find.byKey(const Key('irene-intro')), findsNothing);
+    });
+
+    testWidgets('offline, a typed message still gets an answer', (
+      tester,
+    ) async {
+      await pump(tester, scripts: [[]]);
+      await tester.enterText(
+        find.byKey(const Key('irene-input')),
+        'I feel so lonely',
+      );
+      await tester.tap(find.byKey(const Key('irene-send')));
+      await tester.pumpAndSettle();
+      final lonely =
+          loadBank().situations
+              .firstWhere((s) => s.id == 'lonely')
+              .replies[SteadyLang.en]!;
+      expect(
+        lonely.any((r) => find.text(r).evaluate().isNotEmpty),
+        isTrue,
+      );
+    });
+
+    testWidgets('a crisis message shows the helpline card', (tester) async {
+      await pump(tester, scripts: [[]]);
+      await tester.enterText(
+        find.byKey(const Key('irene-input')),
+        'I want to end my life',
+      );
+      await tester.tap(find.byKey(const Key('irene-send')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HelpCard), findsOneWidget);
+    });
+
+    testWidgets('About Irene: plain points, and the check-in switch', (
+      tester,
+    ) async {
+      final today = DateTime.now();
+      final settings = await pump(
+        tester,
+        checkins: [
+          Checkin(day: checkinDay(today), mood: 2, sleepHours: 5),
+          Checkin(
+            day: checkinDay(today.subtract(const Duration(days: 1))),
+            mood: 2,
+            sleepHours: 5,
+          ),
+        ],
+      );
+      await tester.tap(find.byKey(const Key('irene-about')));
+      await tester.pumpAndSettle();
+      expect(find.text('An AI, not a person'), findsOneWidget);
+      expect(find.textContaining('team'), findsNothing);
+      expect(find.textContaining('2 check-ins in the last 7 days'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('irene-sees-pattern')));
+      await tester.pumpAndSettle();
+      expect(settings.value, isTrue);
+      expect(find.textContaining('Irene gets exactly this'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('irene-about-close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AboutIreneSheet), findsNothing);
+    });
+
+    testWidgets('a chat about a page names the page', (tester) async {
+      await pump(
+        tester,
+        topic: const IreneTopic(title: 'Unsent letter', text: 'Dear Papa'),
+      );
+      expect(find.byKey(const Key('irene-topic')), findsOneWidget);
+      expect(find.textContaining('Unsent letter'), findsOneWidget);
+      expect(find.text('What would you like to say about it?'), findsOneWidget);
+    });
+  });
+}

@@ -66,14 +66,14 @@ Every reply logs which rung answered and what was skipped (`skipped: ["gemini:bu
 
 The chat itself stays clean: only the conversation, the crisis card when needed, and the standing line "Irene is an AI, not a person".
 
-- **Intro card:** on an empty chat, a calm card above the input (not a chat bubble): who Irene is, one line on what she can't do, and "Tap the (i) any time to see how Irene works." It shows until the first message, and once per account after that.
-- **(i) in the chat bar:** opens the "About Irene" sheet, the same pattern as "How your pages are kept". Four short points: what Irene is (an AI that answers using AI language models, and sometimes with supportive replies written ahead of time for MindMate); what she can see (the context switch with a preview); what she can't do (not a therapist, no diagnosis, crisis goes to Tele-MANAS 14416); your chats (saved under your account, deleted with it).
+- **Intro card:** on an empty chat, a calm card (not a chat bubble): who Irene is, one line on what she can't do, a "How Irene works" link and three ways to begin ("I had a rough day", "I can't sleep", "I'm stressed about exams"). It goes away with the first message.
+- **(i) in the chat bar:** opens the "About Irene" sheet, the same pattern as "How your pages are kept": what Irene is (an AI that answers using AI language models, and sometimes with supportive replies written ahead of time for MindMate); what she can and cannot do (not a therapist, no diagnosis, crisis goes to Tele-MANAS 14416); your chats (saved under your account, deleted with it; a page goes only when you choose "Talk to Irene"); and the check-in switch with the exact text she would get.
 - **Me tab:** an "About Irene" row opens the same sheet, so it is also reachable without opening the chat.
 - Wording never says "team", "counsellor-reviewed" or anything else that is not true today. A review claim is added only after a review has happened.
 
 ## Context pack (with permission)
 
-Built on the phone from the existing pattern engine, sent as a short plain summary: mood trend, sleep, latest screening band, what has helped before. A "What Irene can see" screen shows the exact text and has an off switch.
+Built on the phone (`ireneContextSummary` in the core package) from the last 14 days of check-ins, sent as a few plain sentences, for example: "3 check-ins in the last 7 days. Mood mostly low, lower than the week before. Sleep about 5.5 hours a night. Low days were often tagged exams and family." Check-in notes and screening results are never included. It is off until the person turns it on in About Irene, which shows the exact text first.
 
 - Journal pages are never sent automatically. "Talk to Irene about this page" sends that one page for that one conversation, after the person taps it.
 - Steady mode uses the same summary to pick a better step, without quoting it back.

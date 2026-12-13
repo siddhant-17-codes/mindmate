@@ -215,3 +215,40 @@ describe('history sent to the model', () => {
   });
 });
 
+
+describe('a journal page as context', () => {
+  const withPage = (text: string, page: unknown) => ({ messages: [{ role: 'user', text }], context: { page } });
+
+  test('the page reaches the model in the system prompt, not as a message', async () => {
+    let system = '';
+    const model = {
+      async *stream(s: string) {
+        system = s;
+        yield { model: 'm', delta: 'ok' };
+      },
+    };
+    await makeApp({ tiers: [tier(model)] }).app.fetch(
+      post('/v1/chat', withPage('can we talk about this', { title: 'Unsent letter', text: 'Dear Papa, I wish you listened.' })),
+    );
+    expect(system).toContain('Unsent letter');
+    expect(system).toContain('Dear Papa, I wish you listened.');
+  });
+
+  test('steady mode reads the page when the message itself is vague', async () => {
+    const events = await readEvents(
+      await makeApp({ tiers: [] }).app.fetch(post('/v1/chat', withPage('can we talk about this', { title: '', text: 'I failed my exam and cannot face anyone' }))),
+    );
+    expect(events.find((e) => e.event === 'model')?.data.name).toBe('steady');
+    expect(events.find((e) => e.event === 'delta')?.data.text).toMatch(/result|story|sit with/i);
+  });
+
+  test.each([
+    [{ text: 5 }, 'needs'],
+    [{ title: 3, text: 'x' }, 'needs'],
+    [{ text: 'x'.repeat(6001) }, 'limited'],
+  ])('rejects a bad page %#', async (page, msg) => {
+    const res = await makeApp().app.fetch(post('/v1/chat', withPage('hi', page)));
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain(msg);
+  });
+});

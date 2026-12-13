@@ -43,6 +43,7 @@ class SteadyReply {
 
 class SteadyBank {
   SteadyBank({
+    required this.crisisReply,
     required this.hinglishMarkers,
     required this.openQuestion,
     required this.situations,
@@ -55,6 +56,7 @@ class SteadyBank {
       for (final lang in SteadyLang.values) lang: strings(m[lang.name]),
     };
     return SteadyBank(
+      crisisReply: json['crisisReply'] as String,
       hinglishMarkers: strings(json['hinglishMarkers']),
       openQuestion: byLang(json['openQuestion'] as Map<String, dynamic>),
       situations: [
@@ -69,6 +71,9 @@ class SteadyBank {
       ],
     );
   }
+
+  /// The fixed reply for a crisis message; the same words as the server's.
+  final String crisisReply;
 
   final List<String> hinglishMarkers;
   final Map<SteadyLang, List<String>> openQuestion;
@@ -128,9 +133,10 @@ class SteadyBank {
     ];
     final current = users.isEmpty ? '' : users.last;
     final start = users.length > 3 ? users.length - 3 : 0;
-    final previous = users.length < 2
-        ? const <String>[]
-        : users.sublist(start, users.length - 1);
+    final previous =
+        users.length < 2
+            ? const <String>[]
+            : users.sublist(start, users.length - 1);
     return _best((s) => score(s, current, const [])) ??
         _best((s) => score(s, current, previous));
   }
@@ -183,11 +189,12 @@ class SteadyBank {
     }
     final lang = detectLang(last);
     final situation = match(turns);
-    final options = situation == null
-        ? openQuestion[lang]!
-        : (situation.replies[lang]?.isNotEmpty ?? false)
-        ? situation.replies[lang]!
-        : situation.replies[SteadyLang.en]!;
+    final options =
+        situation == null
+            ? openQuestion[lang]!
+            : (situation.replies[lang]?.isNotEmpty ?? false)
+            ? situation.replies[lang]!
+            : situation.replies[SteadyLang.en]!;
     return SteadyReply(pick(options, turns, last), situation?.id, lang);
   }
 }

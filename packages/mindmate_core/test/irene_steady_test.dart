@@ -45,25 +45,37 @@ void main() {
 
   test('the latest message leads; history fills in when it is vague', () {
     expect(
-      bank.match([u('I failed my exam'), a('Sorry.'), u('and my sister laughed')])
-          ?.id,
+      bank.match([
+        u('I failed my exam'),
+        a('Sorry.'),
+        u('and my sister laughed'),
+      ])?.id,
       'sibling',
     );
     expect(
-      bank.match([u('I failed my exam'), a('Sorry.'), u('it happened again')])
-          ?.id,
+      bank.match([
+        u('I failed my exam'),
+        a('Sorry.'),
+        u('it happened again'),
+      ])?.id,
       'exam_failed',
     );
   });
 
   test('does not repeat a reply already given', () {
     final first = bank.reply([u('I feel so lonely')]).text;
-    final second = bank.reply([
-      u('I feel so lonely'),
-      a(first),
-      u('I feel so lonely'),
-    ]).text;
+    final second =
+        bank.reply([
+          u('I feel so lonely'),
+          a(first),
+          u('I feel so lonely'),
+        ]).text;
     expect(second, isNot(first));
+  });
+
+  test('the crisis reply is the server's fixed text', () {
+    expect(bank.crisisReply, contains('14416'));
+    expect(bank.crisisReply, startsWith("I'm really glad you told me."));
   });
 
   test('hash matches the server', () {

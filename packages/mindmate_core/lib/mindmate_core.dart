@@ -24,3 +24,4 @@ export 'src/small_steps.dart';
 export 'src/moments.dart';
 export 'src/music.dart';
 export 'src/irene_steady.dart';
+export 'src/irene_context.dart';

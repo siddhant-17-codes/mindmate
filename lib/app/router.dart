@@ -10,10 +10,11 @@ import '../features/auth/splash_page.dart';
 import '../features/auth/verify_email_page.dart';
 import '../features/auth/welcome_page.dart';
 import '../features/checkin/checkin_page.dart';
+import '../features/irene/irene_chat.dart' show IreneTopic;
+import '../features/irene/irene_page.dart';
 import '../features/me/me_page.dart';
 import '../features/practices/practices_page.dart';
 import '../features/shell/main_shell.dart';
-import '../screens/chat/chat_screen.dart';
 import '../screens/onboarding/anonymous.dart';
 import '../screens/onboarding/onboarding.dart';
 import '../screens/onboarding/personal_details.dart';
@@ -74,5 +75,8 @@ final List<GoRoute> appRoutes = [
   _page('/night-checkin-intro', (_) => const NightCheckinIntroScreen()),
   _page('/night-checkin', (_) => const NightCheckInScreen()),
   _page('/screening', (_) => const ScreeningChoicePage()),
-  _page('/chat', (_) => const ChatScreen()),
+  _page(
+    '/chat',
+    (s) => IrenePage(topic: s.extra is IreneTopic ? s.extra as IreneTopic : null),
+  ),
 ];

@@ -1,3 +1,4 @@
+import bank from '../../../shared/irene/responses.json';
 // The companion's instructions. Kept short and explicit; behaviour that must
 // never depend on the model (crisis handling) is done in code, not here.
 
@@ -15,21 +16,29 @@ Boundaries:
 - Do not claim to remember things you were not given. Do not make promises about the future.
 - Stay on wellbeing. For unrelated requests, gently steer back.`;
 
-export interface CheckinContext {
-  /** Plain-language summary computed by the app, e.g. "mood below usual on 5 of last 7 days; sleep ~5h". */
-  summary: string;
+export interface ChatContext {
+  /** Plain-language summary computed by the app, e.g. "mood lower than the week before; sleep about 5 hours". */
+  summary?: string;
+  /** One journal page the person chose to talk about, for this conversation only. */
+  page?: { title: string; text: string };
 }
 
-export function contextBlock(ctx?: CheckinContext): string {
-  if (!ctx?.summary) return '';
-  return `\n\nContext the user chose to share from their recent check-ins (use gently, do not quote numbers back unless helpful): ${ctx.summary}`;
+export function contextBlock(ctx?: ChatContext): string {
+  let out = '';
+  if (ctx?.summary) {
+    out += `\n\nContext the user chose to share from their recent check-ins (use gently, do not quote numbers back unless helpful): ${ctx.summary}`;
+  }
+  if (ctx?.page?.text) {
+    const title = ctx.page.title ? ` titled "${ctx.page.title}"` : '';
+    out +=
+      `\n\nThe user opened this chat from a page they wrote in MindMate${title} and chose to share it for this conversation. ` +
+      `Treat it as their own words; do not correct or grade the writing.\n<page>\n${ctx.page.text}\n</page>`;
+  }
+  return out;
 }
 
-/** Fixed reply used instead of the model when a message is assessed as crisis. */
-export const CRISIS_REPLY =
-  "I'm really glad you told me. What you're feeling matters, and you don't have to carry it alone right now. " +
-  'Please call Tele-MANAS on 14416. It is free, confidential and open 24x7, and they can talk with you right now. ' +
-  "If you can, reach out to someone you trust and let them know you need them. I'm here with you too.";
+/** Fixed reply used instead of the model when a message is assessed as crisis. Shared with the app. */
+export const CRISIS_REPLY: string = bank.crisisReply;
 
 /** Shown if the model's reply fails the safety check after streaming. */
 export const RETRACT_REPLY =
