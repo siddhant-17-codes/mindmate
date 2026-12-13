@@ -12,8 +12,9 @@ import 'dart:math' as math;
 
 import 'journal.dart';
 
-/// What the screens ask a store that keeps a phone copy.
-abstract interface class JournalSyncStatus {
+/// A journal store that keeps a phone copy and can say what is not backed
+/// up yet.
+abstract interface class JournalSyncStatus implements JournalStore {
   /// How many changes (new, edited or deleted pages) are not backed up yet.
   int get unsynced;
 
