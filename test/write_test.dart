@@ -144,10 +144,7 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('spark-text'))).data,
         sparkForDay(_now),
       );
-      expect(
-        find.textContaining('not end-to-end encrypted'),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('privacy-note')), findsOneWidget);
       expect(find.text('Nothing here yet.'), findsOneWidget);
     });
 
