@@ -613,7 +613,9 @@ void main() {
       expect(drafts.map, isEmpty);
     });
 
-    testWidgets('a refused backup keeps the page and says so', (tester) async {
+    testWidgets('a refused backup keeps the page and retries on its own', (
+      tester,
+    ) async {
       final remote = FakeJournal()..failWith = StateError('refused');
       final book = JournalBook(SyncedJournalStore(remote, _Phone()));
       await show(tester, WriteHomePage(now: _now), book: book);
@@ -627,17 +629,23 @@ void main() {
 
       expect(book.entries.single.text, 'a long day');
       expect(find.text('1 page'), findsOneWidget);
-      expect(find.byKey(const Key('sync-notice')), findsOneWidget);
-      expect(
-        find.textContaining('1 change is only on this phone'),
-        findsOneWidget,
-      );
+      // Nothing alarming on the page; the card says where it stands.
+      expect(find.text('Try again'), findsNothing);
+      await tapVisible(tester, find.byKey(const Key('privacy-note')));
+      expect(find.byKey(const Key('privacy-waiting')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('privacy-close')));
+      await tester.pumpAndSettle();
 
+      // The server accepts again: the next quiet retry sends the page.
       remote.failWith = null;
-      await tapVisible(tester, find.byKey(const Key('sync-retry')));
-      expect(find.byKey(const Key('sync-notice')), findsNothing);
+      await tester.pump(const Duration(seconds: 16));
+      await tester.pumpAndSettle();
       expect(remote.entries.single.text, 'a long day');
+      expect(book.unsynced, 0);
+      await tapVisible(tester, find.byKey(const Key('privacy-note')));
+      expect(find.byKey(const Key('privacy-waiting')), findsNothing);
     });
+
     testWidgets('a journal that arrives after the screen still shows its pages', (
       tester,
     ) async {

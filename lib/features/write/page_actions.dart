@@ -1,8 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
-import '../../app/theme/mm_colors.dart';
 import 'share_card.dart';
 
 /// Asks first, then deletes [e] and says so. Returns true when it is gone.
@@ -147,104 +145,6 @@ class PageMenu extends StatelessWidget {
         const PopupMenuItem(value: 2, child: Text('Share as picture')),
         const PopupMenuItem(value: 3, child: Text('Delete')),
       ],
-    );
-  }
-}
-
-/// A notice that some pages are only on this phone so far, with a way to
-/// try the backup again. Draws nothing when everything is backed up.
-class SyncNotice extends StatefulWidget {
-  const SyncNotice({super.key, required this.book, required this.onChanged});
-
-  final JournalBook? book;
-  final VoidCallback onChanged;
-
-  @override
-  State<SyncNotice> createState() => _SyncNoticeState();
-}
-
-class _SyncNoticeState extends State<SyncNotice> {
-  bool _trying = false;
-
-  Future<void> _retry() async {
-    setState(() => _trying = true);
-    try {
-      await widget.book?.open();
-    } catch (_) {
-      // The notice stays; the pages are still on the phone.
-    }
-    if (!mounted) return;
-    setState(() => _trying = false);
-    widget.onChanged();
-  }
-
-  static String _why(Object? problem) {
-    if (problem is FirebaseException && problem.code == 'permission-denied') {
-      return 'Your account did not accept them yet (permission denied).';
-    }
-    return 'Waiting for a connection to your account.';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final book = widget.book;
-    final waiting = book?.unsynced ?? 0;
-    if (book == null || waiting == 0) return const SizedBox.shrink();
-    final c = MmColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: DecoratedBox(
-        key: const Key('sync-notice'),
-        decoration: BoxDecoration(
-          color: c.surface2,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: c.line),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(Icons.cloud_off_rounded, size: 20, color: c.muted),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      waiting == 1
-                          ? '1 change is only on this phone'
-                          : '$waiting changes are only on this phone',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'They are safe here. ${_why(book.syncProblem)}',
-                      style: TextStyle(
-                        color: c.muted,
-                        fontSize: 12.5,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              TextButton(
-                key: const Key('sync-retry'),
-                style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-                onPressed: _trying ? null : _retry,
-                child: Text(_trying ? 'Trying…' : 'Try again'),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

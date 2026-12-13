@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
@@ -29,10 +31,28 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
 
   JournalBook? get _book => ref.read(journalBookProvider);
 
+  Timer? _backup;
+  bool _backing = false;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _backup = Timer.periodic(const Duration(seconds: 15), (_) => _backUp());
+  }
+
+  /// Quietly sends pages that are still only on the phone.
+  Future<void> _backUp() async {
+    final book = _book;
+    if (_backing || book == null || book.unsynced == 0) return;
+    _backing = true;
+    try {
+      await book.open();
+    } catch (_) {
+      // Tried again in a few seconds.
+    }
+    _backing = false;
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
@@ -50,6 +70,7 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
 
   @override
   void dispose() {
+    _backup?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -130,12 +151,6 @@ class _PagesLibraryPageState extends ConsumerState<PagesLibraryPage> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
               children: [
-                SyncNotice(
-                  book: book,
-                  onChanged: () {
-                    if (mounted) setState(() {});
-                  },
-                ),
                 TextField(
                   key: const Key('pages-search'),
                   controller: _search,

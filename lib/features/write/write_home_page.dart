@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindmate_core/mindmate_core.dart';
@@ -12,6 +14,7 @@ import '../practices/practice_widgets.dart';
 import 'draft_store.dart';
 import 'page_actions.dart';
 import 'page_tile.dart';
+import 'privacy_sheet.dart';
 import 'pages_library_page.dart';
 import 'write_editor_page.dart';
 import 'write_style.dart';
@@ -36,10 +39,34 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
   /// Purposes with words written but not saved yet.
   Set<String> _drafts = const {};
 
+  Timer? _backup;
+  bool _backing = false;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _backup = Timer.periodic(const Duration(seconds: 15), (_) => _backUp());
+  }
+
+  @override
+  void dispose() {
+    _backup?.cancel();
+    super.dispose();
+  }
+
+  /// Quietly sends pages that are still only on the phone.
+  Future<void> _backUp() async {
+    final book = ref.read(journalBookProvider);
+    if (_backing || book == null || book.unsynced == 0) return;
+    _backing = true;
+    try {
+      await book.open();
+    } catch (_) {
+      // Tried again in a few seconds.
+    }
+    _backing = false;
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
@@ -185,12 +212,6 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
                         : '${pages.length} pages',
                     onSeeAll: pages.isEmpty ? null : _library,
                   ),
-                  SyncNotice(
-                    book: book,
-                    onChanged: () {
-                      if (mounted) setState(() {});
-                    },
-                  ),
                   for (final e in recent) ...[
                     PageTile(
                       entry: e,
@@ -238,7 +259,7 @@ class _WriteHomePageState extends ConsumerState<WriteHomePage> {
                       ),
                     ),
                   const SizedBox(height: 22),
-                  const _PrivacyNote(),
+                  PrivacyCard(book: book),
                 ],
               ),
             ),
@@ -410,65 +431,6 @@ class _PurposeTile extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrivacyNote extends StatelessWidget {
-  const _PrivacyNote();
-
-  void _explain(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('How your pages are kept'),
-        content: const Text(
-          'They are saved on this phone first, then backed up to your '
-          'MindMate account.\n\n'
-          'Only you can open them. They are not end-to-end encrypted, so '
-          'leave passwords and card numbers out.\n\n'
-          'Delete a page any time. Deleting your account removes them all.\n\n'
-          'To speak instead of type, tap the microphone on your keyboard.',
-          style: TextStyle(height: 1.45),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('privacy-close'),
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = MmColors.of(context);
-    return InkWell(
-      key: const Key('privacy-note'),
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => _explain(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-        child: Row(
-          children: [
-            Icon(Icons.lock_outline_rounded, size: 16, color: c.faint),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Private to you. See how your pages are kept.',
-                style: TextStyle(
-                  color: c.faint,
-                  fontSize: 12.5,
-                  decoration: TextDecoration.underline,
-                  decorationColor: c.faint,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
