@@ -135,7 +135,7 @@ class AboutIreneSheet extends ConsumerWidget {
                             sees
                                 ? 'Irene gets exactly this, and never your '
                                       'notes:'
-                                : 'Off. If you turn it on, Irene gets a short '
+                                : 'If you turn it on, Irene gets a short '
                                       'summary like the one below, never your '
                                       'notes:',
                             style: TextStyle(
