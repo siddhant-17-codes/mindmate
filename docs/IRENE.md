@@ -112,6 +112,16 @@ Rules, enforced on the server: none in the first reply (listen first), none in a
 
 **Why keywords and not embeddings yet:** at 17 items, keyword retrieval is fast, free, explainable and testable in CI. The held-out evals below show it is precise but misses unfamiliar phrasing. In a wellbeing app a wrong suggestion is worse than none, so precision came first. Multilingual embeddings (bge-m3 on Workers AI) are the next step to raise recall.
 
+### Coming back from a step
+
+When the person taps Start, finishes (or leaves early) and answers the Better / Same / Worse sheet, the app remembers what happened on that reply: `better`, `same`, `worse`, `finished` (skipped the question) or `left` (backed out before the end). Back in the chat:
+
+- A few tap-to-send replies appear, written as things a person would say and chosen by how it went ("I feel a bit sleepier" / "Not much changed" / "Something else is bothering me" / "I couldn't finish it" ...). Nothing is asked of them, and the choices go as soon as they write anything.
+- The next message carries `context.step {id, outcome}`. The Worker validates it and tells the model what was done and how it went, so Irene responds to it and does not ask again how they feel. Worse is handled gently, and the same step is not pushed again. Leaving early is never framed as failing.
+- The button reads "Again" once the step has been tried.
+
+Nothing here is AI-generated on the phone: the chips are fixed text per outcome (`ireneFollowUps`), and Irene's reply still goes through the same safety checks as any other.
+
 ## Evals
 
 Run in CI on every pull request (`backend/test/evals.test.ts`, data in `backend/evals/`).
