@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/mm_colors.dart';
@@ -224,70 +225,137 @@ Future<void> _deleteAll(BuildContext context, WidgetRef ref) async {
   if (context.mounted) Navigator.pop(context);
 }
 
-/// An on/off switch that stays easy to see in Night and Day: an outlined
-/// track with a solid knob when off, the moon's colour when on, and the
-/// word beside it.
-class MoonSwitch extends StatelessWidget {
+/// An on/off switch that stays easy to see in Night and Day: a clear
+/// outlined track with a round knob when off, a lit track with a soft glow
+/// and a tick when on, and the word beside it. The knob stretches under the
+/// finger, and can be tapped or dragged.
+class MoonSwitch extends StatefulWidget {
   const MoonSwitch({super.key, required this.value, required this.onChanged});
 
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
+  State<MoonSwitch> createState() => _MoonSwitchState();
+}
+
+class _MoonSwitchState extends State<MoonSwitch> {
+  static const _slide = Duration(milliseconds: 240);
+
+  bool _down = false;
+  bool _dragged = false;
+
+  void _set(bool v) {
+    if (v == widget.value) return;
+    HapticFeedback.selectionClick();
+    widget.onChanged(v);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     final night = c.shadow.isEmpty;
-    final on = c.accent;
+    final value = widget.value;
+    final lit = Color.lerp(c.accent, Colors.white, night ? 0.22 : 0.18)!;
+    final offFill = Color.alphaBlend(
+      c.muted.withValues(alpha: night ? 0.18 : 0.14),
+      c.surface2,
+    );
+    final knob = value ? (night ? c.ground : Colors.white) : c.muted;
     return Semantics(
       toggled: value,
       button: true,
       label: value ? 'On' : 'Off',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => onChanged(!value),
+        onTapDown: (_) => setState(() => _down = true),
+        onTapCancel: () => setState(() => _down = false),
+        onTap: () {
+          setState(() => _down = false);
+          _set(!value);
+        },
+        onHorizontalDragStart: (_) => setState(() {
+          _down = true;
+          _dragged = false;
+        }),
+        onHorizontalDragUpdate: (d) {
+          if (_dragged || d.delta.dx.abs() < 1) return;
+          _dragged = true;
+          _set(d.delta.dx > 0);
+        },
+        onHorizontalDragEnd: (_) => setState(() => _down = false),
+        onHorizontalDragCancel: () => setState(() => _down = false),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                value ? 'On' : 'Off',
+              AnimatedDefaultTextStyle(
+                duration: _slide,
                 style: TextStyle(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: value ? c.text : c.muted,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
+                  color: value ? c.accent : c.muted,
                 ),
+                child: Text(value ? 'On' : 'Off'),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 50,
-                height: 30,
+                duration: _slide,
+                curve: Curves.easeOutCubic,
+                width: 58,
+                height: 34,
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: value ? on : c.surface,
-                  borderRadius: BorderRadius.circular(15),
+                  gradient:
+                      value
+                          ? LinearGradient(colors: [c.accent, lit])
+                          : LinearGradient(colors: [offFill, offFill]),
+                  borderRadius: BorderRadius.circular(17),
                   border: Border.all(
-                    color: value ? on : c.muted,
-                    width: 1.6,
+                    color: value ? lit : c.muted,
+                    width: value ? 1 : 1.5,
                   ),
+                  boxShadow: [
+                    if (value)
+                      BoxShadow(
+                        color: c.accent.withValues(alpha: night ? 0.45 : 0.35),
+                        blurRadius: 12,
+                        spreadRadius: -1,
+                      ),
+                  ],
                 ),
                 child: AnimatedAlign(
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
+                  duration: _slide,
+                  curve: Curves.easeOutCubic,
                   alignment:
                       value ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    width: 21,
-                    height: 21,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    curve: Curves.easeOut,
+                    width: _down ? 31 : 26,
+                    height: 26,
                     decoration: BoxDecoration(
-                      color: value ? (night ? c.ground : Colors.white) : c.muted,
-                      shape: BoxShape.circle,
+                      color: knob,
+                      borderRadius: BorderRadius.circular(13),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x40000000),
+                          blurRadius: 4,
+                          offset: Offset(0, 1.5),
+                        ),
+                      ],
                     ),
-                    child:
-                        value
-                            ? Icon(Icons.check_rounded, size: 14, color: on)
-                            : null,
+                    child: AnimatedOpacity(
+                      duration: _slide,
+                      opacity: value ? 1 : 0,
+                      child: Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: c.accent,
+                      ),
+                    ),
                   ),
                 ),
               ),

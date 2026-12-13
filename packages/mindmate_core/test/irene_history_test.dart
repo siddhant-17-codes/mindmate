@@ -182,13 +182,42 @@ void main() {
   });
 
   group('labels', () {
-    test('day dividers', () {
+    test('day dividers carry the date', () {
       final today = DateTime(2026, 12, 13);
-      expect(ireneDayLabel(DateTime(2026, 12, 13, 23), today), 'Today');
-      expect(ireneDayLabel(DateTime(2026, 12, 12, 1), today), 'Yesterday');
-      expect(ireneDayLabel(DateTime(2026, 12, 9), today), 'Wednesday');
+      expect(
+        ireneDayLabel(DateTime(2026, 12, 13, 23), today),
+        'Today · 13 Dec',
+      );
+      expect(
+        ireneDayLabel(DateTime(2026, 12, 12, 1), today),
+        'Yesterday · 12 Dec',
+      );
+      expect(ireneDayLabel(DateTime(2026, 12, 9), today), 'Wednesday · 9 Dec');
       expect(ireneDayLabel(DateTime(2026, 12, 1), today), 'Tue, 1 Dec');
       expect(ireneDayLabel(DateTime(2025, 12, 1), today), 'Mon, 1 Dec 2025');
+    });
+
+    test('dates and stamps', () {
+      final today = DateTime(2026, 12, 13);
+      expect(ireneDate(DateTime(2026, 3, 4), today), '4 Mar');
+      expect(ireneDate(DateTime(2025, 3, 4), today), '4 Mar 2025');
+      expect(
+        ireneWhen(DateTime(2026, 12, 13, 20, 22), today),
+        'Today, 13 Dec · 8:22 pm',
+      );
+      expect(
+        ireneWhen(DateTime(2026, 12, 12, 9, 5), today),
+        'Yesterday, 12 Dec · 9:05 am',
+      );
+      expect(
+        ireneWhen(DateTime(2026, 12, 9, 12, 0), today),
+        'Wed, 9 Dec · 12:00 pm',
+      );
+      expect(
+        ireneWhen(DateTime(2025, 12, 9, 12, 0), today),
+        'Tue, 9 Dec 2025 · 12:00 pm',
+      );
+      expect(ireneStamp(DateTime(2026, 12, 9, 20, 22), today), '9 Dec, 8:22 pm');
     });
 
     test('clock times', () {

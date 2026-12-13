@@ -79,7 +79,7 @@ class _BreathingMoonState extends State<BreathingMoon>
   }
 }
 
-/// The label between days: Today, Yesterday, Friday, Tue, 1 Dec.
+/// The label between days: Today · 13 Dec, Friday · 11 Dec, Tue, 1 Dec.
 class DayDivider extends StatelessWidget {
   const DayDivider({super.key, required this.label});
 
@@ -125,9 +125,13 @@ class IreneBubble extends StatefulWidget {
     required this.message,
     required this.showAvatar,
     required this.tight,
+    required this.today,
   });
 
   final IreneMessage message;
+
+  /// The day it is now, so a tapped time can leave out this year.
+  final DateTime today;
 
   /// Irene's moon beside the last of her messages in a row.
   final bool showAvatar;
@@ -217,7 +221,7 @@ class _IreneBubbleState extends State<IreneBubble> {
                   right: user ? 4 : 0,
                 ),
                 child: Text(
-                  ireneClock(m.at),
+                  ireneStamp(m.at, widget.today),
                   style: TextStyle(fontSize: 11, color: c.faint),
                 ),
               )

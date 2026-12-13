@@ -74,7 +74,7 @@ The chat itself stays clean: only the conversation, the crisis card when needed,
 
 Irene is a companion, not a task tool, so she works like a conversation with one person rather than a list of task chats.
 
-- **One ongoing chat.** The dock and Today open it where it was left. A call, a lost signal or a closed app loses nothing. Days are marked with small dividers (Today, Yesterday, Friday, Tue, 1 Dec).
+- **One ongoing chat.** The dock and Today open it where it was left. A call, a lost signal or a closed app loses nothing. Days are marked with small dividers (Today · 13 Dec, Yesterday · 12 Dec, Friday · 11 Dec, Tue, 1 Dec). Tapping a message shows its date and time; Past chats show the date too.
 - **Start fresh** (⋮ menu) moves the current chat to **Past chats** and opens an empty one. Past chats lists the rest, newest first, with the first line and the day; any of them can be opened, carried on, or deleted. Talking in a past chat makes it the ongoing one again.
 - **A page gets its own chat.** "Talk to Irene about this" opens the chat about that page (the same one each time) and never replaces the ongoing chat.
 - **Where it lives.** The phone's copy (a file per account in the app's private folder) is what the screen reads, so it opens at once and works offline. Each message is also written to `users/{uid}/chats/{id}/messages/{id}`; a new phone with no copy gets the last 30 conversations back from there. Page text stays on the phone. Deleting a chat removes both copies; deleting the account removes everything.

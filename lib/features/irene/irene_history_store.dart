@@ -98,13 +98,20 @@ class DeviceIreneHistoryStore implements IreneHistoryStore {
           .limit(30)
           .get()
           .timeout(const Duration(seconds: 12));
-      for (final doc in chats.docs) {
-        final messages = await doc.reference
-            .collection('messages')
-            .orderBy('createdAt')
-            .limit(IreneArchive.maxEntries)
-            .get()
-            .timeout(const Duration(seconds: 12));
+      // Every conversation's messages are fetched at the same time.
+      final fetched = await Future.wait(
+        chats.docs.map(
+          (doc) => doc.reference
+              .collection('messages')
+              .orderBy('createdAt')
+              .limit(IreneArchive.maxEntries)
+              .get()
+              .timeout(const Duration(seconds: 12)),
+        ),
+      );
+      for (var i = 0; i < chats.docs.length; i++) {
+        final doc = chats.docs[i];
+        final messages = fetched[i];
         final entries = <IreneEntry>[];
         for (final m in messages.docs) {
           final d = m.data();

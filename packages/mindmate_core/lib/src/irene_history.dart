@@ -289,26 +289,46 @@ const _months = [
   'Dec',
 ];
 
-/// The divider above a day's messages: Today, Yesterday, a weekday within
-/// the last week, then a short date (with the year once it is not this
-/// year).
-String ireneDayLabel(DateTime day, DateTime today) {
-  final d = DateTime(day.year, day.month, day.day);
-  final t = DateTime(today.year, today.month, today.day);
-  final back =
-      DateTime.utc(
-        t.year,
-        t.month,
-        t.day,
-      ).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
-  if (back == 0) return 'Today';
-  if (back == 1) return 'Yesterday';
-  if (back > 1 && back < 7) return _weekdays[d.weekday - 1];
-  final short =
-      '${_weekdays[d.weekday - 1].substring(0, 3)}, ${d.day} '
-      '${_months[d.month - 1]}';
-  return d.year == t.year ? short : '$short ${d.year}';
+int _daysBack(DateTime day, DateTime today) {
+  final d = DateTime.utc(day.year, day.month, day.day);
+  final t = DateTime.utc(today.year, today.month, today.day);
+  return t.difference(d).inDays;
 }
+
+/// The date alone, like "9 Dec", with the year once it is not this year.
+String ireneDate(DateTime day, DateTime today) {
+  final short = '${day.day} ${_months[day.month - 1]}';
+  return day.year == today.year ? short : '$short ${day.year}';
+}
+
+/// The divider above a day's messages. The last week reads Today,
+/// Yesterday, or the weekday, each with its date; older days read like
+/// "Tue, 1 Dec" (with the year once it is not this year).
+String ireneDayLabel(DateTime day, DateTime today) {
+  final back = _daysBack(day, today);
+  final date = ireneDate(day, today);
+  if (back == 0) return 'Today · $date';
+  if (back == 1) return 'Yesterday · $date';
+  if (back > 1 && back < 7) return '${_weekdays[day.weekday - 1]} · $date';
+  return '${_weekdays[day.weekday - 1].substring(0, 3)}, $date';
+}
+
+/// Where a chat was last touched, for the list of past chats: the day with
+/// its date and the clock time, like "Wed, 9 Dec · 8:22 pm".
+String ireneWhen(DateTime at, DateTime today) {
+  final back = _daysBack(at, today);
+  final date = ireneDate(at, today);
+  final day = switch (back) {
+    0 => 'Today, $date',
+    1 => 'Yesterday, $date',
+    _ => '${_weekdays[at.weekday - 1].substring(0, 3)}, $date',
+  };
+  return '$day · ${ireneClock(at)}';
+}
+
+/// What a tapped message shows: its date and time, like "9 Dec, 8:22 pm".
+String ireneStamp(DateTime at, DateTime today) =>
+    '${ireneDate(at, today)}, ${ireneClock(at)}';
 
 /// Whether two moments fall on the same calendar day.
 bool ireneSameDay(DateTime a, DateTime b) =>

@@ -151,7 +151,7 @@ class _Row extends StatelessWidget {
     final c = MmColors.of(context);
     final page = conversation.topicTitle;
     final count = conversation.entries.length;
-    final when = ireneDayLabel(conversation.updatedAt, today);
+    final when = ireneWhen(conversation.updatedAt, today);
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: onOpen,
@@ -194,6 +194,8 @@ class _Row extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '$when · $count message${count == 1 ? '' : 's'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: c.muted, fontSize: 12.5),
                   ),
                 ],

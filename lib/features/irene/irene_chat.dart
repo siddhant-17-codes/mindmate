@@ -226,21 +226,21 @@ class IreneChat extends ChangeNotifier {
         id: reply.id,
         role: 'assistant',
         text: reply.text,
-        at: history.now(),
+        at: reply.at,
         risk: reply.risk,
       ),
     );
     _changed();
   }
 
-  Future<String> _steady(List<ChatTurn> history, RiskLevel local) async {
+  Future<String> _steady(List<ChatTurn> turns, RiskLevel local) async {
     final bank = await _bank;
     if (bank == null) return lastResort;
     if (crisis || local == RiskLevel.crisis) return bank.crisisReply;
     return bank
         .reply([
           if (topic != null) SteadyTurn('user', topic!.text),
-          for (final t in history) SteadyTurn(t.role, t.text),
+          for (final t in turns) SteadyTurn(t.role, t.text),
         ])
         .text;
   }

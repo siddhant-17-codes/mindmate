@@ -316,6 +316,7 @@ class _IreneChatViewState extends ConsumerState<_IreneChatView> {
           key: ValueKey(m.id),
           message: m,
           tight: tight,
+          today: today,
           showAvatar: !m.isUser && lastOfRun,
         ),
       );

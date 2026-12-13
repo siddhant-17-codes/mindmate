@@ -444,6 +444,36 @@ void main() {
       expect(find.byType(AboutIreneSheet), findsNothing);
     });
 
+    testWidgets('the switch can be dragged as well as tapped', (tester) async {
+      final settings = await pump(tester);
+      await tester.tap(find.byKey(const Key('irene-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('irene-about')));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const Key('irene-sees-pattern')),
+        const Offset(40, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(settings.value, isTrue);
+      await tester.drag(
+        find.byKey(const Key('irene-sees-pattern')),
+        const Offset(-40, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(settings.value, isFalse);
+    });
+
+    testWidgets('tapping a message shows its date and time', (tester) async {
+      await pump(tester, scripts: [ok]);
+      await tester.tap(find.byKey(const Key('irene-starter-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('13 Dec, 8:30 pm'), findsNothing);
+      await tester.tap(find.text('I had a rough day'));
+      await tester.pumpAndSettle();
+      expect(find.text('13 Dec, 8:30 pm'), findsOneWidget);
+    });
+
     testWidgets('a chat about a page names the page', (tester) async {
       await pump(
         tester,
@@ -462,7 +492,7 @@ void main() {
       await pump(tester);
       expect(find.text('I had a rough day'), findsOneWidget);
       expect(find.text('I hear you.'), findsOneWidget);
-      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Today · 13 Dec'), findsOneWidget);
       expect(find.byKey(const Key('irene-intro')), findsNothing);
     });
 

@@ -6,6 +6,7 @@ import '../../app/theme/mm_colors.dart';
 import '../../app/theme/theme_mode.dart';
 import '../../screens/main/account_actions.dart';
 import '../../services/firebase/firebase_auth.dart';
+import '../../ui/irene_moon.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
 import '../../ui/sky_header.dart';
@@ -67,6 +68,7 @@ class MePage extends ConsumerWidget {
       String? detail,
       Color? color,
       bool divider = true,
+      Widget? leading,
     }) {
       return InkWell(
         onTap: onTap,
@@ -77,7 +79,7 @@ class MePage extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: color ?? c.muted),
+              leading ?? Icon(icon, size: 20, color: color ?? c.muted),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -190,6 +192,15 @@ class MePage extends ConsumerWidget {
                         'About Irene',
                         Icons.nightlight_outlined,
                         () => showAboutIrene(context),
+                        leading: const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: OverflowBox(
+                            maxWidth: 40,
+                            maxHeight: 40,
+                            child: IreneMoon(size: 40),
+                          ),
+                        ),
                       ),
                       row(
                         'Export my data',
