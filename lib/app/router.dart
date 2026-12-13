@@ -4,6 +4,7 @@ import 'package:mindmate_core/mindmate_core.dart';
 
 import '../ui/notify.dart';
 import '../features/auth/forgot_password_page.dart';
+import '../features/auth/onboarding_page.dart';
 import '../features/auth/sign_in_page.dart';
 import '../features/auth/sign_up_page.dart';
 import '../features/auth/splash_page.dart';
@@ -15,15 +16,7 @@ import '../features/irene/irene_page.dart';
 import '../features/me/me_page.dart';
 import '../features/practices/practices_page.dart';
 import '../features/shell/main_shell.dart';
-import '../screens/onboarding/anonymous.dart';
-import '../screens/onboarding/onboarding.dart';
-import '../screens/onboarding/personal_details.dart';
 import '../screens/screening/screening_choice_page.dart';
-import '../screens/survey/night_checkin_intro_screen.dart';
-import '../screens/survey/night_checkin_screen.dart';
-import '../screens/survey/survey_intro_screen.dart';
-import '../screens/survey/survey_options_screen.dart';
-import '../screens/survey/survey_screen.dart';
 
 /// Every screen of the app, by path.
 final GoRouter appRouter = GoRouter(
@@ -43,9 +36,7 @@ final List<GoRoute> appRoutes = [
   _page('/forgot-password', (_) => const ForgotPasswordPage()),
   _page('/email-verify', (_) => const VerifyEmailPage()),
   _page('/reset-password', (_) => const ResetLinkSentPage()),
-  _page('/onboarding', (_) => const OnBoarding()),
-  _page('/personal-details', (_) => const PersonalDetails()),
-  _page('/anonymous', (_) => const Anonymous()),
+  _page('/onboarding', (_) => const OnboardingPage()),
   _page('/home-page', (_) => const MainShell()),
   _page(
     '/checkin',
@@ -56,16 +47,6 @@ final List<GoRoute> appRoutes = [
   ),
   _page('/profile', (_) => const MePage()),
   _page('/balance', (_) => const PracticesPage()),
-  _page(
-    '/survey',
-    (s) => SurveyOptionsScreen(
-      showThankYou: s.extra is Map && (s.extra as Map)['showThankYou'] == true,
-    ),
-  ),
-  _page('/survey-intro', (_) => const SurveyIntroScreen()),
-  _page('/survey-screen', (_) => const SurveyScreen()),
-  _page('/night-checkin-intro', (_) => const NightCheckinIntroScreen()),
-  _page('/night-checkin', (_) => const NightCheckInScreen()),
   _page('/screening', (_) => const ScreeningChoicePage()),
   _page(
     '/chat',

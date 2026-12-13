@@ -117,16 +117,12 @@ flutter:
     # Irene's steady-mode replies, shared with the backend.
     - shared/irene/responses.json
     - assets/
-    - assets/text/
     - assets/elements/
     - assets/sounds/
     - assets/music/
     - assets/poses/
     - assets/images/
     - assets/logo.svg
-    - assets/oval1.svg
-    - assets/memphisBg.svg
-    - assets/memphis.png
 
 
   # An image asset can refer to one or more resolution-specific "variants", see
