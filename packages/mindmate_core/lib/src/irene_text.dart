@@ -83,7 +83,10 @@ String _creditName(String line) =>
 String _unquote(String text) {
   var t = text.trim();
   // Emphasis wrapped around the whole quote adds nothing inside the card.
-  final wrapped = RegExp(r'^(\*{1,2}|_{1,2})(.+)\1$', dotAll: true).firstMatch(t);
+  final wrapped = RegExp(
+    r'^(\*{1,2}|_{1,2})(.+)\1$',
+    dotAll: true,
+  ).firstMatch(t);
   if (wrapped != null) t = wrapped.group(2)!.trim();
   if (t.length > 2 &&
       (t.startsWith('“') || t.startsWith('"')) &&
@@ -103,7 +106,10 @@ List<IreneBlock> ireneBlocks(String raw) {
   IreneBlock quoteBlock(String body, String? source) => IreneBlock(
     IreneBlockKind.quote,
     ireneSpans(_unquote(body)),
-    source: source == null || source.isEmpty ? null : ireneSpans(source).map((s) => s.text).join(),
+    source:
+        source == null || source.isEmpty
+            ? null
+            : ireneSpans(source).map((s) => s.text).join(),
   );
 
   void flushQuote() {

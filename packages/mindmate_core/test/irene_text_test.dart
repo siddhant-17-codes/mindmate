@@ -101,7 +101,10 @@ void main() {
         IreneBlockKind.quote,
         IreneBlockKind.paragraph,
       ]);
-      expect(blocks[1].text, 'The wound is the place\nwhere the light enters you.');
+      expect(
+        blocks[1].text,
+        'The wound is the place\nwhere the light enters you.',
+      );
       expect(blocks[1].source, 'Rumi');
     });
 
@@ -150,7 +153,10 @@ void main() {
     });
 
     test('copying a quote keeps its credit', () {
-      expect(ireneTextPlain('> Be here.\n> — Ram Dass'), 'Be here.\n— Ram Dass');
+      expect(
+        ireneTextPlain('> Be here.\n> — Ram Dass'),
+        'Be here.\n— Ram Dass',
+      );
     });
 
     test('headings become bold lines; rules and fences disappear', () {

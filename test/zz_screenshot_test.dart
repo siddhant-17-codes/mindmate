@@ -291,13 +291,13 @@ void main() {
   testWidgets(
     'actions night',
     (t) => shoot(t, 'actions_night', withHistory: true, before: () async {
-      await t.longPress(find.text('I had a rough day'));
+      await t.longPress(find.text('Koi shayari bhi sunao'));
     }),
   );
   testWidgets(
     'editing day',
     (t) => shoot(t, 'editing_day', theme: 'day', withHistory: true, before: () async {
-      await t.longPress(find.text('I had a rough day'));
+      await t.longPress(find.text('Koi shayari bhi sunao'));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('msg-edit')));
     }),
@@ -317,7 +317,7 @@ void main() {
   testWidgets(
     'tapped time day',
     (t) => shoot(t, 'tapped_day', theme: 'day', withHistory: true, before: () async {
-      await t.tap(find.text('I had a rough day'));
+      await t.tap(find.text('Koi shayari bhi sunao'));
     }),
   );
   testWidgets('empty night', (t) => shoot(t, 'empty_night'));

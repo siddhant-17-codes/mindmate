@@ -241,7 +241,10 @@ void main() {
         ireneWhen(DateTime(2025, 12, 9, 12, 0), today),
         'Tue, 9 Dec 2025 · 12:00 pm',
       );
-      expect(ireneStamp(DateTime(2026, 12, 9, 20, 22), today), '9 Dec, 8:22 pm');
+      expect(
+        ireneStamp(DateTime(2026, 12, 9, 20, 22), today),
+        '9 Dec, 8:22 pm',
+      );
     });
 
     test('clock times', () {
