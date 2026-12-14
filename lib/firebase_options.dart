@@ -55,7 +55,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyANFYRCNooz5aKBJhPrY9atMdkrGGFLbpw',
-    appId: '1:851858746438:android:c5e700bd5943cf4a59ee47',
+    appId: '1:851858746438:android:48f1abee4cf50d6659ee47',
     messagingSenderId: '851858746438',
     projectId: 'mindmate-application',
     storageBucket: 'mindmate-application.firebasestorage.app',
