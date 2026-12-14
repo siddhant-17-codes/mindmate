@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/app_info.dart';
 import '../../app/theme/mm_colors.dart';
 import '../../app/theme/theme_mode.dart';
 import '../../screens/main/account_actions.dart';
@@ -9,11 +10,14 @@ import '../../services/firebase/firebase_auth.dart';
 import '../../ui/irene_moon.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
+import '../../ui/notify.dart';
 import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
 import '../circle/check_on_me.dart';
 import '../irene/about_irene_sheet.dart';
+import 'about_mindmate_sheet.dart';
+import 'account_settings.dart';
 import '../shell/dock.dart';
 import '../today/today_page.dart';
 
@@ -106,7 +110,11 @@ class MePage extends ConsumerWidget {
         children: [
           SkyHeader(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
-            child: Row(
+            child: InkWell(
+              key: const Key('me-header'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => showEditName(context, name),
+              child: Row(
               children: [
                 Container(
                   width: 56,
@@ -148,7 +156,9 @@ class MePage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                Icon(Icons.edit_outlined, size: 18, color: c.faint),
               ],
+            ),
             ),
           ),
           // The first card rises into the sky, as on Today.
@@ -189,6 +199,26 @@ class MePage extends ConsumerWidget {
                         ),
                       ),
                       row(
+                        'Edit name',
+                        Icons.badge_outlined,
+                        () => showEditName(context, name),
+                      ),
+                      row(
+                        'Change password',
+                        Icons.key_outlined,
+                        () {
+                          if (ref.read(accountSettingsProvider).usesPassword) {
+                            showChangePassword(context);
+                          } else {
+                            snack(
+                              'Managed by Google',
+                              'You sign in with Google, so change your '
+                                  'password in your Google account.',
+                            );
+                          }
+                        },
+                      ),
+                      row(
                         'About Irene',
                         Icons.nightlight_outlined,
                         () => showAboutIrene(context),
@@ -201,6 +231,12 @@ class MePage extends ConsumerWidget {
                             child: IreneMoon(size: 40),
                           ),
                         ),
+                      ),
+                      row(
+                        'About MindMate',
+                        Icons.info_outline,
+                        () => showAboutMindMate(context),
+                        detail: 'v$appVersion',
                       ),
                       row(
                         'Export my data',
