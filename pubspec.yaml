@@ -50,6 +50,8 @@ dependencies:
   firebase_core: ^3.13.0
   firebase_auth: ^5.5.2
   cloud_firestore: ^5.6.6
+  # Crash reports: no personal data attached, off switch on Me.
+  firebase_crashlytics: ^4.3.5
   
   #Other dependencies
   intl_phone_field: ^3.1.0

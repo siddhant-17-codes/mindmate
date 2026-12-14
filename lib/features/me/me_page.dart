@@ -19,7 +19,9 @@ import '../irene/about_irene_sheet.dart';
 import '../reminders/reminder_sheet.dart';
 import '../reminders/reminders.dart';
 import 'about_mindmate_sheet.dart';
+import '../../services/crash_reporting.dart';
 import 'account_settings.dart';
+import 'crash_reports_sheet.dart';
 import '../shell/dock.dart';
 import '../today/today_page.dart';
 
@@ -281,6 +283,15 @@ class MePage extends ConsumerWidget {
                         Icons.info_outline,
                         () => showAboutMindMate(context),
                         detail: 'v$appVersion',
+                      ),
+                      row(
+                        'Crash reports',
+                        Icons.bug_report_outlined,
+                        () => showCrashReportsSheet(context),
+                        detail:
+                            ref.watch(crashReportsEnabledProvider)
+                                ? 'On'
+                                : 'Off',
                       ),
                       row(
                         'Export my data',

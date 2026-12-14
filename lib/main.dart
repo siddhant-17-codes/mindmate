@@ -1,8 +1,11 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:mindmate/app/router.dart';
 import 'package:mindmate/controllers/auth_controller.dart';
 import 'package:mindmate/ui/notify.dart';
 import 'package:mindmate/app/theme/mm_theme.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
+import 'package:mindmate/services/crash_reporting.dart';
 import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -20,9 +23,23 @@ Future<void> main() async {
   await GetStorage.init();
   await removeLegacyLocalKeys(DeviceValues());
   await Firebase.initializeApp();
+  // Crash reports: anything that escapes the app is recorded (if the person
+  // has not turned them off), then shown as usual.
+  final crash = CrashReporting(
+    store: DeviceCrashStore(),
+    backend: FirebaseCrashBackend(),
+  );
+  await crash.start();
+  FlutterError.onError = crash.onFlutterError;
+  PlatformDispatcher.instance.onError = crash.onPlatformError;
   await loadServices();
   AuthController.to.start();
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(
+    ProviderScope(
+      overrides: [crashReportingProvider.overrideWithValue(crash)],
+      child: const MyApp(),
+    ),
+  );
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
   );
