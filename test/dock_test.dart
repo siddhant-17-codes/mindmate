@@ -40,13 +40,18 @@ void main() {
     expect(irene.dx, lessThan(practices.dx));
   });
 
-  testWidgets('the lit pill slides under the open tab', (tester) async {
-    await pump(tester, current: DockTab.today);
-    final first = tester.getCenter(find.byKey(const Key('dock-pill')));
+  testWidgets('the open tab shows a filled icon, the others outlines', (
+    tester,
+  ) async {
+    await pump(tester, current: DockTab.pattern);
+    expect(find.byIcon(Icons.insights), findsOneWidget);
+    expect(find.byIcon(Icons.insights_outlined), findsNothing);
+    expect(find.byIcon(Icons.wb_sunny_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.spa_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
     await pump(tester, current: DockTab.me);
-    await tester.pumpAndSettle();
-    final last = tester.getCenter(find.byKey(const Key('dock-pill')));
-    expect(last.dx, greaterThan(first.dx));
+    expect(find.byIcon(Icons.person), findsOneWidget);
+    expect(find.byIcon(Icons.insights_outlined), findsOneWidget);
   });
 
   testWidgets('a dot shows where something is waiting, never on the open tab', (

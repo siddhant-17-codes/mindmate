@@ -30,10 +30,20 @@ class _Profile implements ProfileActions {
 
 class _Settings implements AccountSettings {
   final calls = <(String, String)>[];
+  final emailCalls = <(String, String)>[];
   String? fail;
 
   @override
   bool get usesPassword => true;
+
+  @override
+  String? get email => 'sid@example.com';
+
+  @override
+  Future<String?> changeEmail(String password, String newEmail) async {
+    emailCalls.add((password, newEmail));
+    return fail;
+  }
 
   @override
   Future<String?> changePassword(String current, String next) async {
@@ -56,6 +66,18 @@ void main() {
         contains('different'),
       );
       expect(checkNewPassword('old-pass1', 'new-pass12', 'new-pass12'), isNull);
+    });
+  });
+
+  group('checkNewEmail', () {
+    test('asks for each part in turn', () {
+      const me = 'sid@example.com';
+      expect(checkNewEmail(me, 'nope', 'nope', 'pw'), isNotNull);
+      expect(checkNewEmail(me, 'SID@example.com', 'SID@example.com', 'pw'),
+          contains('already'));
+      expect(checkNewEmail(me, 'a@b.com', 'c@d.com', 'pw'), contains('different'));
+      expect(checkNewEmail(me, 'a@b.com', 'a@b.com', ''), contains('password'));
+      expect(checkNewEmail(me, 'a@b.com', 'A@B.com', 'pw'), isNull);
     });
   });
 
@@ -176,6 +198,52 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Change your password'), findsOneWidget);
+    });
+
+    testWidgets('change email sends the link, then says where to look', (
+      tester,
+    ) async {
+      await open(tester, const ChangeEmailDialog());
+      expect(find.text('Now: sid@example.com'), findsOneWidget);
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'new@example.com');
+      await tester.enterText(fields.at(1), 'new@example.com');
+      await tester.enterText(fields.at(2), 'secret-pass');
+      await tester.tap(find.text('Send verification link'));
+      await tester.pumpAndSettle();
+      expect(settings.emailCalls, [('secret-pass', 'new@example.com')]);
+      expect(find.text('Check your new inbox'), findsOneWidget);
+      expect(find.textContaining('new@example.com'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Check your new inbox'), findsNothing);
+    });
+
+    testWidgets('change email checks the form before asking Firebase', (
+      tester,
+    ) async {
+      await open(tester, const ChangeEmailDialog());
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'new@example.com');
+      await tester.enterText(fields.at(1), 'other@example.com');
+      await tester.enterText(fields.at(2), 'secret-pass');
+      await tester.tap(find.text('Send verification link'));
+      await tester.pump();
+      expect(settings.emailCalls, isEmpty);
+      expect(find.text('The two emails are different.'), findsOneWidget);
+    });
+
+    testWidgets('change email shows a failure and stays open', (tester) async {
+      settings.fail = 'Your password did not match.';
+      await open(tester, const ChangeEmailDialog());
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'new@example.com');
+      await tester.enterText(fields.at(1), 'new@example.com');
+      await tester.enterText(fields.at(2), 'wrong');
+      await tester.tap(find.text('Send verification link'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your password did not match.'), findsOneWidget);
+      expect(find.text('Change your email'), findsOneWidget);
     });
   });
 }

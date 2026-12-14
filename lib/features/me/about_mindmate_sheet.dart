@@ -7,6 +7,7 @@ import '../../ui/mm_logo.dart';
 import '../../ui/mm_themed.dart';
 import '../../ui/notify.dart';
 import '../circle/check_on_me.dart' show launcherProvider;
+import 'licences_page.dart';
 
 /// What MindMate is, how it treats your information, and how to reach us.
 Future<void> showAboutMindMate(BuildContext context) {
@@ -124,10 +125,10 @@ class AboutMindMateSheet extends ConsumerWidget {
                   icon: Icons.description_outlined,
                   label: 'Open-source licences',
                   onTap:
-                      () => showLicensePage(
-                        context: context,
-                        applicationName: 'MindMate',
-                        applicationVersion: appVersion,
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LicencesPage(),
+                        ),
                       ),
                 ),
               ],

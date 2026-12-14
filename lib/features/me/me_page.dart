@@ -233,6 +233,21 @@ class MePage extends ConsumerWidget {
                         () => showEditName(context, name),
                       ),
                       row(
+                        'Change email',
+                        Icons.alternate_email_rounded,
+                        () {
+                          if (ref.read(accountSettingsProvider).usesPassword) {
+                            showChangeEmail(context);
+                          } else {
+                            snack(
+                              'Managed by Google',
+                              'You sign in with Google, so your email comes '
+                                  'from your Google account.',
+                            );
+                          }
+                        },
+                      ),
+                      row(
                         'Change password',
                         Icons.key_outlined,
                         () {
