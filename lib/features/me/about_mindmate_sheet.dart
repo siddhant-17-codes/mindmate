@@ -6,6 +6,8 @@ import '../../app/theme/mm_colors.dart';
 import '../../ui/mm_logo.dart';
 import '../../ui/mm_themed.dart';
 import '../../ui/notify.dart';
+import '../../services/update_check.dart';
+import '../../ui/mm_button.dart';
 import '../circle/check_on_me.dart' show launcherProvider;
 import 'licences_page.dart';
 
@@ -121,6 +123,7 @@ class AboutMindMateSheet extends ConsumerWidget {
                     }
                   },
                 ),
+                const _UpdateRow(),
                 _Row(
                   icon: Icons.description_outlined,
                   label: 'Open-source licences',
@@ -208,6 +211,131 @@ class _Row extends StatelessWidget {
               ),
             ),
             Icon(Icons.chevron_right, size: 20, color: c.faint),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Check for updates": asks GitHub only when tapped.
+class _UpdateRow extends ConsumerStatefulWidget {
+  const _UpdateRow();
+
+  @override
+  ConsumerState<_UpdateRow> createState() => _UpdateRowState();
+}
+
+class _UpdateRowState extends ConsumerState<_UpdateRow> {
+  bool _busy = false;
+
+  /// The answer stays on the row until the next check, so it is still there
+  /// when you look at it (a snack bar sits behind this sheet and fades fast).
+  String? _status;
+  bool _good = false;
+
+  Future<void> _check() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _status = 'Checking…';
+      _good = false;
+    });
+    final result = await ref.read(updateCheckerProvider).check();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result) {
+      case UpToDate(:final current):
+        setState(() {
+          _status = 'You are up to date. MindMate $current is the latest.';
+          _good = true;
+        });
+      case UpdateUnknown():
+        setState(() {
+          _status = 'Could not check. Check your connection and try again.';
+          _good = false;
+        });
+      case UpdateAvailable(:final version, :final url):
+        setState(() {
+          _status = 'MindMate $version is out.';
+          _good = false;
+        });
+        await showAppDialog<void>(
+          (dialogContext) => AlertDialog(
+            title: Text('MindMate $version is out'),
+            content: Text(
+              'You have $appVersion. Download the new version from GitHub '
+              'and open it to update. Your account and data stay as they are.',
+            ),
+            actionsAlignment: MainAxisAlignment.center,
+            actionsOverflowDirection: VerticalDirection.down,
+            actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+            actions: [
+              SizedBox(
+                width: double.infinity,
+                child: MmButton.primary(
+                  label: 'Open the download page',
+                  onPressed: () async {
+                    Navigator.of(dialogContext).pop();
+                    final ok = await ref.read(launcherProvider)(url);
+                    if (!ok) snack('Could not open the page', url.toString());
+                  },
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Not now'),
+              ),
+            ],
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    return InkWell(
+      key: const Key('check-updates'),
+      onTap: _check,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+        child: Row(
+          children: [
+            Icon(Icons.system_update_alt_rounded, size: 20, color: c.muted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Check for updates',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  if (_status != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      _status!,
+                      key: const Key('update-status'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: _good ? c.accent : c.muted,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (_busy)
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              Icon(Icons.chevron_right, size: 20, color: c.faint),
           ],
         ),
       ),

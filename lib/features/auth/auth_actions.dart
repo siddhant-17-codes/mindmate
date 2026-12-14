@@ -57,7 +57,7 @@ class FirebaseAuthActions implements AuthActions {
       final user = credential.user;
       if (user == null) return genericAuthError;
       await user.sendEmailVerification();
-      await _createProfileIfMissing(user, email: email.trim());
+      await _createProfileIfMissing(user);
       return null;
     } catch (e) {
       _logger.e('Account creation failed', error: e);
@@ -83,7 +83,6 @@ class FirebaseAuthActions implements AuthActions {
       final shown = user.displayName?.trim() ?? '';
       await _createProfileIfMissing(
         user,
-        email: mail,
         name: shown.isEmpty ? mail.split('@').first : shown,
       );
       // The auth event can arrive before the profile exists: route again
@@ -109,14 +108,12 @@ class FirebaseAuthActions implements AuthActions {
 
   Future<void> _createProfileIfMissing(
     User user, {
-    required String email,
     String? name,
   }) async {
     final doc = _db.collection('users').doc(user.uid);
     if ((await doc.get()).exists) return;
     await doc.set({
       'uid': user.uid,
-      'email': email,
       if (name != null) 'name': name,
       'timestamp': Timestamp.now(),
     });

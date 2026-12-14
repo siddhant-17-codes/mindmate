@@ -89,6 +89,11 @@ jobs:
       - run: flutter --version
       - run: flutter pub get
 
+      # The lock file is committed so that everyone builds the same versions.
+      # If pub get changes it, the change belongs in the pull request.
+      - name: Lock file is up to date
+        run: git diff --exit-code -- pubspec.lock macos/Flutter/GeneratedPluginRegistrant.swift
+
       # Report everything, fail only on errors for now: the codebase predates
       # these checks, and warnings are being worked down in later changes.
       - name: Analyze
@@ -96,11 +101,32 @@ jobs:
 
       - run: flutter test
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      # A release build (shrunk and obfuscated, as users get it) catches
+      # problems a debug build hides. It is debug-signed here; the real key is
+      # only ever used by the release workflow.
+      - name: Build release APKs
+        run: flutter build apk --release --split-per-abi
+
+      - name: APK sizes
+        run: |
+          ls -l build/app/outputs/flutter-apk/*.apk
+          for f in build/app/outputs/flutter-apk/*.apk; do
+            echo "$(basename "$f") $(du -m "$f" | cut -f1) MB"
+          done
+
+      - name: APK size limit
+        run: |
+          limit_mb=${APK_LIMIT_MB:-80}
+          for f in build/app/outputs/flutter-apk/*.apk; do
+            size=$(du -m "$f" | cut -f1)
+            if [ "$size" -gt "$limit_mb" ]; then
+              echo "::error::$(basename "$f") is ${size} MB, over the ${limit_mb} MB limit"
+              exit 1
+            fi
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mindmate-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: mindmate-arm64-apk
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           retention-days: 7
