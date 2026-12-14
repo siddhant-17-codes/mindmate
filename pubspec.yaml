@@ -36,7 +36,7 @@ dependencies:
     
   #UI & Icons
   flutter_svg: ^2.0.17
-  font_awesome_flutter: ^10.8.0
+  font_awesome_flutter: ^11.0.0
   # Plays MindMate's own music and sounds (assets/music, assets/sounds).
   audioplayers: ^6.1.0
 
