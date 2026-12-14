@@ -142,13 +142,31 @@ void main() {
     });
 
     testWidgets('sits in two columns on a wide window', (tester) async {
-      final wide = await lastCard(tester, const Size(1280, 800));
-      final phone = await lastCard(tester, const Size(412, 915));
-      // The check-in card and the screening card are side by side, so the
-      // screening card is not pushed down below both.
-      expect(wide.top, lessThan(phone.top));
+      final screening = await lastCard(tester, const Size(1280, 800));
       final ask = tester.getRect(find.text("How's your sky today?"));
-      expect(wide.left, greaterThan(ask.right));
+      final irene = tester.getRect(find.text('Talk to Irene'));
+      // Check-in and the mood check share the left column; Irene is on the
+      // right, beside them rather than below.
+      expect(screening.left, lessThan(ask.right));
+      expect(irene.left, greaterThan(ask.right));
+      expect(irene.top, lessThan(screening.top));
     });
+
+    for (final size in const [
+      Size(320, 568),
+      Size(360, 640),
+      Size(360, 800),
+      Size(412, 915),
+      Size(600, 960),
+      Size(800, 1280),
+      Size(1280, 800),
+    ]) {
+      testWidgets('lays out without errors at ${size.width}x${size.height}', (
+        tester,
+      ) async {
+        await lastCard(tester, size);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

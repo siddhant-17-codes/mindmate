@@ -118,12 +118,23 @@ class TodayPage extends ConsumerWidget {
     ];
 
     final size = MediaQuery.sizeOf(context);
-    // Taller phones get a little more room, so no empty band is left under
-    // the last card. Wide windows put the cards in two columns.
+    // The page stretches to the screen: taller phones get roomier cards and
+    // the gaps between them grow a little, so no empty band is left above the
+    // dock. A tablet is treated as the tallest phone. Wide windows put the
+    // cards in two columns.
+    final tablet = size.width >= 600;
     double room(double small, double tall) =>
-        MmLayout.scale(size.height, small, tall);
-    final gap = room(12, 16);
+        MmLayout.scale(tablet ? 1000 : size.height, small, tall);
+    final gap = room(12, 14);
     final wide = MmLayout.twoColumns(size.width);
+
+    // Space left over on a tall screen goes into these gaps, a little each.
+    Widget grow() => Flexible(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: tablet ? 36 : 20),
+        child: const SizedBox.expand(),
+      ),
+    );
 
     final checkinCard = todays == null
         ? _AskCard(room: room)
@@ -138,35 +149,37 @@ class TodayPage extends ConsumerWidget {
         ),
       ],
     ];
-    final stepAndIrene = IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: StepCard(day: todayKey, mood: todays?.mood),
-          ),
-          SizedBox(width: gap),
-          Expanded(
-            child: MmCard(
-              padding: EdgeInsets.fromLTRB(14, room(10, 14), 14, room(14, 18)),
-              onTap: () => Nav.push('/chat'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  IreneMoon(size: room(54, 64)),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Talk to Irene',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 4),
-                  Text('AI companion, not a person', style: text.bodySmall),
-                ],
-              ),
+    final stepCard = StepCard(day: todayKey, mood: todays?.mood);
+    final ireneText = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Talk to Irene',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 4),
+        Text('AI companion, not a person', style: text.bodySmall),
+      ],
+    );
+    final ireneCard = MmCard(
+      padding: EdgeInsets.fromLTRB(14, room(10, 14), 14, room(14, 18)),
+      onTap: () => Nav.push('/chat'),
+      child: wide
+          ? Row(
+              children: [
+                IreneMoon(size: room(54, 64)),
+                const SizedBox(width: 14),
+                Expanded(child: ireneText),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IreneMoon(size: room(54, 64)),
+                const SizedBox(height: 4),
+                ireneText,
+              ],
             ),
-          ),
-        ],
-      ),
     );
     final screeningCard = MmCard(
       padding: EdgeInsets.all(room(14, 18)),
@@ -201,104 +214,135 @@ class TodayPage extends ConsumerWidget {
       ),
     );
 
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: Dock.height + 24),
+    final header = SkyHeader(
+      padding: EdgeInsets.fromLTRB(20, room(8, 20), 12, room(48, 60)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SkyHeader(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              room(8, 20),
-              12,
-              room(48, 64),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        todayLine(time),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: c.muted,
-                        ),
-                      ),
-                    ),
-                    _HelpButton(onTap: () => showHelpSheet(context)),
-                  ],
-                ),
-                SizedBox(height: room(14, 22)),
-                Text(
-                  name == null
-                      ? '${greetingFor(time)}.'
-                      : '${greetingFor(time)},\n$name',
-                  style: text.headlineMedium?.copyWith(
-                    fontSize: room(31, 34),
-                    height: 1.12,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  todayLine(time),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: c.muted,
                   ),
                 ),
-                SizedBox(height: room(20, 28)),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < 7; i++)
-                          Expanded(
-                            child: _WeekDay(
-                              letter: letters[i],
-                              mood: week[i],
-                              today: i == 6,
-                              scale: room(1, 1.15),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+              ),
+              _HelpButton(onTap: () => showHelpSheet(context)),
+            ],
+          ),
+          SizedBox(height: room(14, 22)),
+          Text(
+            name == null
+                ? '${greetingFor(time)}.'
+                : '${greetingFor(time)},\n$name',
+            style: text.headlineMedium?.copyWith(
+              fontSize: room(31, 34),
+              height: 1.12,
             ),
           ),
-          Transform.translate(
-            offset: const Offset(0, -26),
+          SizedBox(height: room(20, 28)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: wide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(children: [checkinCard, ...signalCards]),
-                        ),
-                        SizedBox(width: gap),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              stepAndIrene,
-                              SizedBox(height: gap),
-                              screeningCard,
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      children: [
-                        checkinCard,
-                        ...signalCards,
-                        SizedBox(height: gap),
-                        stepAndIrene,
-                        SizedBox(height: gap),
-                        screeningCard,
-                      ],
+              padding: const EdgeInsets.only(right: 8),
+              child: Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: _WeekDay(
+                        letter: letters[i],
+                        mood: week[i],
+                        today: i == 6,
+                        scale: room(1, 1.15),
+                      ),
                     ),
+                ],
+              ),
             ),
           ),
         ],
+      ),
+    );
+
+    final cards = wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    checkinCard,
+                    ...signalCards,
+                    SizedBox(height: gap),
+                    screeningCard,
+                  ],
+                ),
+              ),
+              SizedBox(width: gap),
+              Expanded(
+                child: Column(
+                  children: [stepCard, SizedBox(height: gap), ireneCard],
+                ),
+              ),
+            ],
+          )
+        : Column(
+            children: [
+              checkinCard,
+              ...signalCards,
+              SizedBox(height: gap),
+              grow(),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: stepCard),
+                    SizedBox(width: gap),
+                    Expanded(child: ireneCard),
+                  ],
+                ),
+              ),
+              SizedBox(height: gap),
+              grow(),
+              screeningCard,
+            ],
+          );
+
+    return Scaffold(
+      body: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          child: ConstrainedBox(
+            // At least as tall as the screen, so the cards can spread out.
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  Expanded(
+                    child: Transform.translate(
+                      // The first card rises into the sky.
+                      offset: const Offset(0, -26),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          16,
+                          0,
+                          16,
+                          Dock.height + 2,
+                        ),
+                        child: cards,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
