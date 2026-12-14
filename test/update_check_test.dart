@@ -100,7 +100,7 @@ void main() {
   testWidgets('the About row tells you and opens the download page', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.physicalSize = const Size(1080, 5400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final opened = <Uri>[];

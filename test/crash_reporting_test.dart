@@ -23,8 +23,8 @@ class _Backend implements CrashBackend {
 }
 
 class _Store implements CrashStore {
-  _Store([this.value = true]);
-  bool value;
+  _Store();
+  bool value = true;
   @override
   bool read() => value;
   @override
