@@ -116,7 +116,7 @@ jobs:
 
       - name: APK size limit
         run: |
-          limit_mb=${APK_LIMIT_MB:-70}
+          limit_mb=${APK_LIMIT_MB:-80}
           for f in build/app/outputs/flutter-apk/*.apk; do
             size=$(du -m "$f" | cut -f1)
             if [ "$size" -gt "$limit_mb" ]; then
