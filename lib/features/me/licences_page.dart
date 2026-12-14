@@ -229,7 +229,7 @@ class _BodyState extends State<_Body> {
                 runSpacing: 8,
                 children: [
                   _Chip('${all.length} libraries', strong: true),
-                  for (final e in top.take(4)) _Chip('${e.key} ${e.value}'),
+                  for (final e in top.take(4)) _Chip('${e.key} · ${e.value}'),
                 ],
               ),
               const SizedBox(height: 18),
