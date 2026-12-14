@@ -54,6 +54,12 @@ describe('profile', () => {
       setDoc(doc(ctx.firestore(), 'users/alice'), { name: 'Alice' }));
     await assertFails(getDoc(doc(bob(), 'users/alice')));
   });
+  test('a name is at most 40 characters, in both fields', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice'), { name: 'a'.repeat(40), username: 'b'.repeat(40) }));
+    await assertFails(setDoc(doc(alice(), 'users/alice'), { name: 'a'.repeat(41) }));
+    await assertFails(setDoc(doc(alice(), 'users/alice'), { username: 'b'.repeat(41) }));
+    await assertFails(setDoc(doc(alice(), 'users/alice'), { name: 12345 }));
+  });
   test('signed-out visitors get nothing', async () => {
     await assertFails(getDoc(doc(anon(), 'users/alice')));
     await assertFails(setDoc(doc(anon(), 'users/alice'), { name: 'x' }));

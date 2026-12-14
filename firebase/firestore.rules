@@ -59,7 +59,11 @@ service cloud.firestore {
     // the document is still owner-only and size-limited.
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid) && data().size() <= 40;
+      // The name is shown on Today and sent nowhere else, and the app caps
+      // it at 40 characters; the rule holds the same line for any client.
+      allow create, update: if isOwner(uid) && data().size() <= 40
+        && optShortText('name', 40)
+        && optShortText('username', 40);
 
       // Daily check-in, one per calendar day: id is YYYY-MM-DD.
       match /checkins/{day} {
