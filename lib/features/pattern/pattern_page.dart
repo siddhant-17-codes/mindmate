@@ -752,22 +752,25 @@ class _ScreeningTile extends StatelessWidget {
                       detail,
                       style: TextStyle(fontSize: 12.5, color: c.faint),
                     ),
-                    if (scores.length >= 2) ...[
-                      const SizedBox(height: 8),
-                      _Bars(scores: scores, max: instrument.maxScore),
-                    ],
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        if (scores.length >= 2)
+                          _Bars(scores: scores, max: instrument.maxScore),
+                        const Spacer(),
+                        Text(
+                          last == null
+                              ? 'Take'
+                              : (soon ? 'Again' : 'Take again'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: c.accent,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 6, right: 6),
-                child: Text(
-                  last == null ? 'Take' : (soon ? 'Again' : 'Take again'),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: c.accent,
-                  ),
                 ),
               ),
               IconButton(
