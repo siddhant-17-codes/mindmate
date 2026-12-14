@@ -36,7 +36,10 @@ class MeActions {
   final Future<void> Function() deleteAccount;
   final Future<void> Function() signOut;
 
-  static Future<void> _signOut() => FirebaseAuthentication().logOut();
+  static Future<void> _signOut() async {
+    await clearReminder();
+    await FirebaseAuthentication().logOut();
+  }
 }
 
 final meActionsProvider = Provider<MeActions>((ref) => const MeActions());

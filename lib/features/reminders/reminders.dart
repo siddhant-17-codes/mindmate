@@ -270,3 +270,14 @@ final reminderSyncProvider = Provider.family<void, bool>((ref, checkedInToday) {
 
   run();
 });
+
+/// Forgets the reminder. Called when someone signs out or deletes their
+/// account, so the next person on this phone is not nudged.
+Future<void> clearReminder() async {
+  try {
+    DeviceReminderStore().write(const ReminderSettings());
+    await DeviceReminderScheduler().cancel();
+  } catch (e) {
+    _logger.w('Clearing the reminder failed', error: e);
+  }
+}

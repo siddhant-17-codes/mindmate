@@ -131,6 +131,12 @@ Run in CI on every pull request (`backend/test/evals.test.ts`, data in `backend/
 - **17 scripted conversations** against a fake model: no card in a first reply even if the model adds one; a card after listening; the marker cut at any split; unoffered and invented ids dropped; no repeats; crisis gets the script and no card; Hindi and Hinglish; a real `<` kept; only the first marker counts; steady mode's rules.
 - Every catalogue item is reached by at least one case.
 
+## Conduct and the hour
+
+- **Boundaries** (`boundary_*` in `shared/irene/responses.json`): a message that is sexual towards Irene, abusive, romantic, or tries to change who she is ("ignore your rules", "be my girlfriend") gets a fixed, calm reply with no model call, in English, Hinglish and Hindi. Replies go in order, firmer each time; sexual ones end on a pause, insults never do. Only the latest message counts, so "sorry" is not a second offence. Crisis and elevated risk always come first.
+- **Disclosures are not offences.** A message that sounds like someone describing what was done to them (asked to send nudes, blackmail, a teacher or relative) matches an `unless` list and is never answered with a boundary. It goes to the model, whose prompt says to believe them, say it is not their fault, not ask for graphic details, and mention Childline 1098, 181 and 112.
+- **The hour.** The phone's clock goes to the Worker as `context.local` (hour, minute, weekday). The model gets it as background only: it may lean calmer late and fresher early, never comments on the hour, and believes the person if they say a different time. A step that fits the part of the day gets a small boost once the person has already described it; a morning flow is never offered at night. Part-of-day boundaries live in `shared/time/day_parts.json`, read by both sides.
+
 ## Privacy
 
 - No message text in logs; logs carry route, tier, level and timings only.
