@@ -802,6 +802,7 @@ class _Bars extends StatelessWidget {
     return SizedBox(
       height: 26,
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           for (var i = 0; i < shown.length; i++) ...[
