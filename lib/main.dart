@@ -2,6 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:mindmate/app/router.dart';
 import 'package:mindmate/controllers/auth_controller.dart';
+import 'package:mindmate/ui/adaptive.dart';
 import 'package:mindmate/ui/notify.dart';
 import 'package:mindmate/app/theme/mm_theme.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
@@ -59,6 +60,8 @@ class MyApp extends ConsumerWidget {
       routerConfig: appRouter,
       scaffoldMessengerKey: rootMessengerKey,
       debugShowCheckedModeBanner: false,
+      // Tablets and wide windows get a centred column; phones are unchanged.
+      builder: (context, child) => MmFrame(child: child ?? const SizedBox()),
       themeMode: ref.watch(darkNowProvider) ? ThemeMode.dark : ThemeMode.light,
       theme: MmTheme.day(),
       darkTheme: MmTheme.night(),

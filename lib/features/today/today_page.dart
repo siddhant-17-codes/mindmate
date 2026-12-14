@@ -8,6 +8,7 @@ import 'package:mindmate_core/mindmate_core.dart';
 import '../../app/clock.dart';
 import '../../app/nav.dart';
 import '../../app/theme/mm_colors.dart';
+import '../../ui/adaptive.dart';
 import '../../ui/irene_moon.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
@@ -116,12 +117,101 @@ class TodayPage extends ConsumerWidget {
         DateFormat('E').format(time.subtract(Duration(days: i)))[0],
     ];
 
+    final size = MediaQuery.sizeOf(context);
+    // Taller phones get a little more room, so no empty band is left under
+    // the last card. Wide windows put the cards in two columns.
+    double room(double small, double tall) =>
+        MmLayout.scale(size.height, small, tall);
+    final gap = room(12, 16);
+    final wide = MmLayout.twoColumns(size.width);
+
+    final checkinCard = todays == null
+        ? _AskCard(room: room)
+        : _DoneCard(today: todays, history: checkins);
+    final signalCards = [
+      for (final shown in signals.take(1)) ...[
+        SizedBox(height: gap),
+        SignalCard(
+          shown: shown,
+          onSeeWhy: () =>
+              ref.read(shellTabProvider.notifier).state = DockTab.pattern,
+        ),
+      ],
+    ];
+    final stepAndIrene = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: StepCard(day: todayKey, mood: todays?.mood),
+          ),
+          SizedBox(width: gap),
+          Expanded(
+            child: MmCard(
+              padding: EdgeInsets.fromLTRB(14, room(10, 14), 14, room(14, 18)),
+              onTap: () => Nav.push('/chat'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IreneMoon(size: room(54, 64)),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Talk to Irene',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('AI companion, not a person', style: text.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final screeningCard = MmCard(
+      padding: EdgeInsets.all(room(14, 18)),
+      onTap: () => Nav.push('/screening'),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: c.accent.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(Icons.fact_check_outlined, color: c.accent),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Mood and worry check',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text('PHQ-9 and GAD-7 · 2 minutes each', style: text.bodySmall),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: c.faint),
+        ],
+      ),
+    );
+
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.only(bottom: Dock.height + 24),
         children: [
           SkyHeader(
-            padding: const EdgeInsets.fromLTRB(20, 8, 12, 48),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              room(8, 20),
+              12,
+              room(48, 64),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -140,30 +230,34 @@ class TodayPage extends ConsumerWidget {
                     _HelpButton(onTap: () => showHelpSheet(context)),
                   ],
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: room(14, 22)),
                 Text(
                   name == null
                       ? '${greetingFor(time)}.'
                       : '${greetingFor(time)},\n$name',
                   style: text.headlineMedium?.copyWith(
-                    fontSize: 31,
+                    fontSize: room(31, 34),
                     height: 1.12,
                   ),
                 ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < 7; i++)
-                        Expanded(
-                          child: _WeekDay(
-                            letter: letters[i],
-                            mood: week[i],
-                            today: i == 6,
+                SizedBox(height: room(20, 28)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < 7; i++)
+                          Expanded(
+                            child: _WeekDay(
+                              letter: letters[i],
+                              mood: week[i],
+                              today: i == 6,
+                              scale: room(1, 1.15),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -173,104 +267,35 @@ class TodayPage extends ConsumerWidget {
             offset: const Offset(0, -26),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  todays == null
-                      ? const _AskCard()
-                      : _DoneCard(today: todays, history: checkins),
-                  for (final shown in signals.take(1)) ...[
-                    const SizedBox(height: 12),
-                    SignalCard(
-                      shown: shown,
-                      onSeeWhy: () =>
-                          ref.read(shellTabProvider.notifier).state =
-                              DockTab.pattern,
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: wide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: StepCard(
-                            day: todayKey,
-                            mood: todays?.mood,
-                          ),
+                          child: Column(children: [checkinCard, ...signalCards]),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: MmCard(
-                            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-                            onTap: () => Nav.push('/chat'),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const IreneMoon(size: 54),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'Talk to Irene',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'AI companion, not a person',
-                                  style: text.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  MmCard(
-                    padding: const EdgeInsets.all(14),
-                    onTap: () => Nav.push('/screening'),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: c.accent.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(
-                            Icons.fact_check_outlined,
-                            color: c.accent,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
+                        SizedBox(width: gap),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Mood and worry check',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'PHQ-9 and GAD-7 · 2 minutes each',
-                                style: text.bodySmall,
-                              ),
+                              stepAndIrene,
+                              SizedBox(height: gap),
+                              screeningCard,
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right, color: c.faint),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        checkinCard,
+                        ...signalCards,
+                        SizedBox(height: gap),
+                        stepAndIrene,
+                        SizedBox(height: gap),
+                        screeningCard,
                       ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
         ],
@@ -324,11 +349,13 @@ class _WeekDay extends StatelessWidget {
     required this.letter,
     required this.mood,
     required this.today,
+    this.scale = 1,
   });
 
   final String letter;
   final int mood;
   final bool today;
+  final double scale;
 
   @override
   Widget build(BuildContext context) {
@@ -336,8 +363,8 @@ class _WeekDay extends StatelessWidget {
     return Column(
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 34 * scale,
+          height: 34 * scale,
           alignment: Alignment.center,
           decoration: today
               ? BoxDecoration(
@@ -346,7 +373,7 @@ class _WeekDay extends StatelessWidget {
                   border: Border.all(color: c.accent, width: 1.5),
                 )
               : null,
-          child: MoonPhase(level: mood, size: 24),
+          child: MoonPhase(level: mood, size: 24 * scale),
         ),
         const SizedBox(height: 7),
         Text(
@@ -363,14 +390,17 @@ class _WeekDay extends StatelessWidget {
 }
 
 class _AskCard extends StatelessWidget {
-  const _AskCard();
+  const _AskCard({required this.room});
+
+  /// Picks the small-phone or tall-phone value of a size.
+  final double Function(double small, double tall) room;
 
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     final text = Theme.of(context).textTheme;
     return MmCard(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(room(16, 20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -387,7 +417,7 @@ class _AskCard extends StatelessWidget {
               Text('15 sec', style: TextStyle(fontSize: 12, color: c.faint)),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: room(14, 18)),
           Row(
             children: [
               for (var i = 1; i <= 5; i++) ...[
@@ -400,12 +430,12 @@ class _AskCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       onTap: () => Nav.push('/checkin', extra: i),
                       child: SizedBox(
-                        height: 76,
+                        height: room(76, 92),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            MoonPhase(level: i, size: 28),
-                            const SizedBox(height: 8),
+                            MoonPhase(level: i, size: room(28, 34)),
+                            SizedBox(height: room(8, 10)),
                             Text(
                               moodNames[i - 1],
                               style: TextStyle(
