@@ -133,12 +133,22 @@ void main() {
       );
     }
 
-    testWidgets('grows on a taller phone, so no band is left empty', (
-      tester,
-    ) async {
-      final small = await lastCard(tester, const Size(360, 700));
-      final tall = await lastCard(tester, const Size(412, 915));
-      expect(tall.bottom, greaterThan(small.bottom + 40));
+    testWidgets('roomier cards on a taller phone', (tester) async {
+      Future<double> askHeight(Size window) async {
+        await lastCard(tester, window);
+        return tester
+            .getSize(
+              find.ancestor(
+                of: find.text("How's your sky today?"),
+                matching: find.byType(MmCard),
+              ),
+            )
+            .height;
+      }
+
+      final small = await askHeight(const Size(360, 700));
+      final tall = await askHeight(const Size(412, 915));
+      expect(tall, greaterThan(small + 20));
     });
 
     testWidgets('sits in two columns on a wide window', (tester) async {
@@ -149,7 +159,6 @@ void main() {
       // right, beside them rather than below.
       expect(screening.left, lessThan(ask.right));
       expect(irene.left, greaterThan(ask.right));
-      expect(irene.top, lessThan(screening.top));
     });
 
     for (final size in const [

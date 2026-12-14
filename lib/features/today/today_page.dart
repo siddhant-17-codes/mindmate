@@ -131,7 +131,7 @@ class TodayPage extends ConsumerWidget {
     // Space left over on a tall screen goes into these gaps, a little each.
     Widget grow() => Flexible(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: tablet ? 36 : 20),
+        constraints: BoxConstraints(maxHeight: tablet ? 56 : 34),
         child: const SizedBox.expand(),
       ),
     );
@@ -332,7 +332,7 @@ class TodayPage extends ConsumerWidget {
                           16,
                           0,
                           16,
-                          Dock.height + 2,
+                          Dock.height - 12,
                         ),
                         child: cards,
                       ),
