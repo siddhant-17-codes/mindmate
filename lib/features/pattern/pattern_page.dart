@@ -157,11 +157,10 @@ class PatternPage extends ConsumerWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child, this.action});
+  const _Section({required this.title, required this.child});
 
   final String title;
   final Widget child;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +178,6 @@ class _Section extends StatelessWidget {
                   ).textTheme.headlineSmall?.copyWith(fontSize: 20),
                 ),
               ),
-              if (action != null) action!,
             ],
           ),
           const SizedBox(height: 10),
