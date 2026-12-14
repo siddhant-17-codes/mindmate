@@ -707,19 +707,20 @@ class _ScreeningTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Text(
+                      screeningName(instrument),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            screeningName(instrument),
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        if (last != null) ...[
-                          const SizedBox(width: 8),
+                        if (last != null)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -738,16 +739,15 @@ class _ScreeningTile extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ],
+                        Text(
+                          last == null
+                              ? 'Not taken yet'
+                              : 'Last taken ${DateFormat('d MMM').format(last.takenAt)}',
+                          style: TextStyle(fontSize: 12.5, color: c.muted),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      last == null
-                          ? 'Not taken yet'
-                          : 'Last taken ${DateFormat('d MMM').format(last.takenAt)}',
-                      style: TextStyle(fontSize: 12.5, color: c.muted),
-                    ),
+                    const SizedBox(height: 2),
                     Text(
                       detail,
                       style: TextStyle(fontSize: 12.5, color: c.faint),
