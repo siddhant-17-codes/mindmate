@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmate/app/theme/mm_theme.dart';
 import 'package:mindmate/app/theme/theme_mode.dart';
+import 'package:mindmate/features/auth/welcome_page.dart';
+import 'package:mindmate/features/checkin/checkin_page.dart';
 import 'package:mindmate/features/checkin/checkin_store.dart';
 import 'package:mindmate/features/me/account_settings.dart';
 import 'package:mindmate/features/shell/dock.dart';
@@ -93,6 +95,7 @@ void main() {
     required Size size,
     required DockTab tab,
     required bool done,
+    Widget? page,
     String theme = 'night',
     double scale = 1,
   }) async {
@@ -136,7 +139,10 @@ void main() {
                     Future.microtask(
                       () => ref.read(shellTabProvider.notifier).state = tab,
                     );
-                    return const MainShell();
+                    return page ??
+                        const MainShell(
+                          pages: {DockTab.me: SizedBox.shrink()},
+                        );
                   },
                 ),
               ),
@@ -194,9 +200,21 @@ void main() {
       await shoot(tester, 'practices_${e.key}',
           size: e.value, tab: DockTab.practices, done: true, scale: scale);
     });
-    testWidgets('me ${e.key}', (tester) async {
-      await shoot(tester, 'me_${e.key}',
-          size: e.value, tab: DockTab.me, done: true, scale: scale);
+    testWidgets('checkin ${e.key}', (tester) async {
+      await shoot(tester, 'checkin_${e.key}',
+          size: e.value,
+          tab: DockTab.today,
+          done: false,
+          page: const CheckinPage(initialMood: 3),
+          scale: scale);
+    });
+    testWidgets('welcome ${e.key}', (tester) async {
+      await shoot(tester, 'welcome_${e.key}',
+          size: e.value,
+          tab: DockTab.today,
+          done: false,
+          page: const WelcomePage(),
+          scale: scale);
     });
   }
   testWidgets('today day tall', (tester) async {
