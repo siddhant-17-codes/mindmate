@@ -8,7 +8,7 @@ useDefault = true
 # to data is controlled by the Firestore security rules (firebase/firestore.rules)
 # and by API key restrictions in Google Cloud, not by keeping the key secret.
 # Only these two exact files are exempt. Everything else is still scanned.
-[[allowlists]]
+[allowlist]
 description = "Public Firebase client configuration"
 paths = [
   '''^android/app/google-services\.json$''',
