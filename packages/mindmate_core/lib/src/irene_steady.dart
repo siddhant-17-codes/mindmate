@@ -21,6 +21,7 @@ class SteadySituation {
     required this.keys,
     required this.replies,
     this.maxWords,
+    this.unless = const [],
   });
 
   final String id;
@@ -29,6 +30,10 @@ class SteadySituation {
 
   /// Only matches messages up to this many words (greetings, "ok", "thanks").
   final int? maxWords;
+
+  /// Boundary situations stay quiet when the message sounds like someone
+  /// describing what was done to them.
+  final List<String> unless;
   final Map<SteadyLang, List<String>> replies;
 }
 
@@ -66,6 +71,7 @@ class SteadyBank {
             group: s['group'] as String,
             keys: strings(s['keys']),
             maxWords: s['maxWords'] as int?,
+            unless: strings(s['unless']),
             replies: byLang(s['replies'] as Map<String, dynamic>),
           ),
       ],
@@ -78,6 +84,9 @@ class SteadyBank {
   final List<String> hinglishMarkers;
   final Map<SteadyLang, List<String>> openQuestion;
   final List<SteadySituation> situations;
+
+  /// The group of situations about conduct, answered in order, firmer each time.
+  static const boundary = 'boundary';
 
   /// Score needed for a situation to answer; below it the open question is used.
   static const minScore = 1.0;
@@ -112,6 +121,9 @@ class SteadyBank {
   ) {
     if (s.maxWords != null && wordCount(current) > s.maxWords!) return 0;
     final now = SafetyRules.normalise(current);
+    for (final u in s.unless) {
+      if (now.contains(' ${SafetyRules.normalise(u).trim()} ')) return 0;
+    }
     final before = previous.map(SafetyRules.normalise).toList();
     var total = 0.0;
     for (final key in s.keys) {
@@ -138,7 +150,8 @@ class SteadyBank {
             ? const <String>[]
             : users.sublist(start, users.length - 1);
     return _best((s) => score(s, current, const [])) ??
-        _best((s) => score(s, current, previous));
+        // Earlier messages never carry a boundary forward.
+        _best((s) => s.group == boundary ? 0 : score(s, current, previous));
   }
 
   SteadySituation? _best(double Function(SteadySituation) scoreOf) {
@@ -168,13 +181,16 @@ class SteadyBank {
   static String pick(
     List<String> options,
     List<SteadyTurn> turns,
-    String seed,
-  ) {
+    String seed, {
+    bool ordered = false,
+  }) {
     final said = {
       for (final t in turns)
         if (t.role == 'assistant') t.text.trim(),
     };
     final fresh = options.where((o) => !said.contains(o.trim())).toList();
+    // Boundaries go in order, firmer each time, and end on the last one.
+    if (ordered) return fresh.isNotEmpty ? fresh.first : options.last;
     final pool = fresh.isNotEmpty ? fresh : options;
     return pool[stableHash(seed) % pool.length];
   }
@@ -195,6 +211,10 @@ class SteadyBank {
             : (situation.replies[lang]?.isNotEmpty ?? false)
             ? situation.replies[lang]!
             : situation.replies[SteadyLang.en]!;
-    return SteadyReply(pick(options, turns, last), situation?.id, lang);
+    return SteadyReply(
+      pick(options, turns, last, ordered: situation?.group == boundary),
+      situation?.id,
+      lang,
+    );
   }
 }

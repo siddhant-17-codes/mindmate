@@ -15,6 +15,8 @@ export interface Situation {
   keys: string[];
   /** Only matches messages up to this many words (greetings, "ok", "thanks"). */
   maxWords?: number;
+  /** Boundary situations: stay quiet when the message sounds like someone describing what was done to them. */
+  unless?: string[];
   replies: Record<Lang, string[]>;
 }
 
@@ -33,6 +35,9 @@ export interface SteadyReply {
 }
 
 export const BANK = bankJson as Bank;
+
+/** The group of situations about conduct (sexual messages, insults, role changes). Answered without a model. */
+export const BOUNDARY = 'boundary';
 
 /** Score needed for a situation to answer; below it the open question is used. */
 export const MIN_SCORE = 1;
@@ -60,6 +65,7 @@ export function wordCount(text: string): number {
 export function scoreSituation(s: Situation, current: string, previous: string[]): number {
   if (s.maxWords !== undefined && wordCount(current) > s.maxWords) return 0;
   const now = normalise(current);
+  if (s.unless?.some((u) => now.includes(` ${normalise(u).trim()} `))) return 0;
   const before = previous.map(normalise);
   let score = 0;
   for (const key of s.keys) {
@@ -78,7 +84,11 @@ export function match(turns: ChatTurn[], bank: Bank = BANK): Situation | null {
   const users = turns.filter((t) => t.role === 'user').map((t) => t.text);
   const current = users[users.length - 1] ?? '';
   const previous = users.slice(-3, -1);
-  return best(bank, (s) => scoreSituation(s, current, [])) ?? best(bank, (s) => scoreSituation(s, current, previous));
+  return (
+    best(bank, (s) => scoreSituation(s, current, [])) ??
+    // Earlier messages never carry a boundary forward: "sorry" is not a second offence.
+    best(bank, (s) => (s.group === BOUNDARY ? 0 : scoreSituation(s, current, previous)))
+  );
 }
 
 function best(bank: Bank, score: (s: Situation) => number): Situation | null {
@@ -105,9 +115,11 @@ export function stableHash(text: string): number {
 }
 
 /** Picks a variant not yet said in this conversation, when there is one. */
-export function pick(options: string[], turns: ChatTurn[], seed: string): string {
+export function pick(options: string[], turns: ChatTurn[], seed: string, ordered = false): string {
   const said = new Set(turns.filter((t) => t.role === 'assistant').map((t) => t.text.trim()));
   const fresh = options.filter((o) => !said.has(o.trim()));
+  // Boundaries go in order, firmer each time, and end on the last one.
+  if (ordered) return fresh.length ? fresh[0] : options[options.length - 1];
   const pool = fresh.length ? fresh : options;
   return pool[stableHash(seed) % pool.length];
 }
@@ -117,5 +129,15 @@ export function steadyReply(turns: ChatTurn[], bank: Bank = BANK): SteadyReply {
   const lang = detectLang(last, bank);
   const situation = match(turns, bank);
   const options = situation ? situation.replies[lang] ?? situation.replies.en : bank.openQuestion[lang];
-  return { text: pick(options, turns, last), situation: situation?.id ?? null, lang };
+  return { text: pick(options, turns, last, situation?.group === BOUNDARY), situation: situation?.id ?? null, lang };
+}
+
+/**
+ * The boundary this message crosses, from the latest message alone, or null.
+ * Used before any model runs: these are answered with fixed, reviewed words.
+ */
+export function boundaryFor(turns: ChatTurn[], bank: Bank = BANK): Situation | null {
+  const last = [...turns].reverse().find((t) => t.role === 'user')?.text ?? '';
+  const top = best(bank, (s) => (s.group === BOUNDARY ? scoreSituation(s, last, []) : 0));
+  return top;
 }

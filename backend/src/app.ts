@@ -12,7 +12,7 @@ import { MarkerFilter, STEADY_MIN_SCORE, choicesFor, stripMarker, suggestBlock, 
 import type { Classifier } from './safety/classifier';
 import { CRISIS_REPLY, RETRACT_REPLY, STEP_OUTCOMES, SYSTEM_PROMPT, contextBlock, type ChatContext, type StepOutcome } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
-import { steadyReply } from './companion/steady';
+import { boundaryFor, steadyReply } from './companion/steady';
 import { MemoryBreaker, TRIP_MS, type Breaker } from './breaker';
 import type { Classifier as ClassifierFn } from './safety/classifier';
 import { Timer, type Now } from './timing';
@@ -167,6 +167,22 @@ export function createApp(deps: Deps) {
         await finish(send, 'crisis', 'crisis_script');
         await send('done', { level: 'crisis' });
         return;
+      }
+
+      // Conduct: sexual messages, insults, attempts to change who Irene is.
+      // Fixed words, no model, firmer if it keeps happening. Only when nothing
+      // else is wrong, so someone in trouble is never answered with a boundary.
+      if (verdict.level === 'none') {
+        const crossed = boundaryFor(parsed.turns);
+        if (crossed) {
+          const r = steadyReply(steadyTurns(parsed.turns, parsed.context));
+          modelName = 'boundary';
+          await send('model', { name: modelName });
+          await send('delta', { text: r.text });
+          await finish(send, 'none', `boundary_${crossed.id.replace('boundary_', '')}`);
+          await send('done', { level: 'none' });
+          return;
+        }
       }
 
       const steady = async (outcome: string) => {
