@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app/theme/mm_colors.dart';
 
-enum _Kind { primary, secondary, google }
+enum _Kind { primary, secondary, danger, google }
 
 /// The app's buttons: one filled main action, outline for the rest, and the
 /// Google sign-in button.
@@ -23,6 +23,15 @@ class MmButton extends StatelessWidget {
     this.icon,
     this.busy = false,
   }) : _kind = _Kind.secondary;
+
+  /// For an action that cannot be undone.
+  const MmButton.danger({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.busy = false,
+  }) : icon = null,
+       _kind = _Kind.danger;
 
   const MmButton.google({
     super.key,
@@ -44,6 +53,7 @@ class MmButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
     final filled = _kind == _Kind.primary;
+    final danger = Theme.of(context).colorScheme.error;
     final fg = filled ? c.onButton : c.text;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
@@ -94,12 +104,16 @@ class MmButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: tap,
       style: OutlinedButton.styleFrom(
-        foregroundColor: c.text,
+        foregroundColor: _kind == _Kind.danger ? danger : c.text,
         backgroundColor: _kind == _Kind.google ? c.surface : null,
         minimumSize: minSize,
         shape: shape,
         side: BorderSide(
-          color: _kind == _Kind.google ? c.googleRing : c.line,
+          color: _kind == _Kind.google
+              ? c.googleRing
+              : _kind == _Kind.danger
+              ? danger.withValues(alpha: 0.6)
+              : c.line,
           width: 1.2,
         ),
         textStyle: textStyle,

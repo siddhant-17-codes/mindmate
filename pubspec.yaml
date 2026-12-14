@@ -179,18 +179,6 @@ flutter:
         - asset: fonts/CormorantGaramond-MediumItalic.ttf
           style: italic
           weight: 500
-    - family: JekoThin
-      fonts:
-        - asset: fonts/Jeko-Light.ttf
-    - family: JekoRegular
-      fonts:
-        - asset: fonts/Jeko-Medium.ttf
-    - family: JekoBold
-      fonts:
-        - asset: fonts/Jeko-Bold.ttf
-    - family: JekoBlack
-      fonts:
-        - asset: fonts/Jeko-Black.ttf
 
   #
   # For details regarding fonts from package dependencies,
