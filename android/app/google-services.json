@@ -22,6 +22,66 @@
           }
         },
         {
+          "client_id": "851858746438-qs41gdr3jara2m3ksvru2st3vbqr8ss7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.mindmate",
+            "certificate_hash": "69d00c630ae807ea5590c987cab0ba63022f366b"
+          }
+        },
+        {
+          "client_id": "851858746438-pm0kvr2k2s1nckev94pan0m2i5muagmh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyANFYRCNooz5aKBJhPrY9atMdkrGGFLbpw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "851858746438-pm0kvr2k2s1nckev94pan0m2i5muagmh.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "851858746438-lf4nh8kgktm633o79cb7roqnfdc1m6el.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.mindmate"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:851858746438:android:48f1abee4cf50d6659ee47",
+        "android_client_info": {
+          "package_name": "io.github.siddhant17codes.mindmate"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "851858746438-a31dfqt7rduubsm24gv0rg688q5v9o9v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.siddhant17codes.mindmate",
+            "certificate_hash": "69d00c630ae807ea5590c987cab0ba63022f366b"
+          }
+        },
+        {
+          "client_id": "851858746438-n555jefj2djpblc2opd0acu8hfvua9f7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.siddhant17codes.mindmate",
+            "certificate_hash": "cce8b466db2b6e3174baf053d806cda006643d79"
+          }
+        },
+        {
           "client_id": "851858746438-pm0kvr2k2s1nckev94pan0m2i5muagmh.apps.googleusercontent.com",
           "client_type": 3
         }

@@ -31,7 +31,7 @@ val hasReleaseKey = listOf(
 ).all { it != null }
 
 android {
-    namespace = "com.example.mindmate"
+    namespace = "io.github.siddhant17codes.mindmate"
     compileSdk = 35
     ndkVersion = "27.0.12077973"
 
@@ -47,7 +47,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.mindmate"
+        applicationId = "io.github.siddhant17codes.mindmate"
         minSdk = 23
         targetSdk = 33
         // Both come from `version:` in pubspec.yaml (1.0.0+1), the one place
