@@ -15,7 +15,6 @@ import 'package:mindmate/features/me/account_settings.dart';
 import 'package:mindmate/features/me/licences_page.dart';
 import 'package:mindmate/features/shell/dock.dart';
 import 'package:mindmate/ui/notify.dart';
-import 'package:mindmate_core/mindmate_core.dart';
 
 import 'fakes.dart';
 
@@ -77,12 +76,6 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final key = GlobalKey();
-    final screenings = FakeScreenings()
-      ..items.addAll([
-        ScreeningRecord(Instrument.phq9, 4, DateTime(2026, 10, 20)),
-        ScreeningRecord(Instrument.phq9, 9, DateTime(2026, 11, 8)),
-        ScreeningRecord(Instrument.phq9, 7, DateTime(2026, 12, 6)),
-      ]);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -96,7 +89,7 @@ void main() {
               const LicenseEntryWithLineBreaks(['go_router'], 'Redistribution and use in source and binary forms'),
             ]),
           ),
-          ...dataOverrides(now: now, screenings: screenings),
+          ...dataOverrides(now: now),
         ],
         child: RepaintBoundary(
           key: key,
