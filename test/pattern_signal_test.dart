@@ -208,8 +208,18 @@ void main() {
         ScreeningRecord(Instrument.phq9, 7, DateTime(2026, 12, 1)),
       ]);
       await show(tester, Scaffold(body: PatternPage(now: _now)));
-      expect(find.text('4 → 6 → 7 · latest mild, 1 Dec'), findsOneWidget);
-      expect(find.text('Worry check (GAD-7): not taken yet'), findsOneWidget);
+      expect(find.text('Low-mood check'), findsOneWidget);
+      expect(find.text('Mild'), findsOneWidget);
+      expect(find.text('Last taken 1 Dec'), findsOneWidget);
+      expect(
+        find.text('1 higher than last time · best to wait until 15 Dec'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('bar-2')), findsOneWidget);
+      expect(find.text('Worry check'), findsOneWidget);
+      expect(find.text('Not taken yet'), findsOneWidget);
+      expect(find.text('Take'), findsOneWidget);
+      expect(find.text('Again'), findsOneWidget);
     });
   });
 
