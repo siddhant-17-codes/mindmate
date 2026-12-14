@@ -62,6 +62,9 @@ dependencies:
   path_provider: ^2.1.5
   file_picker: ^10.3.10
   share_plus: ^11.0.0
+  # Daily check-in reminder (opt in, on this phone only).
+  flutter_local_notifications: ^17.2.4
+  timezone: ^0.9.4
   getwidget: ^6.0.0
   step_progress_indicator: ^1.0.0
  

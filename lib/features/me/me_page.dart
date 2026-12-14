@@ -16,6 +16,8 @@ import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
 import '../circle/check_on_me.dart';
 import '../irene/about_irene_sheet.dart';
+import '../reminders/reminder_sheet.dart';
+import '../reminders/reminders.dart';
 import 'about_mindmate_sheet.dart';
 import 'account_settings.dart';
 import '../shell/dock.dart';
@@ -63,6 +65,7 @@ class MePage extends ConsumerWidget {
     final count = ref.watch(recentCheckinsProvider).valueOrNull?.length ?? 0;
     final mode = ref.watch(themeModeProvider);
     final actions = ref.watch(meActionsProvider);
+    final reminder = ref.watch(reminderProvider);
     final initial = (name ?? email ?? '?').substring(0, 1).toUpperCase();
 
     Widget row(
@@ -210,6 +213,17 @@ class MePage extends ConsumerWidget {
                             ),
                           ),
                         ),
+                      row(
+                        'Daily reminder',
+                        reminder.enabled
+                            ? Icons.notifications_active_outlined
+                            : Icons.notifications_none,
+                        () => showReminderSheet(context),
+                        detail:
+                            reminder.enabled
+                                ? reminderTimeLabel(reminder.minutes)
+                                : 'Off',
+                      ),
                       row(
                         'Edit name',
                         Icons.badge_outlined,
