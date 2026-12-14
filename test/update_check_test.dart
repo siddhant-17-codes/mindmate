@@ -129,8 +129,31 @@ void main() {
     await tester.tap(find.byKey(const Key('check-updates')));
     await tester.pumpAndSettle();
     expect(find.text('MindMate 1.2.0 is out'), findsOneWidget);
+    expect(find.byKey(const Key('update-status')), findsOneWidget);
     await tester.tap(find.text('Open the download page'));
     await tester.pumpAndSettle();
     expect(opened.single.host, 'github.com');
+  });
+
+  testWidgets('an up-to-date answer stays on the row', (tester) async {
+    tester.view.physicalSize = const Size(1080, 5400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          themeModeStoreProvider.overrideWithValue(_Theme()),
+          updateCheckerProvider.overrideWithValue(_checker(404, {})),
+        ],
+        child: MaterialApp(
+          navigatorKey: rootNavigatorKey,
+          theme: MmTheme.night(),
+          home: const Scaffold(body: AboutMindMateSheet()),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('check-updates')));
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+    expect(find.textContaining('You are up to date'), findsOneWidget);
   });
 }

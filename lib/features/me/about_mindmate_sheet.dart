@@ -229,18 +229,37 @@ class _UpdateRow extends ConsumerStatefulWidget {
 class _UpdateRowState extends ConsumerState<_UpdateRow> {
   bool _busy = false;
 
+  /// The answer stays on the row until the next check, so it is still there
+  /// when you look at it (a snack bar sits behind this sheet and fades fast).
+  String? _status;
+  bool _good = false;
+
   Future<void> _check() async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _status = 'Checking…';
+      _good = false;
+    });
     final result = await ref.read(updateCheckerProvider).check();
     if (!mounted) return;
     setState(() => _busy = false);
     switch (result) {
       case UpToDate(:final current):
-        snack('You are up to date', 'MindMate $current is the latest version.');
+        setState(() {
+          _status = 'You are up to date. MindMate $current is the latest.';
+          _good = true;
+        });
       case UpdateUnknown():
-        snack('Could not check', 'Check your connection and try again.');
+        setState(() {
+          _status = 'Could not check. Check your connection and try again.';
+          _good = false;
+        });
       case UpdateAvailable(:final version, :final url):
+        setState(() {
+          _status = 'MindMate $version is out.';
+          _good = false;
+        });
         await showAppDialog<void>(
           (dialogContext) => AlertDialog(
             title: Text('MindMate $version is out'),
@@ -286,10 +305,27 @@ class _UpdateRowState extends ConsumerState<_UpdateRow> {
           children: [
             Icon(Icons.system_update_alt_rounded, size: 20, color: c.muted),
             const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Check for updates',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Check for updates',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  if (_status != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      _status!,
+                      key: const Key('update-status'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: _good ? c.accent : c.muted,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             if (_busy)
