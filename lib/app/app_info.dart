@@ -3,4 +3,4 @@
 const appVersion = '1.0.0';
 
 /// Where feedback and questions go.
-const supportEmail = '746siddhant@gmail.com';
+const supportEmail = 'mindmateappsupport@gmail.com';
