@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to MindMate. The format follows
+[Keep a Changelog](https://keepachangelog.com), and versions follow
+[Semantic Versioning](https://semver.org).
+
+## [1.0.0]
+
+The first public release.
+
+- Check in once a day, see your pattern over weeks, and get a gentle nudge
+  when it drifts (Early Signal).
+- Irene, a calm companion for the hard moments. She is not a therapist. A
+  safety check runs on every message, and she points to Tele-MANAS (14416) and
+  112 when it matters.
+- Short practices: breathing, sleep sounds and music, grounding, simple yoga.
+- Write it down: a private journal with its own paper and fonts.
+- Two standard screenings (PHQ-9 and GAD-7), with the result kept as a record.
+- A trusted circle: tell someone you trust, your way, with one tap.
+- Night and Day themes, with Auto following the clock.
+- Your data is yours: export it or delete your account from Me.
+- Daily reminder (optional), crash reports (optional, no personal data) and
+  a check for updates.

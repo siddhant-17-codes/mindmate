@@ -1,0 +1,131 @@
+name: Release
+
+# Push a tag such as v1.0.0 (from a commit on main) and this builds the signed
+# APKs, checksums and build provenance, then publishes a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, sign and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write        # create the release
+      id-token: write        # build provenance
+      attestations: write    # build provenance
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The tag is on main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::Tag $TAG is not on main. Release from a merged commit."; exit 1; }
+
+      - name: The tag matches pubspec.yaml
+        id: version
+        run: |
+          version=$(sed -n 's/^version: *\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -n1)
+          [ "$TAG" = "v$version" ] || { echo "::error::Tag $TAG does not match pubspec version $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.29.3
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Tests (the same gate as every pull request)
+        run: |
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+
+      - name: Restore the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Secret for $v is not set"; exit 1; }
+          done
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "MINDMATE_KEYSTORE=$RUNNER_TEMP/release.jks"
+            echo "MINDMATE_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "MINDMATE_KEY_ALIAS=$KEY_ALIAS"
+            echo "MINDMATE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the APKs
+        run: |
+          flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
+          flutter build apk --release --obfuscate --split-debug-info=build/symbols
+
+      - name: Check every APK is signed with the release key
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          for f in build/app/outputs/flutter-apk/*-release.apk; do
+            out=$("$apksigner" verify --print-certs "$f")
+            echo "$out" | head -n 3
+            if echo "$out" | grep -qi "Android Debug"; then
+              echo "::error::$f is signed with the debug key"
+              exit 1
+            fi
+          done
+
+      - name: Name the files, checksum them, keep the symbols
+        run: |
+          v='${{ steps.version.outputs.version }}'
+          out=build/app/outputs/flutter-apk
+          mkdir -p dist
+          cp "$out/app-release.apk"             "dist/MindMate-$v.apk"
+          cp "$out/app-arm64-v8a-release.apk"   "dist/MindMate-$v-arm64-v8a.apk"
+          cp "$out/app-armeabi-v7a-release.apk" "dist/MindMate-$v-armeabi-v7a.apk"
+          cp "$out/app-x86_64-release.apk"      "dist/MindMate-$v-x86_64.apk"
+          (cd build && zip -qr "../dist/MindMate-$v-symbols.zip" symbols)
+          (cd dist && sha256sum MindMate-*.apk MindMate-*-symbols.zip > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/MindMate-*.apk
+
+      - name: Release notes
+        run: |
+          v='${{ steps.version.outputs.version }}'
+          awk -v v="$v" '$0 ~ "^## \\[?"v"\\]?" {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $v." > notes.md
+          {
+            echo
+            echo "### Install"
+            echo "Download **MindMate-$v.apk** (works on every phone) or the file for your phone type, open it, and allow installs from your browser or file manager when Android asks. Check it against \`SHA256SUMS.txt\` if you like."
+          } >> notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --title "MindMate ${{ steps.version.outputs.version }}" \
+            --notes-file notes.md \
+            --verify-tag

@@ -1,0 +1,31 @@
+name: Uptime
+
+# Pings the Irene backend every six hours. A failure e-mails the repository
+# owner, which is the whole alerting system, and it costs nothing.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Backend is up and closed to strangers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API: https://mindmate-api.746siddhant.workers.dev
+    steps:
+      - name: /health answers ok
+        run: |
+          body=$(curl -fsS --retry 2 --max-time 20 "$API/health")
+          echo "$body"
+          echo "$body" | grep -q '"status":"ok"'
+      - name: Chat refuses a caller with no sign-in
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+            -X POST -H 'content-type: application/json' -d '{}' "$API/v1/chat")
+          echo "HTTP $code"
+          [ "$code" = "401" ]
