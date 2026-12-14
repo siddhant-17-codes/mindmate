@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/mm_colors.dart';
@@ -20,11 +21,15 @@ class Dock extends StatelessWidget {
     required this.current,
     required this.onTab,
     required this.onIrene,
+    this.badges = const {},
   });
 
   final DockTab current;
   final ValueChanged<DockTab> onTab;
   final VoidCallback onIrene;
+
+  /// Tabs with a small dot: something is waiting there (today's check-in).
+  final Set<DockTab> badges;
 
   static const height = 100.0;
 
@@ -42,31 +47,59 @@ class Dock extends StatelessWidget {
         label: label,
         excludeSemantics: true,
         child: InkResponse(
-          onTap: () => onTab(t),
-          radius: 32,
+          onTap: () {
+            if (!active) HapticFeedback.selectionClick();
+            onTab(t);
+          },
+          radius: 34,
           child: SizedBox(
             height: 66,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(active ? on : off, size: 24, color: active ? c.text : c.faint),
-                const SizedBox(height: 3),
-                Text(
-                  label,
+                SizedBox(
+                  height: 30,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      AnimatedScale(
+                        scale: active ? 1.08 : 1,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutBack,
+                        child: Icon(
+                          active ? on : off,
+                          size: 24,
+                          color: active ? c.text : c.faint,
+                        ),
+                      ),
+                      if (badges.contains(t) && !active)
+                        Positioned(
+                          top: 2,
+                          right: -7,
+                          child: Container(
+                            key: Key('dock-badge-${t.name}'),
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: c.accent,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: dock, width: 1.5),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 1),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                     color: active ? c.text : c.faint,
                   ),
-                ),
-                const SizedBox(height: 3),
-                Container(
-                  width: 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: active ? c.accent : Colors.transparent,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+                  child: Text(label),
                 ),
               ],
             ),
@@ -74,6 +107,14 @@ class Dock extends StatelessWidget {
         ),
       );
     }
+
+    // Where the lit pill sits: one of five equal slots, Irene's in the middle.
+    const slots = {
+      DockTab.today: 0,
+      DockTab.pattern: 1,
+      DockTab.practices: 3,
+      DockTab.me: 4,
+    };
 
     return SizedBox(
       height: height,
@@ -102,7 +143,29 @@ class Dock extends StatelessWidget {
               ),
               child: Material(
                 type: MaterialType.transparency,
-                child: Row(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final slot = box.maxWidth / 5;
+                    return Stack(
+                      children: [
+                        AnimatedPositioned(
+                          key: const Key('dock-pill'),
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOutCubic,
+                          left: slots[current]! * slot + (slot - 52) / 2,
+                          top: 11,
+                          width: 52,
+                          height: 30,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: c.accent.withValues(
+                                alpha: night ? 0.20 : 0.16,
+                              ),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                          ),
+                        ),
+                        Row(
                   children: [
                     Expanded(
                       child: tab(
@@ -139,6 +202,10 @@ class Dock extends StatelessWidget {
                     ),
                   ],
                 ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -151,8 +218,11 @@ class Dock extends StatelessWidget {
                 button: true,
                 label: 'Talk to Irene',
                 excludeSemantics: true,
-                child: GestureDetector(
-                  onTap: onIrene,
+                child: _Press(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    onIrene();
+                  },
                   child: Container(
                     width: 68,
                     height: 68,
@@ -176,6 +246,36 @@ class Dock extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shrinks a little under the finger, so the moon feels pressable.
+class _Press extends StatefulWidget {
+  const _Press({required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_Press> createState() => _PressState();
+}
+
+class _PressState extends State<_Press> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down ? 0.92 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: widget.child,
       ),
     );
   }

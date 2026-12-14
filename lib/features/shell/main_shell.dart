@@ -63,6 +63,7 @@ class MainShell extends ConsumerWidget {
                 const MiniPlayer(),
                 Dock(
                   current: tab,
+                  badges: {if (!checkedIn) DockTab.today},
                   onTab: go,
                   onIrene: () => Nav.push('/chat'),
                 ),
