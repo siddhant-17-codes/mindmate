@@ -50,7 +50,7 @@ android {
         applicationId = "io.github.siddhant17codes.mindmate"
         minSdk = 23
         targetSdk = 35
-        // Both come from `version:` in pubspec.yaml (1.0.1+2), the one place
+        // Both come from `version:` in pubspec.yaml (1.0.2+3), the one place
         // the version is kept.
         versionCode = flutter.versionCode
         versionName = flutter.versionName

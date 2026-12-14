@@ -4,6 +4,14 @@ All notable changes to MindMate. The format follows
 [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.0.2]
+
+- Fits more screens. On a taller phone the Today cards spread out to fill the
+  screen. On a tablet or a wide window the app sits in a centred column, and
+  Today puts its cards in two columns.
+- The opening moonrise now stays on screen long enough to see on fast phones
+  (at least 2.2 seconds). It does not wait if you have turned off animations.
+
 ## [1.0.1]
 
 - Targets Android 15 (API 35). Android 14 and newer no longer warn that the app
