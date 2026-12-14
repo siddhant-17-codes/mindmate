@@ -53,8 +53,11 @@ const _greetings = <DayPart, List<String>>{
 /// the Today screen does not flicker between phrases.
 String greetingAt(DateTime t) {
   final options = _greetings[dayPartAt(t)]!;
-  final dayNumber = DateTime.utc(t.year, t.month, t.day)
-      .difference(DateTime.utc(2000))
-      .inDays;
+  final dayNumber =
+      DateTime.utc(
+        t.year,
+        t.month,
+        t.day,
+      ).difference(DateTime.utc(2000)).inDays;
   return options[dayNumber % options.length];
 }

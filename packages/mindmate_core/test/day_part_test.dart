@@ -72,10 +72,11 @@ void main() {
 
   test('the small hours greet like a night owl', () {
     for (var d = 0; d < 10; d++) {
-      expect(
-        ['Night owl', 'Still up', 'Late night'],
-        contains(greetingAt(DateTime(2026, 12, 1 + d, 2, 30))),
-      );
+      expect([
+        'Night owl',
+        'Still up',
+        'Late night',
+      ], contains(greetingAt(DateTime(2026, 12, 1 + d, 2, 30))));
     }
   });
 }
