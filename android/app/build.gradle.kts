@@ -49,8 +49,8 @@ android {
     defaultConfig {
         applicationId = "io.github.siddhant17codes.mindmate"
         minSdk = 23
-        targetSdk = 33
-        // Both come from `version:` in pubspec.yaml (1.0.0+1), the one place
+        targetSdk = 35
+        // Both come from `version:` in pubspec.yaml (1.0.1+2), the one place
         // the version is kept.
         versionCode = flutter.versionCode
         versionName = flutter.versionName

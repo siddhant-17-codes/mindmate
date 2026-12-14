@@ -4,6 +4,11 @@ All notable changes to MindMate. The format follows
 [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.0.1]
+
+- Targets Android 15 (API 35). Android 14 and newer no longer warn that the app
+  "was built for an older version of Android" when you install it.
+
 ## [1.0.0]
 
 The first public release.
