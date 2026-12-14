@@ -658,42 +658,55 @@ class _TopicChip extends StatelessWidget {
 
 /// Ways to begin, chosen for the time of day.
 List<String> ireneStarters(DateTime now) {
-  final h = now.hour;
-  if (h >= 5 && h < 12) {
-    return [
-      'I woke up feeling low',
-      "I'm anxious about today",
-      'Help me plan a calm day',
-    ];
+  switch (dayPartAt(now)) {
+    case DayPart.dawn:
+    case DayPart.morning:
+      return [
+        'I woke up feeling low',
+        "I'm anxious about today",
+        'Help me plan a calm day',
+      ];
+    case DayPart.afternoon:
+      return [
+        "I'm stressed about exams",
+        'I need a short break',
+        'Something is bothering me',
+      ];
+    case DayPart.evening:
+    case DayPart.lateEvening:
+      return [
+        'I had a rough day',
+        'I want to talk about my day',
+        "I'm feeling lonely",
+      ];
+    case DayPart.night:
+    case DayPart.smallHours:
+      return [
+        "I can't sleep",
+        "My mind won't stop racing",
+        'I just need someone to talk to',
+      ];
   }
-  if (h >= 12 && h < 17) {
-    return [
-      "I'm stressed about exams",
-      'I need a short break',
-      'Something is bothering me',
-    ];
-  }
-  if (h >= 17 && h < 22) {
-    return [
-      'I had a rough day',
-      'I want to talk about my day',
-      "I'm feeling lonely",
-    ];
-  }
-  return [
-    "I can't sleep",
-    "My mind won't stop racing",
-    'I just need someone to talk to',
-  ];
 }
 
 /// What to ask, for the time of day.
 String ireneOpening(DateTime now) {
-  final h = now.hour;
-  if (h >= 22 || h < 5) return "Can't switch off? I'm here.";
-  if (h >= 17) return "What's on your mind this evening?";
-  if (h >= 12) return 'How is your day going?';
-  return 'How are you starting the day?';
+  switch (dayPartAt(now)) {
+    case DayPart.dawn:
+      return "You're up early. I'm here.";
+    case DayPart.morning:
+      return 'How are you starting the day?';
+    case DayPart.afternoon:
+      return 'How is your day going?';
+    case DayPart.evening:
+      return "What's on your mind this evening?";
+    case DayPart.lateEvening:
+      return 'How did today go?';
+    case DayPart.night:
+      return 'Winding down, or still wired? I am here.';
+    case DayPart.smallHours:
+      return "Can't switch off? I'm here.";
+  }
 }
 
 /// An empty conversation: Irene, a greeting, and a few ways to begin.

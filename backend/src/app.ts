@@ -7,11 +7,12 @@ import { streamSSE } from 'hono/streaming';
 import { AuthError, bearer, type AuthUser, type VerifyToken } from './auth';
 import type { Quota, QuotaKind } from './quota';
 import { assess, checkRules } from './safety';
+import { dayPartOf } from './companion/daypart';
 import { MarkerFilter, STEADY_MIN_SCORE, choicesFor, stripMarker, suggestBlock, validChoice } from './companion/suggest';
 import type { Classifier } from './safety/classifier';
 import { CRISIS_REPLY, RETRACT_REPLY, STEP_OUTCOMES, SYSTEM_PROMPT, contextBlock, type ChatContext, type StepOutcome } from './companion/prompt';
 import { ModelUnavailableError, type ChatTurn, type CompanionModel } from './companion/gemini';
-import { steadyReply } from './companion/steady';
+import { boundaryFor, steadyReply } from './companion/steady';
 import { MemoryBreaker, TRIP_MS, type Breaker } from './breaker';
 import type { Classifier as ClassifierFn } from './safety/classifier';
 import { Timer, type Now } from './timing';
@@ -145,7 +146,8 @@ export function createApp(deps: Deps) {
     const skipped: string[] = [];
     let modelName = 'none';
     let suggested: string | null = null;
-    const rules = { level: verdict.level, turns: parsed.turns, shown: parsed.context?.shown ?? [] };
+    const local = parsed.context?.local;
+    const rules = { level: verdict.level, turns: parsed.turns, shown: parsed.context?.shown ?? [], part: local ? dayPartOf(local).id : undefined };
     const finish = async (send: (event: string, data: unknown) => Promise<void>, level: string, outcome: string) => {
       const steps = timer.steps();
       log({ route: 'chat', outcome, level, model: modelName, skipped, suggested, ms: steps, total: timer.total() });
@@ -165,6 +167,22 @@ export function createApp(deps: Deps) {
         await finish(send, 'crisis', 'crisis_script');
         await send('done', { level: 'crisis' });
         return;
+      }
+
+      // Conduct: sexual messages, insults, attempts to change who Irene is.
+      // Fixed words, no model, firmer if it keeps happening. Only when nothing
+      // else is wrong, so someone in trouble is never answered with a boundary.
+      if (verdict.level === 'none') {
+        const crossed = boundaryFor(parsed.turns);
+        if (crossed) {
+          const r = steadyReply(steadyTurns(parsed.turns, parsed.context));
+          modelName = 'boundary';
+          await send('model', { name: modelName });
+          await send('delta', { text: r.text });
+          await finish(send, 'none', `boundary_${crossed.id.replace('boundary_', '')}`);
+          await send('done', { level: 'none' });
+          return;
+        }
       }
 
       const steady = async (outcome: string) => {
@@ -374,6 +392,14 @@ export function parseChat(body: unknown): ParsedChat {
       return { error: '"context.step" needs a suggestion "id" and an "outcome" (better, same, worse, finished or left).' };
     }
     context = { ...context, step: { id: step.id, outcome: step.outcome as StepOutcome } };
+  }
+  const local = (ctx as { local?: unknown } | undefined)?.local as { hour?: unknown; minute?: unknown; weekday?: unknown } | undefined;
+  if (local !== undefined) {
+    const whole = (v: unknown, lo: number, hi: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+    if (typeof local !== 'object' || local === null || !whole(local.hour, 0, 23) || !whole(local.minute, 0, 59) || !whole(local.weekday, 1, 7)) {
+      return { error: '"context.local" needs a whole "hour" (0-23), "minute" (0-59) and "weekday" (1-7).' };
+    }
+    context = { ...context, local: { hour: local.hour, minute: local.minute, weekday: local.weekday } };
   }
   return { turns, context };
 }

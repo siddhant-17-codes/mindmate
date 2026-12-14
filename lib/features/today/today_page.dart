@@ -42,12 +42,7 @@ final firstNameProvider = StreamProvider<String?>((ref) {
       .handleError((Object _) {});
 });
 
-String greetingFor(DateTime time) {
-  final h = time.hour;
-  if (h >= 5 && h < 12) return 'Good morning';
-  if (h >= 12 && h < 17) return 'Good afternoon';
-  return 'Good evening';
-}
+String greetingFor(DateTime time) => greetingAt(time);
 
 /// "Saturday, 12 December · 9:05 am".
 String todayLine(DateTime time) =>

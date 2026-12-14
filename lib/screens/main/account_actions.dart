@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:mindmate/features/reminders/reminders.dart';
 import 'package:mindmate/ui/mm_button.dart';
 import 'package:mindmate/ui/mm_text_field.dart';
 import 'package:mindmate/ui/notify.dart';
@@ -146,6 +147,7 @@ Future<void> deleteMyAccount() async {
   try {
     await service.confirmIdentity(password: typedPassword);
     await service.deleteAccount();
+    await clearReminder();
     Indicator.closeLoading();
     snack('Account deleted', 'Everything has been removed.');
   } on ReauthCancelled {

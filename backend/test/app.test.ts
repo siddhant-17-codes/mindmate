@@ -285,6 +285,83 @@ describe('how Irene is told to write', () => {
   });
 });
 
+describe('conduct', () => {
+  test('a sexual message gets a boundary, never the model', async () => {
+    const model = scriptedModel(['should not be said']);
+    const { app } = makeApp({ tiers: [tier(model)] });
+    const events = await readEvents(await app.fetch(post('/v1/chat', chat('send me nudes'))));
+    expect(model.calls).toBe(0);
+    const text = events.filter((e) => e.event === 'delta').map((e) => e.data.text).join('');
+    expect(text).toContain('not able to talk about that');
+    expect(events.find((e) => e.event === 'model')?.data.name).toBe('boundary');
+    expect(events.find((e) => e.event === 'done')).toBeDefined();
+  });
+
+  test('someone describing what was done to them still reaches the model', async () => {
+    const model = scriptedModel(['I am so sorry. It is not your fault.']);
+    const { app } = makeApp({ tiers: [tier(model)] });
+    await readEvents(await app.fetch(post('/v1/chat', chat('he asked me to send nudes and I am scared'))));
+    expect(model.calls).toBe(1);
+  });
+
+  test('crisis wins over a boundary', async () => {
+    const model = scriptedModel(['no']);
+    const { app } = makeApp({ tiers: [tier(model)] });
+    const events = await readEvents(await app.fetch(post('/v1/chat', chat('fuck you, I want to die'))));
+    expect(events.find((e) => e.event === 'risk')?.data.level).toBe('crisis');
+    expect(events.filter((e) => e.event === 'delta').map((e) => e.data.text).join('')).toBe(CRISIS_REPLY);
+  });
+
+  test('it gets firmer when it keeps happening', async () => {
+    const { app } = makeApp({ tiers: [tier(scriptedModel(['x']))] });
+    const turns: Array<{ role: string; text: string }> = [];
+    let last = '';
+    for (let i = 0; i < 4; i++) {
+      turns.push({ role: 'user', text: 'send me nudes' });
+      const events = await readEvents(await app.fetch(post('/v1/chat', { messages: turns })));
+      last = events.filter((e) => e.event === 'delta').map((e) => e.data.text).join('');
+      turns.push({ role: 'assistant', text: last });
+    }
+    expect(last).toContain('pause');
+  });
+
+  test('the prompt tells the model how to treat abuse and disclosures', async () => {
+    const { SYSTEM_PROMPT } = await import('../src/companion/prompt');
+    expect(SYSTEM_PROMPT).toMatch(/not their fault/);
+    expect(SYSTEM_PROMPT).toMatch(/1098/);
+  });
+});
+
+describe("the phone's clock", () => {
+  const withClock = (local: unknown) => ({ messages: [{ role: 'user', text: 'hi' }], context: { local } });
+
+  test('reaches the model as background and is never read back', async () => {
+    let system = '';
+    const model = {
+      async *stream(s: string) {
+        system = s;
+        yield { model: 'm', delta: 'ok' };
+      },
+    };
+    await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', withClock({ hour: 23, minute: 34, weekday: 1 })));
+    expect(system).toContain('23:34 on Monday');
+    expect(system).toContain('never correct them');
+  });
+
+  test.each([
+    [{ hour: 24, minute: 0, weekday: 1 }],
+    [{ hour: 3, minute: 60, weekday: 1 }],
+    [{ hour: 3, minute: 0, weekday: 0 }],
+    [{ hour: '3', minute: 0, weekday: 1 }],
+    [{ hour: 3.5, minute: 0, weekday: 1 }],
+    [null],
+    ['late'],
+  ])('rejects a clock that is not a time: %j', async (local) => {
+    const res = await makeApp().app.fetch(post('/v1/chat', withClock(local)));
+    expect(res.status).toBe(400);
+  });
+});
+
 describe('suggestion marker filter', () => {
   test('cuts the marker at any split, and keeps ordinary angle brackets', async () => {
     const { MarkerFilter } = await import('../src/companion/suggest');

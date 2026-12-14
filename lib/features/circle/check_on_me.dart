@@ -734,7 +734,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
               maxLength: 60,
               decoration: InputDecoration(
                 labelText: 'Name',
-                hintText: 'Papa, Didi, Rakesh…',
+                hintText: 'Their name or a nickname',
                 counterText: '',
                 errorText: _nameError,
               ),

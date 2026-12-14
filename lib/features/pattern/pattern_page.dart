@@ -5,13 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
-import '../../app/nav.dart';
 import '../../app/theme/mm_colors.dart';
 import '../../app/theme/mm_theme.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
 import '../../ui/moon_phase.dart';
 import '../../ui/sky_header.dart';
+import '../../screens/screening/screening_choice_page.dart'
+    show screeningName, showScreeningInfo;
+import '../../screens/screening/screening_page.dart';
 import '../checkin/checkin_store.dart';
 import '../shell/dock.dart';
 import '../signal/signal_card.dart';
@@ -82,7 +84,7 @@ class PatternPage extends ConsumerWidget {
               const SizedBox(height: 12),
               _WhatGoesWith(checkins: checkins),
               const SizedBox(height: 12),
-              _Screenings(records: screenings),
+              _Screenings(records: screenings, today: today),
             ],
           ),
           ),
@@ -155,11 +157,10 @@ class PatternPage extends ConsumerWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child, this.action});
+  const _Section({required this.title, required this.child});
 
   final String title;
   final Widget child;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +178,6 @@ class _Section extends StatelessWidget {
                   ).textTheme.headlineSmall?.copyWith(fontSize: 20),
                 ),
               ),
-              if (action != null) action!,
             ],
           ),
           const SizedBox(height: 10),
@@ -575,60 +575,249 @@ class _WhatGoesWith extends StatelessWidget {
   }
 }
 
-/// The latest PHQ-9 and GAD-7 scores and how they changed.
+/// The two questionnaires (low mood and worry): when you last took each,
+/// where it landed, how it moved, and a way to take it again.
 class _Screenings extends StatelessWidget {
-  const _Screenings({required this.records});
+  const _Screenings({required this.records, required this.today});
 
   final List<ScreeningRecord> records;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    Widget line(Instrument i, String name) {
-      final scores = [
-        for (final r in records)
-          if (r.instrument == i) r,
-      ];
-      if (scores.isEmpty) {
-        return Text(
-          '$name (${i.title}): not taken yet',
-          style: TextStyle(color: c.muted),
-        );
-      }
-      final last = scores.last;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$name (${i.title})',
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${scoreTrend([for (final s in scores) s.score])} · latest '
-            '${i.severityFor(last.score).label}, '
-            '${DateFormat('d MMM').format(last.takenAt)}',
-            style: TextStyle(color: c.muted),
-          ),
-        ],
-      );
-    }
-
     return _Section(
-      title: 'Screenings',
-      action: TextButton(
-        onPressed: () => Nav.push('/screening'),
-        child: Text(
-          'Take one',
-          style: TextStyle(color: c.accent, fontWeight: FontWeight.w700),
-        ),
-      ),
+      title: 'Mood and worry checks',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          line(Instrument.phq9, 'Low-mood check'),
+          Text(
+            'Two short questionnaires about the last two weeks. Take one '
+            'every couple of weeks to see how things change. They are not '
+            'a diagnosis.',
+            style: TextStyle(fontSize: 13, height: 1.45, color: c.muted),
+          ),
+          const SizedBox(height: 14),
+          _ScreeningTile(
+            instrument: Instrument.phq9,
+            icon: Icons.cloud_outlined,
+            records: records,
+            today: today,
+          ),
           const SizedBox(height: 10),
-          line(Instrument.gad7, 'Worry check'),
+          _ScreeningTile(
+            instrument: Instrument.gad7,
+            icon: Icons.air,
+            records: records,
+            today: today,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How the latest score compares with the one before, in plain words.
+String screeningChange(List<int> scores) {
+  if (scores.length < 2) return 'Your first check';
+  final d = scores.last - scores[scores.length - 2];
+  if (d == 0) return 'Same as last time';
+  return '${d.abs()} ${d < 0 ? 'lower' : 'higher'} than last time';
+}
+
+String _capital(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+class _ScreeningTile extends StatelessWidget {
+  const _ScreeningTile({
+    required this.instrument,
+    required this.icon,
+    required this.records,
+    required this.today,
+  });
+
+  final Instrument instrument;
+  final IconData icon;
+  final List<ScreeningRecord> records;
+  final DateTime today;
+
+  static const _gapDays = 14;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final mine = [
+      for (final r in records)
+        if (r.instrument == instrument) r,
+    ];
+    final scores = [for (final r in mine) r.score];
+    final last = mine.isEmpty ? null : mine.last;
+    final since =
+        last == null
+            ? null
+            : DateTime(today.year, today.month, today.day)
+                .difference(
+                  DateTime(
+                    last.takenAt.year,
+                    last.takenAt.month,
+                    last.takenAt.day,
+                  ),
+                )
+                .inDays;
+    final soon = since != null && since < _gapDays;
+    final String detail;
+    if (last == null) {
+      detail =
+          '${instrument.items.length} questions · about 2 minutes';
+    } else if (soon) {
+      detail =
+          '${screeningChange(scores)} · best to wait until '
+          '${DateFormat('d MMM').format(last.takenAt.add(const Duration(days: _gapDays)))}';
+    } else {
+      detail = screeningChange(scores);
+    }
+    return Material(
+      color: c.surface2,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        key: Key('screening-${instrument.name}'),
+        borderRadius: BorderRadius.circular(18),
+        onTap:
+            () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ScreeningPage(instrument: instrument),
+              ),
+            ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: c.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(icon, size: 20, color: c.accent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      screeningName(instrument),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (last != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              _capital(instrument.severityFor(last.score).label),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: c.accent,
+                              ),
+                            ),
+                          ),
+                        Text(
+                          last == null
+                              ? 'Not taken yet'
+                              : 'Last taken ${DateFormat('d MMM').format(last.takenAt)}',
+                          style: TextStyle(fontSize: 12.5, color: c.muted),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      detail,
+                      style: TextStyle(fontSize: 12.5, color: c.faint),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        if (scores.length >= 2)
+                          _Bars(scores: scores, max: instrument.maxScore),
+                        const Spacer(),
+                        Text(
+                          last == null
+                              ? 'Take'
+                              : (soon ? 'Again' : 'Take again'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: c.accent,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'What is ${instrument.title}?',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => showScreeningInfo(context, instrument),
+                icon: Icon(Icons.info_outline, size: 20, color: c.faint),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The last few scores as small bars, the newest lit.
+class _Bars extends StatelessWidget {
+  const _Bars({required this.scores, required this.max});
+
+  final List<int> scores;
+  final int max;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MmColors.of(context);
+    final shown =
+        scores.length > 6 ? scores.sublist(scores.length - 6) : scores;
+    return SizedBox(
+      height: 26,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < shown.length; i++) ...[
+            Container(
+              key: Key('bar-$i'),
+              width: 10,
+              height: 4 + 22 * (shown[i] / max).clamp(0.0, 1.0),
+              decoration: BoxDecoration(
+                color:
+                    i == shown.length - 1
+                        ? c.accent
+                        : c.accent.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            const SizedBox(width: 5),
+          ],
         ],
       ),
     );

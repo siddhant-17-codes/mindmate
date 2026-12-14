@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/app_info.dart';
 import '../../app/theme/mm_colors.dart';
 import '../../app/theme/theme_mode.dart';
 import '../../screens/main/account_actions.dart';
@@ -9,11 +10,16 @@ import '../../services/firebase/firebase_auth.dart';
 import '../../ui/irene_moon.dart';
 import '../../ui/mm_card.dart';
 import '../../ui/mm_themed.dart';
+import '../../ui/notify.dart';
 import '../../ui/sky_header.dart';
 import '../../widgets/help_card.dart';
 import '../checkin/checkin_store.dart';
 import '../circle/check_on_me.dart';
 import '../irene/about_irene_sheet.dart';
+import '../reminders/reminder_sheet.dart';
+import '../reminders/reminders.dart';
+import 'about_mindmate_sheet.dart';
+import 'account_settings.dart';
 import '../shell/dock.dart';
 import '../today/today_page.dart';
 
@@ -30,7 +36,10 @@ class MeActions {
   final Future<void> Function() deleteAccount;
   final Future<void> Function() signOut;
 
-  static Future<void> _signOut() => FirebaseAuthentication().logOut();
+  static Future<void> _signOut() async {
+    await clearReminder();
+    await FirebaseAuthentication().logOut();
+  }
 }
 
 final meActionsProvider = Provider<MeActions>((ref) => const MeActions());
@@ -59,6 +68,7 @@ class MePage extends ConsumerWidget {
     final count = ref.watch(recentCheckinsProvider).valueOrNull?.length ?? 0;
     final mode = ref.watch(themeModeProvider);
     final actions = ref.watch(meActionsProvider);
+    final reminder = ref.watch(reminderProvider);
     final initial = (name ?? email ?? '?').substring(0, 1).toUpperCase();
 
     Widget row(
@@ -106,7 +116,11 @@ class MePage extends ConsumerWidget {
         children: [
           SkyHeader(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
-            child: Row(
+            child: InkWell(
+              key: const Key('me-header'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => showEditName(context, name),
+              child: Row(
               children: [
                 Container(
                   width: 56,
@@ -148,7 +162,9 @@ class MePage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                Icon(Icons.edit_outlined, size: 18, color: c.faint),
               ],
+            ),
             ),
           ),
           // The first card rises into the sky, as on Today.
@@ -188,6 +204,64 @@ class MePage extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (mode == ThemeMode.system)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Auto follows the clock: Day from 6 am to 6 pm, '
+                              'Night after.',
+                              style: TextStyle(fontSize: 12, color: c.faint),
+                            ),
+                          ),
+                        ),
+                      row(
+                        'Daily reminder',
+                        reminder.enabled
+                            ? Icons.notifications_active_outlined
+                            : Icons.notifications_none,
+                        () => showReminderSheet(context),
+                        detail:
+                            reminder.enabled
+                                ? reminderTimeLabel(reminder.minutes)
+                                : 'Off',
+                      ),
+                      row(
+                        'Edit name',
+                        Icons.badge_outlined,
+                        () => showEditName(context, name),
+                      ),
+                      row(
+                        'Change email',
+                        Icons.alternate_email_rounded,
+                        () {
+                          if (ref.read(accountSettingsProvider).usesPassword) {
+                            showChangeEmail(context);
+                          } else {
+                            snack(
+                              'Managed by Google',
+                              'You sign in with Google, so your email comes '
+                                  'from your Google account.',
+                            );
+                          }
+                        },
+                      ),
+                      row(
+                        'Change password',
+                        Icons.key_outlined,
+                        () {
+                          if (ref.read(accountSettingsProvider).usesPassword) {
+                            showChangePassword(context);
+                          } else {
+                            snack(
+                              'Managed by Google',
+                              'You sign in with Google, so change your '
+                                  'password in your Google account.',
+                            );
+                          }
+                        },
+                      ),
                       row(
                         'About Irene',
                         Icons.nightlight_outlined,
@@ -201,6 +275,12 @@ class MePage extends ConsumerWidget {
                             child: IreneMoon(size: 40),
                           ),
                         ),
+                      ),
+                      row(
+                        'About MindMate',
+                        Icons.info_outline,
+                        () => showAboutMindMate(context),
+                        detail: 'v$appVersion',
                       ),
                       row(
                         'Export my data',

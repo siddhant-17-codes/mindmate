@@ -38,6 +38,7 @@ class FakeApi extends CompanionApi {
     int? returningHours,
     List<String> shown = const [],
     Map<String, Object?>? step,
+    DateTime? localTime,
   }) {
     sent.add(List.of(turns));
     steps.add(step);
@@ -405,7 +406,7 @@ void main() {
     ) async {
       await pump(tester);
       expect(find.byKey(const Key('irene-intro')), findsOneWidget);
-      expect(find.text('Good evening, Siddhant.'), findsOneWidget);
+      expect(find.text('Evening, Siddhant.'), findsOneWidget);
       expect(find.text("What's on your mind this evening?"), findsOneWidget);
       expect(find.text('AI companion, not a person'), findsOneWidget);
       expect(find.text('I had a rough day'), findsOneWidget);

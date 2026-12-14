@@ -42,7 +42,7 @@ class MyApp extends ConsumerWidget {
       routerConfig: appRouter,
       scaffoldMessengerKey: rootMessengerKey,
       debugShowCheckedModeBanner: false,
-      themeMode: ref.watch(themeModeProvider),
+      themeMode: ref.watch(darkNowProvider) ? ThemeMode.dark : ThemeMode.light,
       theme: MmTheme.day(),
       darkTheme: MmTheme.night(),
     );

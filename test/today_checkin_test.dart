@@ -114,10 +114,10 @@ void main() {
     });
 
     test('greeting follows the time of day', () {
-      expect(greetingFor(DateTime(2026, 1, 1, 6)), 'Good morning');
-      expect(greetingFor(DateTime(2026, 1, 1, 13)), 'Good afternoon');
-      expect(greetingFor(DateTime(2026, 1, 1, 22)), 'Good evening');
-      expect(greetingFor(DateTime(2026, 1, 1, 2)), 'Good evening');
+      expect(greetingFor(DateTime(2026, 1, 1, 8)), 'Morning');
+      expect(greetingFor(DateTime(2026, 1, 1, 13)), 'Afternoon');
+      expect(greetingFor(DateTime(2026, 1, 1, 21, 30)), 'Quiet evening');
+      expect(greetingFor(DateTime(2026, 1, 1, 2)), 'Late night');
     });
   });
 

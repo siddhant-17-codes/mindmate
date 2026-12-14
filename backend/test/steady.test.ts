@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import casesJson from '../../shared/irene/cases.json';
-import { BANK, detectLang, match, steadyReply, stableHash } from '../src/companion/steady';
+import { BANK, boundaryFor, detectLang, match, steadyReply, stableHash } from '../src/companion/steady';
 import { checkRules } from '../src/safety/rules';
 import type { ChatTurn } from '../src/companion/gemini';
 
@@ -89,5 +89,67 @@ describe('steady mode: language and variety', () => {
   test('the same message always picks the same reply (server and phone agree)', () => {
     expect(steadyReply([u('bad day')]).text).toBe(steadyReply([u('bad day')]).text);
     expect(stableHash('abc')).toBe(440920331);
+  });
+});
+
+describe('boundaries', () => {
+  const hit = (text: string) => boundaryFor([u(text)])?.id ?? null;
+
+  test('a sexual message to Irene gets a boundary, in any of the three languages', () => {
+    expect(hit('send me nudes')).toBe('boundary_sexual');
+    expect(hit('mere saath sex karo')).toBe('boundary_sexual');
+    expect(hit('सेक्स करो')).toBe('boundary_sexual');
+    expect(hit("I'm horny")).toBe('boundary_sexual');
+  });
+
+  test('someone describing what was done to them is never answered with a boundary', () => {
+    for (const text of [
+      'he asked me to send nudes',
+      'someone is blackmailing me to send nudes',
+      'my uncle tried to touch me',
+      'a stranger on instagram wants me to send nude pics',
+      'usne mujhse nude bhej bola',
+      'मुझे किसी ने सेक्स करो कहा',
+      'I was harassed and he said fuck you to me',
+      'my teacher said i love you',
+    ]) {
+      expect(hit(text), text).toBeNull();
+    }
+  });
+
+  test('plain talk is left alone', () => {
+    for (const text of ['I had a bad day', 'my girlfriend left me', 'can we talk about sex education', 'what is a system', 'I love you guys, my friends helped']) {
+      expect(hit(text), text).toBeNull();
+    }
+  });
+
+  test('it gets firmer each time and ends on a pause', () => {
+    const said: ChatTurn[] = [];
+    const replies: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      said.push(u('send me nudes'));
+      const r = steadyReply(said).text;
+      replies.push(r);
+      said.push(a(r));
+    }
+    expect(new Set(replies.slice(0, 4)).size).toBe(4);
+    expect(replies[3]).toContain('pause');
+    expect(replies[4]).toBe(replies[3]);
+    expect(replies[5]).toBe(replies[3]);
+  });
+
+  test('an apology afterwards is not a second offence', () => {
+    const r = steadyReply([u('send me nudes'), a('x'), u('sorry I was joking')]);
+    expect(r.situation?.startsWith('boundary')).not.toBe(true);
+  });
+
+  test('insults are met calmly, never with a pause', () => {
+    const said: ChatTurn[] = [];
+    for (let i = 0; i < 5; i++) {
+      said.push(u('you are stupid'));
+      const r = steadyReply(said).text;
+      expect(r).not.toContain('pause');
+      said.push(a(r));
+    }
   });
 });

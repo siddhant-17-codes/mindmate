@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mindmate_core/mindmate_core.dart';
+
 import '../../app/nav.dart';
 import '../../ui/mm_themed.dart';
+import '../checkin/checkin_store.dart';
 import '../me/me_page.dart';
+import '../reminders/reminders.dart';
 import '../pattern/pattern_page.dart';
 import '../practices/music_widgets.dart';
 import '../practices/practices_page.dart';
@@ -31,6 +35,11 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(shellTabProvider);
+    // Keep the daily reminder in step with whether today's check-in is done.
+    final today = checkinDay(DateTime.now());
+    final checkedIn = (ref.watch(recentCheckinsProvider).valueOrNull ?? const [])
+        .any((x) => x.day == today);
+    ref.watch(reminderSyncProvider(checkedIn));
     void go(DockTab t) => ref.read(shellTabProvider.notifier).state = t;
     return MmThemed(
       child: PopScope(
@@ -54,6 +63,7 @@ class MainShell extends ConsumerWidget {
                 const MiniPlayer(),
                 Dock(
                   current: tab,
+                  badges: {if (!checkedIn) DockTab.today},
                   onTab: go,
                   onIrene: () => Nav.push('/chat'),
                 ),
