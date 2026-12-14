@@ -1,0 +1,14 @@
+{
+  "about": "Where each part of the day starts, in minutes after midnight (local time). Used by the app (packages/mindmate_core/lib/src/day_part.dart) and the Worker (backend/src/companion/daypart.ts); both have tests that read this file, so they cannot drift. Day theme runs from dayStart to dayEnd.",
+  "parts": [
+    { "id": "smallHours", "from": 0, "label": "the small hours" },
+    { "id": "dawn", "from": 240, "label": "early morning" },
+    { "id": "morning", "from": 420, "label": "morning" },
+    { "id": "afternoon", "from": 720, "label": "afternoon" },
+    { "id": "evening", "from": 1020, "label": "evening" },
+    { "id": "lateEvening", "from": 1260, "label": "late evening" },
+    { "id": "night", "from": 1350, "label": "night" }
+  ],
+  "dayStart": 360,
+  "dayEnd": 1080
+}

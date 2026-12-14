@@ -285,6 +285,36 @@ describe('how Irene is told to write', () => {
   });
 });
 
+describe("the phone's clock", () => {
+  const withClock = (local: unknown) => ({ messages: [{ role: 'user', text: 'hi' }], context: { local } });
+
+  test('reaches the model as background and is never read back', async () => {
+    let system = '';
+    const model = {
+      async *stream(s: string) {
+        system = s;
+        yield { model: 'm', delta: 'ok' };
+      },
+    };
+    await makeApp({ tiers: [tier(model)] }).app.fetch(post('/v1/chat', withClock({ hour: 23, minute: 34, weekday: 1 })));
+    expect(system).toContain('23:34 on Monday');
+    expect(system).toContain('never correct them');
+  });
+
+  test.each([
+    [{ hour: 24, minute: 0, weekday: 1 }],
+    [{ hour: 3, minute: 60, weekday: 1 }],
+    [{ hour: 3, minute: 0, weekday: 0 }],
+    [{ hour: '3', minute: 0, weekday: 1 }],
+    [{ hour: 3.5, minute: 0, weekday: 1 }],
+    [null],
+    ['late'],
+  ])('rejects a clock that is not a time: %j', async (local) => {
+    const res = await makeApp().app.fetch(post('/v1/chat', withClock(local)));
+    expect(res.status).toBe(400);
+  });
+});
+
 describe('suggestion marker filter', () => {
   test('cuts the marker at any split, and keeps ordinary angle brackets', async () => {
     const { MarkerFilter } = await import('../src/companion/suggest');

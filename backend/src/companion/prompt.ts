@@ -1,5 +1,6 @@
 import bank from '../../../shared/irene/responses.json';
 import { byId } from './suggest';
+import { timeBlock, type LocalTime } from './daypart';
 // The companion's instructions. Kept short and explicit; behaviour that must
 // never depend on the model (crisis handling) is done in code, not here.
 
@@ -36,6 +37,8 @@ export interface ChatContext {
   shown?: string[];
   /** A step Irene suggested that the person has just done, and how it went. */
   step?: { id: string; outcome: StepOutcome };
+  /** The phone's clock. Background only: it never overrides what the person says. */
+  local?: LocalTime;
 }
 
 export const STEP_OUTCOMES = ['better', 'same', 'worse', 'finished', 'left'] as const;
@@ -73,7 +76,7 @@ export function contextBlock(ctx?: ChatContext): string {
       'Their next message may be one of a few tap-to-send replies. Respond to what they say in light of this, ' +
       'briefly and warmly. Do not ask how they feel again if they have already told you.';
   }
-  return out;
+  return out + timeBlock(ctx?.local);
 }
 
 /** Fixed reply used instead of the model when a message is assessed as crisis. Shared with the app. */

@@ -7,6 +7,7 @@ import { streamSSE } from 'hono/streaming';
 import { AuthError, bearer, type AuthUser, type VerifyToken } from './auth';
 import type { Quota, QuotaKind } from './quota';
 import { assess, checkRules } from './safety';
+import { dayPartOf } from './companion/daypart';
 import { MarkerFilter, STEADY_MIN_SCORE, choicesFor, stripMarker, suggestBlock, validChoice } from './companion/suggest';
 import type { Classifier } from './safety/classifier';
 import { CRISIS_REPLY, RETRACT_REPLY, STEP_OUTCOMES, SYSTEM_PROMPT, contextBlock, type ChatContext, type StepOutcome } from './companion/prompt';
@@ -145,7 +146,8 @@ export function createApp(deps: Deps) {
     const skipped: string[] = [];
     let modelName = 'none';
     let suggested: string | null = null;
-    const rules = { level: verdict.level, turns: parsed.turns, shown: parsed.context?.shown ?? [] };
+    const local = parsed.context?.local;
+    const rules = { level: verdict.level, turns: parsed.turns, shown: parsed.context?.shown ?? [], part: local ? dayPartOf(local).id : undefined };
     const finish = async (send: (event: string, data: unknown) => Promise<void>, level: string, outcome: string) => {
       const steps = timer.steps();
       log({ route: 'chat', outcome, level, model: modelName, skipped, suggested, ms: steps, total: timer.total() });
@@ -374,6 +376,14 @@ export function parseChat(body: unknown): ParsedChat {
       return { error: '"context.step" needs a suggestion "id" and an "outcome" (better, same, worse, finished or left).' };
     }
     context = { ...context, step: { id: step.id, outcome: step.outcome as StepOutcome } };
+  }
+  const local = (ctx as { local?: unknown } | undefined)?.local as { hour?: unknown; minute?: unknown; weekday?: unknown } | undefined;
+  if (local !== undefined) {
+    const whole = (v: unknown, lo: number, hi: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+    if (typeof local !== 'object' || local === null || !whole(local.hour, 0, 23) || !whole(local.minute, 0, 59) || !whole(local.weekday, 1, 7)) {
+      return { error: '"context.local" needs a whole "hour" (0-23), "minute" (0-59) and "weekday" (1-7).' };
+    }
+    context = { ...context, local: { hour: local.hour, minute: local.minute, weekday: local.weekday } };
   }
   return { turns, context };
 }

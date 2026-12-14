@@ -42,7 +42,8 @@ class CompanionApi {
   /// [summary] is the check-in summary the person allowed Irene to see;
   /// [page] is one journal page they chose to talk about (`title`, `text`);
   /// [returningHours] is set when they come back to the conversation after
-  /// a gap.
+  /// a gap; [localTime] is the phone's clock, so Irene can be gentle about
+  /// the hour (she is told never to mention it).
   Stream<CompanionEvent> chat(
     List<ChatTurn> turns, {
     String? summary,
@@ -50,6 +51,7 @@ class CompanionApi {
     int? returningHours,
     List<String> shown = const [],
     Map<String, Object?>? step,
+    DateTime? localTime,
   }) async* {
     final user = _auth.currentUser;
     if (user == null) {
@@ -62,13 +64,20 @@ class CompanionApi {
           page != null ||
           returningHours != null ||
           shown.isNotEmpty ||
-          step != null)
+          step != null ||
+          localTime != null)
         'context': {
           if (summary != null && summary.isNotEmpty) 'summary': summary,
           if (page != null) 'page': page,
           if (returningHours != null) 'returningHours': returningHours,
           if (shown.isNotEmpty) 'shown': shown,
           if (step != null) 'step': step,
+          if (localTime != null)
+            'local': {
+              'hour': localTime.hour,
+              'minute': localTime.minute,
+              'weekday': localTime.weekday,
+            },
         },
     });
 

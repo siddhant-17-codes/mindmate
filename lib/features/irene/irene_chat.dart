@@ -282,6 +282,7 @@ class IreneChat extends ChangeNotifier {
           returningHours: returning,
           shown: ireneShownSuggestions(conversation),
           step: step,
+          localTime: history.now(),
         )
         .listen(
           (event) {

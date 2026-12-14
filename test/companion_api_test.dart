@@ -130,6 +130,21 @@ void main() {
     });
   });
 
+  test("the phone's clock travels as context", () async {
+    final h = _Harness([
+      _sse(200, [
+        _frame('done', {'level': 'none'}),
+      ]),
+    ]);
+    // Monday 14 December 2026, 23:34.
+    await h.api.chat(const [
+      ChatTurn('user', 'hi'),
+    ], localTime: DateTime(2026, 12, 14, 23, 34)).toList();
+    expect(jsonDecode(h.requests.single.body)['context'], {
+      'local': {'hour': 23, 'minute': 34, 'weekday': 1},
+    });
+  });
+
   test('401 forces one token refresh and retries once', () async {
     final user = _FakeUser();
     final h = _Harness([

@@ -11,6 +11,7 @@
 import catalogueJson from '../../../shared/irene/suggestions.json';
 import { normalise } from '../safety/rules';
 import type { ChatTurn } from './gemini';
+import type { DayPartId } from './daypart';
 
 export interface Suggestion {
   id: string;
@@ -19,6 +20,10 @@ export interface Suggestion {
   minutes: number;
   about: string;
   keywords: string[];
+  /** Parts of the day this fits best; a small boost when the phrase already matches. */
+  when?: DayPartId[];
+  /** Parts of the day it is never offered in. */
+  never?: DayPartId[];
 }
 
 export const CATALOGUE: Suggestion[] = (catalogueJson as { items: Suggestion[] }).items;
@@ -50,11 +55,17 @@ function scoreText(text: string, item: Suggestion): number {
 }
 
 /** The catalogue ranked for this conversation, best first, above [min]. */
-export function retrieve(turns: ChatTurn[], k = TOP_K, min = MIN_SCORE): Scored[] {
+export function retrieve(turns: ChatTurn[], k = TOP_K, min = MIN_SCORE, part?: DayPartId): Scored[] {
   const said = turns.filter((t) => t.role === 'user').map((t) => t.text);
   const latest = said[said.length - 1] ?? '';
   const before = said[said.length - 2] ?? '';
-  return CATALOGUE.map((item) => ({ item, score: scoreText(latest, item) + 0.5 * scoreText(before, item) }))
+  return CATALOGUE.filter((item) => !(part && item.never?.includes(part)))
+    .map((item) => {
+      const said = scoreText(latest, item) + 0.5 * scoreText(before, item);
+      // The time of day only helps something the person already described.
+      const fits = part && said > 0 && item.when?.includes(part) ? 1 : 0;
+      return { item, score: said + fits };
+    })
     .filter((s) => s.score >= min)
     .sort((a, b) => b.score - a.score || CATALOGUE.indexOf(a.item) - CATALOGUE.indexOf(b.item))
     .slice(0, k);
@@ -65,6 +76,8 @@ export interface SuggestRules {
   turns: ChatTurn[];
   /** Ids already shown in this conversation. */
   shown: string[];
+  /** Part of the day on the person's phone, when known. */
+  part?: DayPartId;
 }
 
 /** Whether a card may be offered at all on this reply. */
@@ -79,7 +92,7 @@ export function mayOffer(r: SuggestRules): boolean {
 export function choicesFor(r: SuggestRules, min = MIN_SCORE): Suggestion[] {
   if (!mayOffer(r)) return [];
   const shown = new Set(r.shown);
-  return retrieve(r.turns, TOP_K + shown.size, min)
+  return retrieve(r.turns, TOP_K + shown.size, min, r.part)
     .map((s) => s.item)
     .filter((i) => !shown.has(i.id))
     .slice(0, TOP_K);

@@ -7,6 +7,7 @@ import '../../app/theme/mm_colors.dart';
 import '../../ui/mm_button.dart';
 import '../../ui/mm_text_field.dart';
 import '../../ui/notify.dart';
+import '../auth/auth_actions.dart';
 import '../auth/auth_validation.dart';
 import '../auth/profile_actions.dart';
 
@@ -211,6 +212,21 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
     super.dispose();
   }
 
+  Future<void> _sendReset() async {
+    final email = FirebaseAuth.instance.currentUser?.email;
+    if (email == null) return;
+    setState(() => _busy = true);
+    final failed = await ref.read(authActionsProvider).sendPasswordReset(email);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (failed != null) {
+      setState(() => _error = failed);
+      return;
+    }
+    Navigator.of(context).pop();
+    snack('Reset link sent', 'Check $email for the link, then set a new password.');
+  }
+
   Future<void> _save() async {
     final invalid = checkNewPassword(_current.text, _next.text, _confirm.text);
     if (invalid != null) {
@@ -276,6 +292,12 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
               const SizedBox(height: 12),
               Text(_error!, style: const TextStyle(color: Color(0xFFE5484D))),
             ],
+            const SizedBox(height: 4),
+            TextButton(
+              key: const Key('forgot-current-password'),
+              onPressed: _busy ? null : _sendReset,
+              child: const Text('Forgot your current password?'),
+            ),
           ],
         ),
       ),

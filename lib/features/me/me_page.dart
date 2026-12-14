@@ -198,6 +198,18 @@ class MePage extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (mode == ThemeMode.system)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Auto follows the clock: Day from 6 am to 6 pm, '
+                              'Night after.',
+                              style: TextStyle(fontSize: 12, color: c.faint),
+                            ),
+                          ),
+                        ),
                       row(
                         'Edit name',
                         Icons.badge_outlined,

@@ -77,7 +77,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Saturday, 12 December · 9:23 pm'), findsOneWidget);
-    expect(find.text('Good evening.'), findsOneWidget);
+    expect(find.text('Quiet evening.'), findsOneWidget);
   });
 
   group('Me', () {
