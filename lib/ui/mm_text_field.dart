@@ -14,6 +14,7 @@ class MmTextField extends StatefulWidget {
     this.textInputAction,
     this.autofillHints,
     this.onSubmitted,
+    this.onChanged,
   });
 
   final String label;
@@ -24,6 +25,7 @@ class MmTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<MmTextField> createState() => _MmTextFieldState();
@@ -56,6 +58,7 @@ class _MmTextFieldState extends State<MmTextField> {
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
           onSubmitted: widget.onSubmitted,
+          onChanged: widget.onChanged,
           style: TextStyle(color: c.text, fontSize: 16),
           cursorColor: c.accent,
           decoration: InputDecoration(

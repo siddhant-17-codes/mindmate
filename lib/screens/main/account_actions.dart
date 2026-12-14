@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:mindmate/ui/mm_button.dart';
+import 'package:mindmate/ui/mm_text_field.dart';
 import 'package:mindmate/ui/notify.dart';
 import 'package:mindmate/services/firebase/account_service.dart';
 import 'package:mindmate/utils/indicator.dart';
@@ -35,35 +37,46 @@ Future<void> exportMyData() async {
   }
   Indicator.closeLoading();
 
-  final choice = await showAppDialog<_ExportChoice>(
-    (dialogContext) => AlertDialog(
-      title: const Text('Export your data'),
-      content: const Text(
-        'Your data is ready as a JSON file. Save it on this phone, or share '
-        'it with another app.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(_ExportChoice.share),
-          child: const Text('Share…'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(_ExportChoice.save),
-          child: const Text('Save to my phone'),
-        ),
-      ],
-    ),
-  );
+  final choice = await showAppDialog<_ExportChoice>(exportChoiceDialog);
   if (choice == _ExportChoice.save) {
     await _saveExport(json);
   } else if (choice == _ExportChoice.share) {
     await _shareExport(json);
   }
 }
+
+/// The choice shown once the export is ready: save, share, or cancel.
+Widget exportChoiceDialog(BuildContext dialogContext) => AlertDialog(
+  title: const Text('Export your data'),
+  content: const Text(
+    'Your data is ready as a JSON file. Save it on this phone, or share it '
+    'with another app.',
+  ),
+  actionsAlignment: MainAxisAlignment.center,
+  actionsOverflowDirection: VerticalDirection.down,
+  actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+  actions: [
+    SizedBox(
+      width: double.infinity,
+      child: MmButton.primary(
+        label: 'Save to my phone',
+        onPressed: () => Navigator.of(dialogContext).pop(_ExportChoice.save),
+      ),
+    ),
+    const SizedBox(height: 8),
+    SizedBox(
+      width: double.infinity,
+      child: MmButton.secondary(
+        label: 'Share…',
+        onPressed: () => Navigator.of(dialogContext).pop(_ExportChoice.share),
+      ),
+    ),
+    TextButton(
+      onPressed: () => Navigator.of(dialogContext).pop(),
+      child: const Text('Cancel'),
+    ),
+  ],
+);
 
 /// Opens the system "Save as" screen. A result means the system wrote the
 /// file; no result means the person backed out, so nothing is claimed.
@@ -121,70 +134,13 @@ Future<void> _shareExport(String json) async {
 /// the account. The auth listener sends the person back to the welcome page.
 Future<void> deleteMyAccount() async {
   final service = AccountService();
-  final confirmation = TextEditingController();
-  final password = TextEditingController();
-  final needsPassword = service.usesPassword;
 
-  final agreed = await showAppDialog<bool>(
-    (_) => StatefulBuilder(
-      builder: (context, setState) {
-        final ready =
-            confirmation.text.trim() == _deleteWord &&
-            (!needsPassword || password.text.isNotEmpty);
-        return AlertDialog(
-          title: const Text('Delete your account?'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'This permanently deletes your account and everything in '
-                  'it: check-ins, journal, screenings and chats. It cannot '
-                  'be undone. Export your data first if you want a copy.',
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: confirmation,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Type $_deleteWord to confirm',
-                  ),
-                ),
-                if (needsPassword)
-                  TextField(
-                    controller: password,
-                    obscureText: true,
-                    onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      labelText: 'Your password',
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Keep my account'),
-            ),
-            TextButton(
-              onPressed: ready ? () => Navigator.of(context).pop(true) : null,
-              child: const Text(
-                'Delete everything',
-                style: TextStyle(color: Color(0xFFB4513F)),
-              ),
-            ),
-          ],
-        );
-      },
-    ),
+  // The dialog answers with the typed password (empty for a Google
+  // account), or null when the person keeps their account.
+  final typedPassword = await showAppDialog<String>(
+    (_) => DeleteAccountDialog(needsPassword: service.usesPassword),
   );
-
-  // The controllers are left for the garbage collector on purpose: the
-  // dialog is still fading out and would trip over a disposed controller.
-  if (agreed != true) return;
-  final typedPassword = password.text;
+  if (typedPassword == null) return;
 
   Indicator.showLoading();
   try {
@@ -212,6 +168,89 @@ Future<void> deleteMyAccount() async {
       'Something went wrong',
       'Check your connection and try again. If your data was already '
           'removed, deleting again will finish the job.',
+    );
+  }
+}
+
+/// Asks the person to type DELETE (and their password) before anything is
+/// removed. Closes with the password, or with nothing to keep the account.
+class DeleteAccountDialog extends StatefulWidget {
+  const DeleteAccountDialog({super.key, required this.needsPassword});
+
+  final bool needsPassword;
+
+  @override
+  State<DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
+  final _confirmation = TextEditingController();
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _confirmation.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready =
+        _confirmation.text.trim() == _deleteWord &&
+        (!widget.needsPassword || _password.text.isNotEmpty);
+    return AlertDialog(
+      title: const Text('Delete your account?'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'This permanently deletes your account and everything in it: '
+              'check-ins, journal, screenings and chats. It cannot be undone. '
+              'Export your data first if you want a copy.',
+            ),
+            const SizedBox(height: 20),
+            MmTextField(
+              label: 'Type $_deleteWord to confirm',
+              controller: _confirmation,
+              onChanged: (_) => setState(() {}),
+            ),
+            if (widget.needsPassword) ...[
+              const SizedBox(height: 16),
+              MmTextField(
+                label: 'Your password',
+                controller: _password,
+                password: true,
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsOverflowDirection: VerticalDirection.down,
+      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+      actions: [
+        SizedBox(
+          width: double.infinity,
+          child: MmButton.primary(
+            label: 'Keep my account',
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: MmButton.danger(
+            label: 'Delete everything',
+            onPressed: ready
+                ? () => Navigator.of(context).pop(_password.text)
+                : null,
+          ),
+        ),
+      ],
     );
   }
 }

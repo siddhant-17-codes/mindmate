@@ -109,6 +109,43 @@ abstract final class MmTheme {
           borderSide: BorderSide(color: c.accent, width: 1.5),
         ),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: c.line),
+        ),
+        titleTextStyle: serifStyle(24),
+        contentTextStyle: TextStyle(
+          fontFamily: sans,
+          fontSize: 15,
+          height: 1.45,
+          color: c.muted,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.accent,
+        circularTrackColor: c.line,
+      ),
+      checkboxTheme: CheckboxThemeData(
+        side: BorderSide(color: c.muted, width: 1.5),
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.accent : null,
+        ),
+        checkColor: WidgetStatePropertyAll(c.ground),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: c.accent,
+          textStyle: const TextStyle(
+            fontFamily: sans,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.surface2,
         contentTextStyle: TextStyle(color: c.text),

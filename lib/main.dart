@@ -1,9 +1,9 @@
 import 'package:mindmate/app/router.dart';
 import 'package:mindmate/controllers/auth_controller.dart';
 import 'package:mindmate/ui/notify.dart';
-import 'package:mindmate/constants/themes.dart';
+import 'package:mindmate/app/theme/mm_theme.dart';
+import 'package:mindmate/app/theme/theme_mode.dart';
 import 'package:mindmate/services/local_data.dart';
-import 'package:mindmate/services/size_config.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -30,25 +30,21 @@ Future<void> main() async {
 
 Future<void> loadServices() async {}
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // One theme for the whole app, so dialogs, messages and spinners match
+    // the screens: Night or Day, as the person chose.
     return MaterialApp.router(
-      title: 'Mindmate - Mental Health Companion',
+      title: 'MindMate',
       routerConfig: appRouter,
       scaffoldMessengerKey: rootMessengerKey,
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.light,
-      theme: AppThemes.lightTheme,
-      // Fill SizeConfig for every screen before it builds. Screens used to
-      // rely on welcome/login having done it, so opening straight on home
-      // after a restored session crashed with a null check.
-      builder: (context, child) {
-        SizeConfig().init(context);
-        return child ?? const SizedBox.shrink();
-      },
+      themeMode: ref.watch(themeModeProvider),
+      theme: MmTheme.day(),
+      darkTheme: MmTheme.night(),
     );
   }
 }

@@ -70,16 +70,26 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = MmColors.of(context);
     return AuthScaffold(
       title: 'Welcome to MindMate',
       subtitle:
           'What should we call you? Your first name or a nickname, '
           'whatever feels comfortable. You can change it later.',
       children: [
+        Builder(builder: _form),
+      ],
+    );
+  }
+
+  Widget _form(BuildContext context) {
+    // Read here, under the screen's own theme, so Day and Night both show.
+    final c = MmColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         MmTextField(
           label: 'Your name',
-          hint: 'For example, Siddhant',
+          hint: 'First name or nickname',
           controller: _name,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.givenName],
