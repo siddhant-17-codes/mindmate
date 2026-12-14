@@ -67,7 +67,7 @@ dependencies:
   # Daily check-in reminder (opt in, on this phone only).
   flutter_local_notifications: ^17.2.4
   timezone: ^0.9.4
-  getwidget: ^6.0.0
+  getwidget: ^7.0.2
   step_progress_indicator: ^1.0.0
  
 
