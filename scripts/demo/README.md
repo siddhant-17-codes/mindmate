@@ -1,4 +1,8 @@
-# Recording the demo
+# Recording the demo (optional)
+
+MindMate is a multi-feature mobile app, so its documentation uses screenshots
+rather than a video. This guide is for making a short recording later, if one
+is wanted.
 
 The README's hero image and screenshots are rendered by CI from the real
 screens. The walkthrough video and GIF are recorded on a real phone, then cut

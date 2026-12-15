@@ -18,6 +18,7 @@ you are slipping, before you do, and helps you take the next small step.
 [![Security](https://github.com/siddhant-17-codes/mindmate/actions/workflows/security.yml/badge.svg)](https://github.com/siddhant-17-codes/mindmate/actions/workflows/security.yml)
 [![Uptime](https://github.com/siddhant-17-codes/mindmate/actions/workflows/uptime.yml/badge.svg)](https://github.com/siddhant-17-codes/mindmate/actions/workflows/uptime.yml)
 [![Latest release](https://img.shields.io/github/v/release/siddhant-17-codes/mindmate)](https://github.com/siddhant-17-codes/mindmate/releases/latest)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 ![Flutter 3.29](https://img.shields.io/badge/Flutter-3.29-02569B?logo=flutter&logoColor=white)
 ![Dart 3.7](https://img.shields.io/badge/Dart-3.7-0175C2?logo=dart&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
@@ -493,7 +494,7 @@ which sets its limits:
   [`docs/audits`](docs/audits/).
 - **The Worker and the Firestore rules are deployed by hand,** deliberately,
   because they change what may happen to people's data.
-- **No licence file yet.** The code is public so it can be read and reviewed.
+- **The source is MIT-licensed.** The app name, logo and icon are mine; a future Play Store release may use a different licence for new work.
 
 ## Roadmap
 
@@ -501,8 +502,8 @@ which sets its limits:
 2. **A "This week" summary** of check-ins, using the same engine.
 3. **Counsellor review** of steady-mode replies, the Hindi wording and the
    boundary replies, followed by an honest note in the app.
-4. **A real-device demo recording** and a labelled evaluation of steady mode by
-   a second person.
+4. **More screenshots** of every feature, and a labelled evaluation of steady
+   mode by a second person.
 5. **Play Store listing** once there is a reason to pay for one.
 
 ## Documentation
@@ -523,6 +524,10 @@ Index: [docs/README.md](docs/README.md).
 | [Release notes](docs/releases/) | What changed in each version |
 | [Audits](docs/audits/AUDIT-2.md) | Self-audits and what was fixed |
 | [Backend](backend/README.md) | Endpoints, safety pipeline, deployment |
+
+## Licence
+
+[MIT](LICENSE) © Siddhant Thakur
 
 ## About
 
