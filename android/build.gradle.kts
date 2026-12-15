@@ -5,7 +5,7 @@ buildscript {
     }
     dependencies {
         // Google Services plugin for Firebase integration
-        classpath("com.google.gms:google-services:4.3.15")
+        classpath("com.google.gms:google-services:4.6.0")
     }
 }
 
