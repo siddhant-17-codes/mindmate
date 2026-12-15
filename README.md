@@ -23,7 +23,7 @@ you are slipping, before you do, and helps you take the next small step.
 ![Dart 3.7](https://img.shields.io/badge/Dart-3.7-0175C2?logo=dart&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
 
-<img src="docs/assets/hero.png" alt="MindMate screens: Today, Early Signal, Irene, Pattern, Practices">
+<img src="docs/assets/hero.webp" alt="MindMate on three phones: Early Signal on Today, a chat with Irene that offers a small step, and Today in the Day theme">
 
 </div>
 
@@ -45,7 +45,7 @@ by CI, with checksums and build provenance · runs entirely on free tiers · 690
 automated tests (402 domain, 238 app, 51 backend, plus the security rules) ·
 an arm64 release APK of about 72 MB, down from a 603.6 MiB build.
 
-**Contents:** [Problem](#the-problem) · [What it does](#what-it-does) ·
+**Contents:** [Problem](#the-problem) · [What it does](#what-it-does) · [Screens](#screens) ·
 [Irene](#irene-the-heart-of-mindmate) · [Install](#install) · [Architecture](#architecture) · [Stack](#tech-stack) ·
 [Reading the code](#how-to-read-this-codebase) ·
 [Algorithms](#algorithms-and-techniques) ·
@@ -98,23 +98,64 @@ that involved is under [Engineering decisions](#engineering-decisions).
 | **Circle and safety plan** | Up to five people to reach in a hard moment, and a plan you write when you are well. |
 | **Yours to take or erase** | Export or delete everything from the Me tab. |
 
+## Screens
+
+Every screen is rendered from the real app code in CI with sample data, so
+nothing here is a mock-up. The chats are scripted examples.
+
+**Night** (the default)
+
+<p align="center">
+<img src="docs/assets/screenshots/welcome-night.webp" width="16%" alt="Welcome">
+<img src="docs/assets/screenshots/today-night.webp" width="16%" alt="Today">
+<img src="docs/assets/screenshots/signal-night.webp" width="16%" alt="Early Signal">
+<img src="docs/assets/screenshots/checkin-night.webp" width="16%" alt="Check-in">
+<img src="docs/assets/screenshots/pattern-night.webp" width="16%" alt="Pattern">
+<img src="docs/assets/screenshots/practices-night.webp" width="16%" alt="Practices">
+</p>
+<p align="center">
+<img src="docs/assets/screenshots/irenestart-night.webp" width="16%" alt="Irene">
+<img src="docs/assets/screenshots/irenestep-night.webp" width="16%" alt="Irene offers a small step">
+<img src="docs/assets/screenshots/aboutirene-night.webp" width="16%" alt="About Irene">
+<img src="docs/assets/screenshots/journal-night.webp" width="16%" alt="Write it down">
+<img src="docs/assets/screenshots/pages-night.webp" width="16%" alt="Your pages">
+<img src="docs/assets/screenshots/screening-night.webp" width="16%" alt="Mood and worry check">
+</p>
+
+**Day**
+
+<p align="center">
+<img src="docs/assets/screenshots/welcome-day.webp" width="16%" alt="Welcome">
+<img src="docs/assets/screenshots/today-day.webp" width="16%" alt="Today">
+<img src="docs/assets/screenshots/signal-day.webp" width="16%" alt="Early Signal">
+<img src="docs/assets/screenshots/checkin-day.webp" width="16%" alt="Check-in">
+<img src="docs/assets/screenshots/pattern-day.webp" width="16%" alt="Pattern">
+<img src="docs/assets/screenshots/practices-day.webp" width="16%" alt="Practices">
+</p>
+<p align="center">
+<img src="docs/assets/screenshots/irenestart-day.webp" width="16%" alt="Irene">
+<img src="docs/assets/screenshots/irenestep-day.webp" width="16%" alt="Irene offers a small step">
+<img src="docs/assets/screenshots/aboutirene-day.webp" width="16%" alt="About Irene">
+<img src="docs/assets/screenshots/journal-day.webp" width="16%" alt="Write it down">
+<img src="docs/assets/screenshots/pages-day.webp" width="16%" alt="Your pages">
+<img src="docs/assets/screenshots/screening-day.webp" width="16%" alt="Mood and worry check">
+</p>
+
+<p align="center"><img src="docs/assets/night-and-day.webp" alt="Today and Irene in Night and in Day" width="92%"></p>
+
+MindMate opens in **Night**. On the Me tab you can pick **Day**, or **Auto**,
+which follows the clock: Day from 6 am to 6 pm, Night after. The layout adapts
+from small phones to tablets and wide windows.
+
 <details>
-<summary><b>More screens</b></summary>
+<summary><b>The safety path</b> (a scripted test message)</summary>
 <br>
-<p>
-<img src="docs/assets/screenshots/01-welcome.png" width="19%">
-<img src="docs/assets/screenshots/04-checkin.png" width="19%">
-<img src="docs/assets/screenshots/07-screening.png" width="19%">
-<img src="docs/assets/screenshots/08-irene.png" width="19%">
-<img src="docs/assets/screenshots/10-irene-crisis-help.png" width="19%">
+A message that matches the crisis phrases is never sent to a model. Irene shows
+the help card at once and replies with fixed text written ahead of time.
+<p align="center">
+<img src="docs/assets/screenshots/irenecrisis-night.webp" width="22%" alt="The help card with Tele-MANAS 14416 and the fixed reply">
+<img src="docs/assets/screenshots/irenecrisis-day.webp" width="22%" alt="The same in the Day theme">
 </p>
-<p>
-<img src="docs/assets/screenshots/11-today-day-theme.png" width="19%">
-<img src="docs/assets/screenshots/12-practices-day-theme.png" width="19%">
-</p>
-Night is the default theme; Day is one tap away. The layout adapts from small
-phones to tablets and wide windows. The screenshots are rendered by CI from the
-real screens with sample data.
 </details>
 
 ## Irene: the heart of MindMate
@@ -125,9 +166,9 @@ words; code decides everything that matters.**
 
 <table>
 <tr>
-<td width="25%"><img src="docs/assets/screenshots/08-irene.png" alt="Irene's welcome"></td>
-<td width="25%"><img src="docs/assets/screenshots/09-irene-steady-reply.png" alt="A reply from Irene"></td>
-<td width="25%"><img src="docs/assets/screenshots/10-irene-crisis-help.png" alt="A crisis message gets a fixed reply and the help card"></td>
+<td width="25%"><img src="docs/assets/screenshots/irenestart-night.webp" alt="Irene's welcome"></td>
+<td width="25%"><img src="docs/assets/screenshots/irenestep-night.webp" alt="A chat with Irene that ends in one real, small step"></td>
+<td width="25%"><img src="docs/assets/screenshots/aboutirene-night.webp" alt="About Irene: what she can and cannot do, and what she is shown"></td>
 <td>
 
 | Code decides | The model writes |
@@ -173,6 +214,13 @@ on your Android phone, or read the [install guide](docs/INSTALL.md) (it
 explains the two Android prompts you will see and how to verify the file).
 Every release is built by CI from a tag on `main`, signed with one key, and
 published with checksums and a build attestation.
+
+| Compatibility | |
+| --- | --- |
+| Android | 6.0 (API 23) and newer. Built and targeted for Android 15 (API 35). Targeting Android 17 (API 37) is planned for 1.1.0. |
+| Processors | arm64-v8a, armeabi-v7a and x86_64, as separate files, plus one universal file |
+| Screens | Phones first; tablets and wide windows get a centred column |
+| Not available | iPhone and iPad (Android only for now) |
 
 ## Architecture
 
@@ -552,8 +600,8 @@ which sets its limits:
 2. **A "This week" summary** of check-ins, using the same engine.
 3. **Counsellor review** of steady-mode replies, the Hindi wording and the
    boundary replies, followed by an honest note in the app.
-4. **More screenshots** of every feature, and a labelled evaluation of steady
-   mode by a second person.
+4. **Screens for the rest** (circle, safety plan, the Early Signal sheet) and a
+   labelled evaluation of steady mode by a second person.
 5. **Play Store listing** once there is a reason to pay for one.
 
 ## Documentation
