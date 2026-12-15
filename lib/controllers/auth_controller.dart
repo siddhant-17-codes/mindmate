@@ -4,8 +4,10 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
+import 'package:mindmate/controllers/splash_hold.dart';
 import 'package:mindmate/services/local_data.dart';
 import 'package:mindmate_core/mindmate_core.dart';
 
@@ -29,16 +31,19 @@ class AuthController {
   final GoogleSignIn googleSign = GoogleSignIn();
 
   StreamSubscription<User?>? _sub;
+  final Stopwatch _sinceStart = Stopwatch();
   String? _routedUid;
   bool _routedOnce = false;
 
   /// Starts listening to sign-in changes. Safe to call twice.
   void start() {
+    if (!_sinceStart.isRunning) _sinceStart.start();
     _sub ??= auth.authStateChanges().listen(_onAuthChanged);
   }
 
   Future<void> _onAuthChanged(User? user) async {
     await _navigatorReady();
+    await _holdSplash();
 
     // Ignore repeat events for the same state (token refresh, hot restart).
     if (_routedOnce && user?.uid == _routedUid) return;
@@ -51,6 +56,21 @@ class AuthController {
     }
 
     await routeSignedInUser();
+  }
+
+  /// Keeps the splash on screen for its minimum time. Only the first answer
+  /// after launch waits; later sign-ins and sign-outs go straight through.
+  Future<void> _holdSplash() async {
+    if (_routedOnce) return;
+    final wait = splashWait(
+      _sinceStart.elapsed,
+      reduceMotion: WidgetsBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeatures
+          .disableAnimations,
+    );
+    if (wait > Duration.zero) await Future<void>.delayed(wait);
   }
 
   /// The first auth event can arrive before the app has built its
