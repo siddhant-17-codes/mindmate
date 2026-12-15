@@ -35,7 +35,7 @@ Every finished model reply (tiers 1 and 2) passes the reply safety check; a fail
 
 ### Steady mode (tiers 3 and 4)
 
-A deterministic responder, written by us, reviewed by a counsellor before release. It is the reason the chat can promise a reply. The tone is the same as the model's, and each reply continues the conversation so far, so a switch between tiers is not noticeable.
+A deterministic responder, written by us. A counsellor review is planned, and no review is claimed until it has happened. It is the reason the chat can promise a reply. The tone is the same as the model's, and each reply continues the conversation so far, so a switch between tiers is not noticeable.
 
 - **Response bank** (`shared/irene/responses.json`): 104 situations and 650 replies, in groups: study and exams, family, friends and relationships, sleep, body and energy, loneliness, low mood, anxiety and overthinking, anger, shame and comparison, career worries, money worries, grief, change and moving, social media, health scares, "I don't know what I feel", thanks, small talk, off-topic, each with several reply variants in English, Hindi and Hinglish, written in Irene's voice: a reflection, one question, and optionally a step.
 - **Matching:** phrase scoring with no network or model needed. The latest message leads; the person's two earlier messages only count, at a lower weight, when the latest one matches nothing ("yes, it happened again"). Greetings and "ok" only count for short messages. Below the match threshold, Irene asks an open question instead.

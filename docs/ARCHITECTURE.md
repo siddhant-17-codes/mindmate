@@ -15,8 +15,12 @@ has a real alternative, it links to a decision record in [`adr/`](adr/).
 7. [The backend (Cloudflare Worker)](#7-the-backend-cloudflare-worker)
 8. [Shared contracts: one file, two languages](#8-shared-contracts-one-file-two-languages)
 9. [Offline behaviour](#9-offline-behaviour)
-10. [Build, test and release pipeline](#10-build-test-and-release-pipeline)
-11. [What I would change at larger scale](#11-what-i-would-change-at-larger-scale)
+10. [Account export and erase](#10-account-export-and-erase)
+11. [The journal: phone first](#11-the-journal-phone-first)
+12. [The update check](#12-the-update-check)
+13. [Deployment](#13-deployment)
+14. [Build, test and release pipeline](#14-build-test-and-release-pipeline)
+15. [What I would change at larger scale](#15-what-i-would-change-at-larger-scale)
 
 ---
 
@@ -204,27 +208,37 @@ sequenceDiagram
 
 Early Signal compares you with **yourself**, not with a population. It never
 says "you are depressed"; it says "this is lower than your usual, and here is
-why."
+why." The full method, with a worked example, is in
+[EARLY_SIGNAL.md](EARLY_SIGNAL.md).
+
+**Your usual** is the *median* of your mood over the 28 days before the last
+week, and **how much you normally vary** is the *median absolute deviation*
+(MAD, scaled by 1.4826 and never below 0.8). Median and MAD are used instead of
+mean and standard deviation so one very bad or very good day does not move
+"normal". The last 7 days are then judged against that.
 
 | Signal | Meaning | Rule (defaults in `EarlySignalConfig`) |
 | --- | --- | --- |
-| Drift | Mood stays below your normal | At least 4 of the last 7 days more than 1 standard deviation below your 28-day baseline, confirmed by a smoothed (EWMA, alpha 0.3) trend |
-| Drop | A sudden fall | A day at least 2.5 standard deviations below baseline |
-| Missed | You stopped checking in | A run of 3 missed days when you normally check in on 70% or more of days |
-| Screening rise | A questionnaire got worse | PHQ-9 or GAD-7 up 5 points or more |
+| Drift | Mood stays below your normal | At least 4 of the last 7 check-ins are 1 or more spreads below your median, **and** the smoothed trend (EWMA, alpha 0.3) is 1 or more spreads below, **and** that held on 2 consecutive days |
+| Drop | A sudden fall | The average of your last 3 check-ins is 2.5 or more spreads below your median |
+| Missed | You stopped checking in | 3 or more missed days in a row, when you normally check in on 70% or more of days |
+| Screening rise | A questionnaire got worse | PHQ-9 up 5 points or more since the last one |
 
-Safeguards against crying wolf: a minimum amount of data (10 baseline days,
-4 recent days), a floor on the spread so a very steady person is not flagged
-for tiny changes, a 5-day cooldown after a signal, and 2 days of confirmation.
+Safeguards against crying wolf: no signal until there are 10 baseline and 4
+recent check-ins, the spread floor (so a very steady person is not flagged for
+tiny changes), the 2-day confirmation, and a 5-day cooldown per kind.
 
 Each signal carries the numbers behind it, so the app can always answer "why
 am I seeing this?". The engine is deterministic: the same inputs always give
 the same answer.
 
 **How it was tuned.** `tools/early_signal_sim/` holds a Python reference
-implementation and simulated people (personas) for back-testing. The Dart
-engine is a line-for-line port, and `shared/analytics/` holds fixtures that
-make both implementations fail their tests if they ever disagree. See
+implementation and simulated people (personas). On the frozen set of 200
+simulated users (120 days, change at day 60) stable users get about 0.12 false
+alerts a month, sudden drops are caught in 100% of cases (median 4.5 days) and
+gradual declines in 90% (median 19 days). The Dart engine is a line-for-line
+port, and `shared/analytics/` holds fixtures that make both implementations
+fail their tests if they ever disagree. See
 [ADR 0005](adr/0005-early-signal-on-device.md).
 
 ---
@@ -254,6 +268,57 @@ flowchart TD
   PS --> DONE
   RET --> DONE
 ```
+
+### The same flow as a sequence
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as Person
+  participant App as App (IrenePage)
+  participant SR as SafetyRules (Dart)
+  participant W as Worker /v1/chat
+  participant Q as Quota (Durable Object)
+  participant LG as Llama Guard 3
+  participant M as Model tier (Gemini, then Workers AI)
+
+  P->>App: sends a message
+  App->>SR: check(text) on the phone
+  alt crisis
+    SR-->>App: crisis
+    App-->>P: fixed reviewed reply + help card (14416, 112)
+    Note over App,W: Nothing is sent to any model
+  else ok or elevated
+    App->>W: POST history + message (+ optional pattern summary)<br/>Authorization: Bearer Firebase ID token
+    W->>W: body under 64 KB, verify token, email verified
+    W->>Q: consume("chat") against the abuse ceiling
+    W->>SR: same phrase rules (shared JSON)
+    W->>LG: classify the user text (counted in "safety")
+    W-->>App: event risk {level}
+    alt crisis on the server
+      W-->>App: event delta (fixed reply), event done
+    else continue
+      loop each tier until one answers
+        W->>Q: breaker open? per-user budget left?
+        W->>M: stream(system prompt, history)
+        M-->>W: first token (otherwise next tier)
+        W-->>App: event model {name}
+        M-->>W: text chunks
+        W-->>App: event delta ...
+      end
+      W->>LG: check the finished reply
+      opt reply is unsafe or broke off mid-sentence
+        W-->>App: event retract, then a whole steady reply as delta
+      end
+      W-->>App: event done
+    end
+  end
+  App->>App: save the turn in on-device history
+  Note over App: If the Worker cannot be reached,<br/>the phone's own steady mode answers
+```
+
+Server-sent events are used because a reply should start appearing in the
+first second, and because the client can show a retraction cleanly.
 
 Key behaviours:
 
@@ -373,9 +438,136 @@ still pass, or CI fails.
 | Writing in the journal | Saved on the phone first, uploaded later |
 | Backend unreachable | The app does not show an error for chat; steady mode on the phone answers |
 
+## 10. Account export and erase
+
+Both features use one engine in `mindmate_core` (`account_data.dart`). It knows
+the *layout* (everything is under `users/{uid}`) but not the database; the app
+plugs in Firestore and tests plug in memory.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as Person
+  participant Me as Me tab
+  participant E as Export/erase engine (pure Dart)
+  participant S as AccountStore (Firestore)
+
+  P->>Me: Export my data
+  Me->>E: AccountExporter.export(uid)
+  loop each collection (checkins, screenings, signals, circle, steps, ...)
+    E->>S: listDocs("users/{uid}/...")
+  end
+  E->>S: read chats and each chat's messages
+  E-->>Me: JSON, format "mindmate-export-v1", oldest first
+  Me-->>P: shared as a file named mindmate-export-DATE.json
+
+  P->>Me: Delete my account (confirms)
+  Me->>E: AccountEraser.erase(uid)
+  E->>S: delete children first (messages, chats, all collections)
+  E->>S: delete the profile document last
+  E-->>Me: number of documents deleted
+  Me->>Me: delete the sign-in account, clear this phone's copies
+```
+
+**Why children first, profile last:** if the run is interrupted, the profile
+still exists, so "erase" can simply be started again and finish the job. The
+export is shared as a file (not copied to the clipboard, which was an audit
+finding because clipboard history is readable by other apps).
+
+## 11. The journal: phone first
+
+A journal page must never be lost to a bad signal.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as Person
+  participant J as JournalSyncStore
+  participant L as Phone copy (per account)
+  participant F as Firestore users/{uid}/journal
+
+  P->>J: saves a page
+  J->>L: write to the phone first
+  J-->>P: saved (never waits for the network)
+  J->>F: try to upload
+  alt upload works
+    J->>L: mark the page as backed up
+  else offline or refused
+    J->>L: keep it marked "not backed up"
+    Note over J: retried when the journal opens<br/>or the next page is saved,<br/>with a visible count of unsynced changes
+  end
+  P->>J: opens the journal
+  J->>L: loadLocal() shown at once
+  J->>F: merge the online copy<br/>(a page with unsynced changes keeps the phone's version)
+```
+
+New journal text is also checked with the safety phrase rules, so a page that
+sounds like a crisis shows the help card.
+
+## 12. The update check
+
+Android apps installed outside the Play Store do not update themselves, so the
+app asks GitHub once on launch.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as App (UpdateChecker)
+  participant GH as GitHub Releases API
+  participant P as Person
+
+  App->>GH: GET /repos/siddhant-17-codes/mindmate/releases/latest<br/>(anonymous, 8 s timeout, nothing about the person)
+  alt 200
+    GH-->>App: tag_name "v1.0.3"
+    App->>App: isNewer("v1.0.3", appVersion)? (compares major.minor.patch)
+    opt newer
+      App-->>P: "A new version is available" with the release link
+    end
+  else 404 (no release yet)
+    App->>App: up to date
+  else offline, slow or any other error
+    App->>App: say nothing (never an error screen)
+  end
+```
+
+## 13. Deployment
+
+```mermaid
+flowchart LR
+  subgraph Dev["Developer"]
+    PR["Pull request"]
+  end
+  subgraph GHub["GitHub"]
+    CI["Actions: CI, security, uptime,<br/>release, pages"]
+    REL["Releases (signed APKs)"]
+    PAGES["GitHub Pages<br/>download page"]
+  end
+  subgraph CF["Cloudflare"]
+    WK["Worker mindmate-api<br/>(wrangler deploy)"]
+  end
+  subgraph FB["Firebase project mindmate-application"]
+    RU["Firestore rules<br/>(firebase deploy --only firestore:rules)"]
+  end
+  PR --> CI
+  CI -- "tag vX.Y.Z" --> REL
+  CI -- "site/ changes" --> PAGES
+  PR -. "owner runs deliberately" .-> WK
+  PR -. "owner runs deliberately" .-> RU
+```
+
+| Piece | How it is deployed | Secrets |
+| --- | --- | --- |
+| Android app | Release workflow on a tag | Signing key and passwords in GitHub encrypted secrets |
+| Download page | `pages.yml` on changes to `site/` | None |
+| Worker | `npx wrangler deploy` from `backend/`, by the owner | `GEMINI_API_KEY` as a Worker secret; non-secret settings in `wrangler.toml` |
+| Firestore rules | `firebase deploy --only firestore:rules`, by the owner | None |
+
+The Worker and the rules are deployed by hand on purpose: they change what is
+allowed to happen to people's data, so a person presses the button.
+
 ---
 
-## 10. Build, test and release pipeline
+## 14. Build, test and release pipeline
 
 ```mermaid
 flowchart LR
@@ -406,7 +598,7 @@ More detail: [`TESTING.md`](TESTING.md), [`RELEASING.md`](RELEASING.md).
 
 ---
 
-## 11. What I would change at larger scale
+## 15. What I would change at larger scale
 
 Honest limits of the current design, and the next step for each:
 
