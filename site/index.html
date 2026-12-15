@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindMate · Download for Android</title>
+<meta name="description" content="MindMate notices when you are slipping, before you do, and helps you take the next small step. Free Android app.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root{
+    --ground:#0E0F22; --surface:#17182F; --surface2:#1F2140; --line:#2A2C52;
+    --text:#F1F0FA; --muted:#A3A6C8; --faint:#8084AC; --accent:#9DB1FF; --button:#F1EFFF; --on-button:#0E0F22; --help:#FFC857;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ground);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  header.sky{background:linear-gradient(#1B1D45,#0E0F22);position:relative;overflow:hidden}
+  header.sky::before{content:"";position:absolute;inset:0;background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%,#fff9 50%,transparent 51%),
+    radial-gradient(1px 1px at 28% 60%,#fff7 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 47% 18%,#fff9 50%,transparent 51%),
+    radial-gradient(1px 1px at 63% 48%,#fff6 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 78% 24%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 90% 62%,#fff6 50%,transparent 51%),
+    radial-gradient(1px 1px at 6% 78%,#fff5 50%,transparent 51%);pointer-events:none}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;position:relative}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;color:var(--text);text-decoration:none}
+  .brand img{width:36px;height:36px;border-radius:9px}
+  nav .links a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:15px}
+  nav .links a:hover{color:var(--text)}
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:34px 0 70px;position:relative}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(38px,6vw,64px);line-height:1.05;margin:0 0 18px;letter-spacing:-.01em}
+  .lede{color:var(--muted);font-size:19px;max-width:30em;margin:0 0 28px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;flex-direction:column;align-items:flex-start;background:var(--button);color:var(--on-button);border-radius:14px;padding:13px 22px;text-decoration:none;font-weight:700;border:0;cursor:pointer;font:inherit;font-weight:700}
+  .btn small{font-weight:500;opacity:.7;font-size:13px}
+  .btn:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .meta{margin-top:16px;color:var(--faint);font-size:14px}
+  .phones{display:flex;gap:14px;justify-content:center}
+  .phones img{width:46%;max-width:210px;border-radius:22px;border:1px solid var(--line);box-shadow:0 20px 60px #0008}
+  .phones img:nth-child(2){margin-top:44px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-family:Georgia,serif;font-weight:500;font-size:32px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:42em}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .step .t{display:block;margin-bottom:6px}
+  .step p{margin:0;color:var(--muted);font-size:15px}
+  .step .n{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:block}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card p,.card li{color:var(--muted);font-size:15px}
+  .card ul{padding-left:18px;margin:8px 0 0}
+  code,pre{background:var(--surface2);border:1px solid var(--line);border-radius:8px;font:13.5px/1.5 ui-monospace,Consolas,monospace;color:var(--text)}
+  code{padding:1px 6px}
+  pre{padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0 0}
+  .gallery{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+  .gallery img{height:460px;border-radius:20px;border:1px solid var(--line);scroll-snap-align:start;flex:none}
+  .note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--help);border-radius:12px;padding:16px 18px;color:var(--muted);font-size:15px}
+  .note b{color:var(--text)}
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);font-size:14px}
+  footer a{color:var(--muted)}
+  .files{margin-top:12px;font-size:14px;color:var(--muted)}
+  .files a{margin-right:14px}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}.steps,.cols{grid-template-columns:1fr}.phones{order:-1}nav .links{display:none}.gallery img{height:380px}}
+  @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="sky">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="36" height="36">MindMate</a>
+      <div class="links"><a href="#install">Install</a><a href="#safe">Is it safe?</a><a href="https://github.com/siddhant-17-codes/mindmate">Source</a></div>
+    </nav>
+    <div class="hero" id="top">
+      <div>
+        <h1>A calm place for your mind.</h1>
+        <p class="lede">Check in for fifteen seconds a day. MindMate notices when you are slipping, before you do, and helps you take the next small step. Talk to Irene when you need to.</p>
+        <div class="cta">
+          <a class="btn" id="dl" href="https://github.com/siddhant-17-codes/mindmate/releases/latest">Download for Android<small id="dl-meta">Latest release</small></a>
+          <a class="btn ghost" href="#install">How to install</a>
+        </div>
+        <p class="meta" id="meta">Free. Android 6 or newer. For people aged 13 and over.</p>
+        <p class="files" id="files"></p>
+      </div>
+      <div class="phones" aria-hidden="true">
+        <img src="assets/03-today-early-signal.png" alt="" loading="eager">
+        <img src="assets/09-irene-steady-reply.png" alt="" loading="eager">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="install">
+    <h2>Install in three steps</h2>
+    <p class="sub">MindMate is not on the Play Store yet, so Android asks a couple of extra questions. That is normal for an app installed from a file.</p>
+    <div class="steps">
+      <div class="step"><span class="n">Step 1</span><b class="t">Download the file</b><p>Tap the Download button on this page. Your browser may say the file type can harm your device. That message appears for every APK file. Choose <b>Download anyway</b>.</p></div>
+      <div class="step"><span class="n">Step 2</span><b class="t">Allow the install</b><p>Open the file. Android asks whether your browser may install apps. Turn on <b>Allow from this source</b>, go back, and tap <b>Install</b>.</p></div>
+      <div class="step"><span class="n">Step 3</span><b class="t">If Play Protect asks</b><p>You may see "Unsafe app blocked" or "App scan recommended". Tap <b>More details</b>, then <b>Scan app</b>. When it finishes with no problem found, tap <b>Install</b>.</p></div>
+    </div>
+  </section>
+
+  <section id="safe">
+    <h2>Is this file really MindMate?</h2>
+    <p class="sub">Fair question for any app you install outside the Play Store. Every release is built by GitHub from the public source code and signed with one key. You can check that.</p>
+    <div class="cols">
+      <div class="card">
+        <h3>Check the download</h3>
+        <p>Each release lists a SHA-256 checksum. On a computer:</p>
+        <pre>sha256sum -c SHA256SUMS.txt</pre>
+        <p>The release page also carries a build attestation that links the file to the exact source commit.</p>
+      </div>
+      <div class="card">
+        <h3>What the app can do</h3>
+        <ul>
+          <li>Internet, to sign in, sync and reach Irene</li>
+          <li>Notifications, only for reminders you turn on</li>
+          <li>No contacts, no location, no microphone, no camera, no ads</li>
+        </ul>
+        <p>Your check-ins and journal stay in your own account. <a href="https://github.com/siddhant-17-codes/mindmate/blob/main/docs/PRIVACY.md">Read the privacy summary</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>A look inside</h2>
+    <p class="sub">Night is the default. Day is one tap away.</p>
+    <div class="gallery">
+      <img src="assets/03-today-early-signal.png" alt="Today screen with an Early Signal card" loading="lazy">
+      <img src="assets/09-irene-steady-reply.png" alt="A chat with Irene" loading="lazy">
+      <img src="assets/05-pattern.png" alt="The Pattern tab" loading="lazy">
+      <img src="assets/06-practices.png" alt="Guided practices" loading="lazy">
+      <img src="assets/11-today-day-theme.png" alt="Today screen in the Day theme" loading="lazy">
+    </div>
+  </section>
+
+  <section>
+    <div class="note"><b>MindMate is not a medical service.</b> It is a self-awareness companion and does not diagnose or treat anything. If you are in crisis in India, call Tele-MANAS on <b>14416</b> (free, 24 hours) or emergency services on <b>112</b>.</div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    MindMate is an open-source portfolio project by Siddhant Thakur.
+    <a href="https://github.com/siddhant-17-codes/mindmate">Source code</a> ·
+    <a href="https://github.com/siddhant-17-codes/mindmate/blob/main/docs/ARCHITECTURE.md">How it is built</a> ·
+    <a href="https://github.com/siddhant-17-codes/mindmate/blob/main/CHANGELOG.md">Changelog</a> ·
+    <a href="mailto:mindmateappsupport@gmail.com">Feedback</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var REPO = "siddhant-17-codes/mindmate";
+  var dl = document.getElementById("dl"), meta = document.getElementById("dl-meta");
+  var info = document.getElementById("meta"), files = document.getElementById("files");
+  function mb(n){ return (n/1048576).toFixed(0) + " MB"; }
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", {headers:{Accept:"application/vnd.github+json"}})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(rel){
+      var apks = (rel.assets||[]).filter(function(a){ return /\.apk$/.test(a.name); });
+      var arm = apks.filter(function(a){ return /arm64-v8a/.test(a.name); })[0];
+      var uni = apks.filter(function(a){ return !/arm64|armeabi|x86/.test(a.name); })[0];
+      var main = arm || uni;
+      if (!main) return;
+      var v = (rel.tag_name||"").replace(/^v/,"");
+      dl.href = main.browser_download_url;
+      meta.textContent = "Version " + v + " · " + mb(main.size);
+      var d = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}) : "";
+      info.textContent = "Free. Android 6 or newer. Released " + d + ".";
+      var html = [];
+      if (uni && uni !== main) html.push('<a href="'+uni.browser_download_url+'">Not sure? Universal file ('+mb(uni.size)+')</a>');
+      html.push('<a href="'+rel.html_url+'">Release notes and checksums</a>');
+      files.innerHTML = html.join("");
+    })
+    .catch(function(){ meta.textContent = "Open the latest release"; });
+})();
+</script>
+</body>
+</html>

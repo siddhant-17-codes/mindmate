@@ -1,5 +1,10 @@
 # MindMate product plan
 
+> **Status (December 2026):** this is the original plan for the first public
+> version, kept as written so decisions can be compared with it. Version 1.0 has
+> shipped. For what is built and how, read [ARCHITECTURE.md](ARCHITECTURE.md);
+> for what changed, [CHANGELOG.md](../CHANGELOG.md).
+
 This document says what MindMate is for, what it will do in its first public
 version, and what it will not do. Every feature and screen should be checked
 against it. Code changes that do not serve it should not be made.

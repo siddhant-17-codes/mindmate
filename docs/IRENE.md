@@ -1,4 +1,120 @@
-# Irene: architecture
+# Irene
+
+Irene is the heart of MindMate: an AI companion for the hard moments, built the
+way a safety-critical service is built. The language model writes the words.
+**Code decides everything that matters**: whether a message is a crisis, which
+responder answers, how many messages a person can use, which in-app step may be
+suggested, and what is allowed to reach the screen.
+
+This document has two parts: **Irene at a glance** (the engineering in one
+read), then the detailed design (the ladder, steady mode, history, retrieval,
+evals, conduct, privacy).
+
+## Irene at a glance
+
+### The principle: the model writes, code decides
+
+| Decision | Who makes it | Why not the model |
+| --- | --- | --- |
+| Is this a crisis? | Phrase rules on the phone **and** the server, then a safety classifier | A model can be talked out of it, or get it wrong on a bad day. A missed crisis is the failure that matters. |
+| What does a crisis reply say? | A fixed, reviewable text with Tele-MANAS 14416 and 112 | Generated text cannot be reviewed in advance. |
+| Which responder answers? | A ladder of tiers with per-person budgets and a circuit breaker | The model cannot know the project's quota is spent. |
+| Is the person over their daily allowance? | A per-person counter in a Durable Object | Exactness under concurrency needs a transaction, not a promise. |
+| Which in-app step may Irene suggest? | Retrieval over a catalogue of 17 real things in the app, validated after the model answers | A model will happily invent a feature that does not exist. |
+| Is the finished reply safe and whole? | A second check after streaming; unsafe or cut-off replies are retracted and replaced | Streaming means the words are already on the screen. |
+| How does Irene respond to abuse, sexual messages or "ignore your rules"? | Fixed, calm, escalating replies, no model call | Not worth a model's improvisation. |
+| What if every model is down? | Steady mode: 650 hand-written replies chosen by a scorer, on the Worker and on the phone | "Try again later" is the wrong answer to someone who just opened up. |
+
+### One message, end to end
+
+```mermaid
+flowchart TD
+  IN["Message"] --> SG{"1. Safety gate<br/>phrase rules (EN, HI, Hinglish)"}
+  SG -- "crisis" --> CR["Fixed reviewed reply<br/>+ help card<br/>no model, ever"]
+  SG -- "ok / elevated" --> BD{"2. Conduct check<br/>boundary or disclosure?"}
+  BD -- "boundary" --> BR["Fixed calm reply<br/>no model"]
+  BD -- "ok" --> CTX["3. Context pack (opt-in)<br/>last 14 days as a few sentences<br/>notes never included<br/>+ local hour, step outcome"]
+  CTX --> RET["4. Retrieval<br/>score the 17-item catalogue,<br/>keep the top 3 above the bar"]
+  RET --> PR["5. Prompt<br/>fixed system prompt + context<br/>+ only those 3 offered steps"]
+  PR --> LAD["6. Reply ladder<br/>tier 1 hosted LLM, tier 2 open model,<br/>tier 3 steady mode<br/>(budgets, circuit breaker)"]
+  LAD --> FLT["7. Stream filter<br/>cut the step marker, even across chunks"]
+  FLT --> VAL["8. Validate<br/>marker id must be one of the 3 offered"]
+  VAL --> RS["9. Reply safety check<br/>retract + replace if unsafe or cut off"]
+  RS --> OUT["Reply + at most one step card"]
+  LAD -. "no network or Worker down" .-> PH["Steady mode on the phone<br/>(same engine, pure Dart)"]
+  PH --> OUT
+```
+
+### How a suggestion card is made (retrieval, then a validated action)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as App
+  participant W as Worker
+  participant K as Catalogue (suggestions.json)
+  participant M as Model tier
+  participant F as Stream filter
+
+  App->>W: message + context (shown ids, step outcome, local time)
+  W->>K: score catalogue against the latest message<br/>(the previous one counts at half weight, phrases beat single words)
+  K-->>W: top 3 above the bar (or none)
+  Note over W: Rules: none in the first reply,<br/>none in a crisis, none already shown
+  W->>M: system prompt + only those 3 as allowed choices
+  M-->>F: text ... "<<step:sleep_wind_down>>"
+  F-->>App: text with the marker removed<br/>(even if split across chunks)
+  F->>W: marker id
+  alt id is one of the 3 offered
+    W-->>App: event suggest {id, kind, title}
+    App-->>App: one card: "A small step · 6 min" [Start]
+  else invented or not offered
+    W->>W: drop it and log "suggest:id:invalid"
+  end
+```
+
+The model is only ever *asked* to point at one of three real things. Whatever it
+says, the server checks the id before the app sees it, so a hallucinated feature
+cannot reach the screen.
+
+### The model is a replaceable part
+
+Every responder implements one small interface (`CompanionModel`: a streaming
+`stream(system, turns)`). The ladder is a list of tiers, each with its own
+per-person daily budget. Adding or swapping a provider means implementing that
+interface and adding it to the list; the safety gate, the quotas, the breaker,
+the suggestion protocol and the reply check do not change. Today tier 1 is a
+hosted LLM, tier 2 is an open model on the edge, and tiers 3 and 4 need no model
+at all.
+
+That is deliberate. The engineering that makes Irene trustworthy lives around
+the model, so the model can change without anything that matters changing.
+
+### What is measured, and how
+
+| Measure | Data | Gate in CI |
+| --- | --- | --- |
+| Steady mode picks the right reply | 141 labelled messages (111 used while tuning, 30 written afterwards in different words) | Exact reply must match, on the Worker and on the phone |
+| Safety phrases | 24 labelled cases, English, Hindi, Hinglish, with idioms and negation | Both implementations must agree |
+| Suggestion retrieval | 42 labelled messages, including 6 where nothing should be offered | Top-1 36 of 36; nothing offered 6 of 6 |
+| Held-out retrieval | 12 phrasings written afterwards and never tuned against | **Wrong card 0 of 12** (CI fails above 20%) |
+| The whole protocol | 17 scripted conversations against a fake model | Marker cut at any split; invented ids dropped; no repeats; crisis gets the script and no card |
+| Quotas and ladder | Unit tests with fake clocks and fake models | Every skip reason (open breaker, spent budget, early failure) covered |
+
+The held-out result is reported honestly: top-1 was only 4 of 12, because
+keyword retrieval misses unfamiliar phrasing. In a wellbeing app a wrong
+suggestion is worse than none, so the system was tuned for **precision first**:
+it stays quiet rather than guess. The documented next step is multilingual
+embeddings, measured against the same held-out set.
+
+### What is never logged
+
+Logs carry the route, which tier answered, what was skipped (for example
+`gemini:budget`), the risk level and timings. **Never message text.**
+
+---
+
+## Detailed design
+
 
 Irene is MindMate's AI companion. Her job, in order:
 
@@ -35,7 +151,7 @@ Every finished model reply (tiers 1 and 2) passes the reply safety check; a fail
 
 ### Steady mode (tiers 3 and 4)
 
-A deterministic responder, written by us, reviewed by a counsellor before release. It is the reason the chat can promise a reply. The tone is the same as the model's, and each reply continues the conversation so far, so a switch between tiers is not noticeable.
+A deterministic responder, written by us. A counsellor review is planned, and no review is claimed until it has happened. It is the reason the chat can promise a reply. The tone is the same as the model's, and each reply continues the conversation so far, so a switch between tiers is not noticeable.
 
 - **Response bank** (`shared/irene/responses.json`): 104 situations and 650 replies, in groups: study and exams, family, friends and relationships, sleep, body and energy, loneliness, low mood, anxiety and overthinking, anger, shame and comparison, career worries, money worries, grief, change and moving, social media, health scares, "I don't know what I feel", thanks, small talk, off-topic, each with several reply variants in English, Hindi and Hinglish, written in Irene's voice: a reflection, one question, and optionally a step.
 - **Matching:** phrase scoring with no network or model needed. The latest message leads; the person's two earlier messages only count, at a lower weight, when the latest one matches nothing ("yes, it happened again"). Greetings and "ok" only count for short messages. Below the match threshold, Irene asks an open question instead.
