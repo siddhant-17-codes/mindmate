@@ -8,8 +8,8 @@ tiers run out, fail, or are slow. "Sorry, try again later" is a bad answer to
 someone who just opened up.
 
 ## Decision
-Replies come from a ladder, best first: Gemini, then Workers AI (Llama 3.1),
-then **steady mode** on the Worker, then **steady mode on the phone**. Steady
+Replies come from a ladder, best first: a hosted LLM, then an open model on the
+edge (Llama 3.1 on Workers AI), then **steady mode** on the Worker, then **steady mode on the phone**. Steady
 mode is a hand-written responder with no model: 104 situations, 650 replies in
 English, Hindi and Hinglish, chosen by phrase scoring. Before any of this, a
 safety gate runs on the phone and the server, and a crisis message never

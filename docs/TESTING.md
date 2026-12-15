@@ -49,5 +49,5 @@ cd firebase && npm ci && npm test
 ## Not tested (honestly)
 - Real-device behaviour on tablets and foldables (layout is tested at seven
   window sizes, but not on hardware).
-- Live Gemini and Workers AI behaviour; tests use fakes.
+- Live model-provider behaviour (hosted and edge models); tests use fakes.
 - Accessibility with a screen reader beyond semantic labels on key controls.

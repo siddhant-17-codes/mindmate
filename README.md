@@ -36,16 +36,17 @@ Built by **Siddhant Thakur** · [GitHub](https://github.com/siddhant-17-codes) �
 **At a glance:** an Android app with a deliberately small backend · **Early
 Signal** compares the last week with *your own* last four weeks (robust median
 and MAD statistics, every signal explained with its numbers) · **Irene**, an
-AI companion where *a reply always comes*: Gemini, a second model, then a
-no-model "steady mode" that works offline, and a crisis message never reaches
-a model · English, Hindi and Hinglish · Firestore rules that isolate every
+AI companion built like a safety-critical service, where *the model writes and
+code decides*: a reply always comes (a hosted model, an open model on the edge,
+then a no-model "steady mode" that works offline), a crisis message never
+reaches a model, and a suggested step can only ever be something real · English, Hindi and Hinglish · Firestore rules that isolate every
 person's data, tested against the emulator in CI · signed releases built only
 by CI, with checksums and build provenance · runs entirely on free tiers · 690+
 automated tests (402 domain, 238 app, 51 backend, plus the security rules) ·
 an arm64 release APK of about 72 MB, down from a 603.6 MiB build.
 
 **Contents:** [Problem](#the-problem) · [What it does](#what-it-does) ·
-[Install](#install) · [Architecture](#architecture) · [Stack](#tech-stack) ·
+[Irene](#irene-the-heart-of-mindmate) · [Install](#install) · [Architecture](#architecture) · [Stack](#tech-stack) ·
 [Reading the code](#how-to-read-this-codebase) ·
 [Algorithms](#algorithms-and-techniques) ·
 [Engineering decisions](#engineering-decisions) · [Run it](#run-it) ·
@@ -116,6 +117,55 @@ phones to tablets and wide windows. The screenshots are rendered by CI from the
 real screens with sample data.
 </details>
 
+## Irene: the heart of MindMate
+
+Irene is the part of MindMate that is most worth reading about. She is an AI
+companion engineered like a safety-critical service: **the model writes the
+words; code decides everything that matters.**
+
+<table>
+<tr>
+<td width="25%"><img src="docs/assets/screenshots/08-irene.png" alt="Irene's welcome"></td>
+<td width="25%"><img src="docs/assets/screenshots/09-irene-steady-reply.png" alt="A reply from Irene"></td>
+<td width="25%"><img src="docs/assets/screenshots/10-irene-crisis-help.png" alt="A crisis message gets a fixed reply and the help card"></td>
+<td>
+
+| Code decides | The model writes |
+| --- | --- |
+| Is it a crisis, and what the reply says | The warm, short reply in your language |
+| Which responder answers | Nothing about quotas, safety or actions |
+| How many messages you can use | |
+| Which real in-app step may be offered | |
+| What is allowed on screen | |
+
+</td>
+</tr>
+</table>
+
+**What makes it engineering, not a chat wrapper**
+
+| | |
+| --- | --- |
+| **Safety first, twice** | Phrase rules in English, Hindi and Hinglish run on the phone *and* the server, then a safety classifier. A crisis message gets a fixed, reviewed reply and Tele-MANAS 14416. **It never reaches a model.** The finished reply is checked again, and an unsafe or cut-off one is retracted and replaced. |
+| **A reply always comes** | A ladder of responders with per-person budgets and a circuit breaker, ending in **steady mode**: 650 hand-written replies chosen by a scorer, on the server and on the phone, so Irene answers even offline. |
+| **The model is a replaceable part** | One small streaming interface. Providers can be swapped or reordered without touching safety, quotas or suggestions ([ADR 0009](docs/adr/0009-model-as-a-replaceable-part.md)). |
+| **Suggestions that cannot be invented** | Retrieval over a catalogue of 17 real things in the app, only the top three offered to the model, a marker cut from the stream, and the id validated before the app sees it ([ADR 0010](docs/adr/0010-retrieval-then-validated-action.md)). |
+| **Private by construction** | Context is opt-in and never includes notes or journal pages; chats stay on the phone; logs never contain message text. |
+| **Calm conduct, no improvising** | Abuse, sexual messages and "ignore your rules" get fixed, escalating replies with no model call; a person describing something done to them is believed, never answered with a boundary. |
+| **Measured, not assumed** | 141 labelled steady-mode cases, 42 retrieval cases, a 12-phrasing held-out set (wrong card 0 of 12, CI fails above 20%) and 17 scripted conversations run on every pull request. |
+
+```mermaid
+flowchart LR
+  A["Message"] --> B["Safety gate"] --> C["Conduct check"] --> D["Context (opt-in)"] --> E["Retrieval"] --> F["Prompt"] --> G["Reply ladder"] --> H["Stream filter"] --> I["Validate"] --> J["Reply safety check"] --> K["Reply + one real step"]
+  B -- "crisis" --> X["Fixed reply, no model"]
+  G -. "offline / Worker down" .-> Y["Steady mode on the phone"] --> K
+```
+
+Read more: **[docs/IRENE.md](docs/IRENE.md)** (the full design, with the
+suggestion protocol as a sequence diagram and every measurement) and
+**[docs/AI_USAGE.md](docs/AI_USAGE.md)** (where AI is used, where it is
+deliberately not, the controls around it, and how AI helped build the project).
+
 ## Install
 
 Open **[siddhant-17-codes.github.io/mindmate](https://siddhant-17-codes.github.io/mindmate/)**
@@ -136,8 +186,8 @@ flowchart LR
   APP -- "sign in" --> F1["Firebase Auth"]
   APP -- "owner-only rules" --> F2[("Cloud Firestore")]
   APP -- "HTTPS + ID token · SSE" --> W["Cloudflare Worker<br/>quotas · safety · reply ladder"]
-  W --> G["Gemini"]
-  W --> L["Workers AI<br/>Llama Guard 3 · Llama 3.1"]
+  W --> G["Tier 1<br/>hosted LLM"]
+  W --> L["Tier 2 + safety<br/>open models on the edge<br/>(Llama 3.1, Llama Guard 3)"]
   W --- DO[("Durable Object<br/>per-user quotas")]
   APP -- "update check" --> GH["GitHub Releases"]
 ```
@@ -151,8 +201,8 @@ flowchart TD
   S -- "crisis" --> C["Fixed reviewed reply + Tele-MANAS 14416<br/>no model"]
   S -- "ok" --> W{"Worker reachable?"}
   W -- "no" --> P["Steady mode on the phone"]
-  W -- "yes" --> G{"Gemini"}
-  G -- "failed, skipped or over budget" --> L{"Workers AI"}
+  W -- "yes" --> G{"Tier 1: hosted LLM"}
+  G -- "failed, skipped or over budget" --> L{"Tier 2: open model on the edge"}
   L -- "failed or skipped" --> T["Steady mode on the Worker"]
   G --> R["Reply safety check"]
   L --> R
@@ -182,7 +232,7 @@ reasons behind each choice are in **[docs/adr](docs/adr/README.md)**.
 | App | Flutter 3.29, Dart 3.7, Riverpod, go_router, Material 3 with a custom Night/Day design system |
 | Data | Firebase Auth, Cloud Firestore, Crashlytics (Spark plan) |
 | Backend | Cloudflare Worker (Hono, TypeScript), a Durable Object with SQLite for quotas |
-| AI | Gemini (model chain), Workers AI (Llama 3.1 8B, Llama Guard 3), a hand-written steady-mode bank of 650 replies |
+| AI | A provider-independent reply ladder: a hosted LLM (swappable; a Flash-Lite model chain today), an open model on Cloudflare Workers AI (Llama 3.1 8B), a Llama Guard 3 safety classifier, and a hand-written steady-mode bank of 650 replies |
 | Quality | 690+ automated tests, `dart analyze --fatal-infos`, CodeQL, full-history secret scan, Dependabot, an APK size budget (80 MB) |
 | Release | GitHub Actions: signed split APKs, SHA-256 sums, build provenance, an in-app update check |
 
@@ -223,7 +273,7 @@ the keys per situation; P and L are phrases and text length.
 | Server safety | Llama Guard 3 on the user text, and again on the finished reply | S11 (self-harm) is treated as crisis; 200 checks a day per user | one model call | A second, independent layer; the reply check catches a model that goes wrong | `backend/src/safety` |
 | Steady mode | Phrase-key scoring: each key scores 1 plus 0.5 per extra word; the two or three earlier user messages count at 0.4 only when the latest matches nothing | Minimum score 1.0; 104 situations, 650 replies | O(S x K) | No model needed, explainable, measurable | `irene_steady.dart` |
 | Reply variety | **FNV-1a** hash of the message picks a variant not already said | Same hash on phone and Worker | O(L) | Identical answers on both sides, no repeats, no randomness to test around | `irene_steady.dart` |
-| Reply ladder | Ordered failover with per-tier budgets and a **circuit breaker** | Gemini 80 a day per user, Workers AI 10, abuse ceiling 400 | O(tiers) | Nobody is cut off; one provider failing does not slow every message | `app.ts`, `breaker.ts` |
+| Reply ladder | Ordered failover with per-tier budgets and a **circuit breaker** | tier 1 budget 80 a day per user, tier 2 budget 10, abuse ceiling 400 | O(tiers) | Nobody is cut off; one provider failing does not slow every message | `app.ts`, `breaker.ts` |
 | Quotas | A **Durable Object** per person with SQLite, counted per UTC day | rows older than 7 days pruned | O(1) | Exact under concurrency, unlike read-modify-write on a key-value store | `quota-do.ts` |
 | Auth | RS256 JWT verification against Google's public keys (JWKS) | issuer, audience, email verified | O(1) after key fetch | Works on the edge runtime without the Admin SDK | `auth.ts` |
 | Streaming | Server-sent events parsed across arbitrary chunk boundaries | events: risk, model, delta, retract, done | O(bytes) | Replies start in the first second; a retraction can be shown cleanly | `companion_events.dart` |
@@ -337,7 +387,7 @@ why, and where the test is.
   free AI quota ran out it showed an error, exactly when someone had just opened up.
 - *What I did:* a measured investigation first (the Worker answers `/health` in
   under 2 seconds, so cold start was not the cause; per-step timing is now
-  recorded by `timing.ts`), then the ladder: Gemini, Workers AI, steady mode on
+  recorded by `timing.ts`), then the ladder: a hosted model, an open model on the edge, steady mode on
   the Worker, steady mode on the phone, with per-tier budgets and a circuit
   breaker, and a no-model steady bank of 650 replies measured against 141
   labelled messages.
@@ -476,7 +526,7 @@ Releasing is in [docs/RELEASING.md](docs/RELEASING.md).
 the backend on Cloudflare and data on Firebase. Everything runs on free tiers,
 which sets its limits:
 
-- **Free AI quotas.** Gemini and Workers AI free tiers can run out or change.
+- **Free AI quotas.** The free tiers of the model providers can run out or change.
   That is exactly what the ladder is for, but replies then come from steady
   mode, which is warm rather than clever.
 - **Steady mode and the Hindi wording are not clinician-reviewed.** They were
@@ -514,7 +564,8 @@ Index: [docs/README.md](docs/README.md).
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | Layers, data model, sequence diagrams, offline behaviour, deployment, pipeline |
 | [Early Signal deep dive](docs/EARLY_SIGNAL.md) | The detector from the idea to a worked example and a glossary |
-| [Irene in depth](docs/IRENE.md) | The companion's safety pipeline, reply ladder and steady bank |
+| [Irene in depth](docs/IRENE.md) | The flagship: the principle, the pipeline, the suggestion protocol, the measurements, then the full design |
+| [How AI is used](docs/AI_USAGE.md) | Where AI is used, where it is deliberately not, controls, and how AI helped build it |
 | [Decision records](docs/adr/README.md) | Why each major choice was made, and what it cost |
 | [Product plan](docs/PRODUCT.md) | Who it is for, principles, what it will not do |
 | [Security](docs/SECURITY.md) · [policy](SECURITY.md) | Threat model and how to report a problem |

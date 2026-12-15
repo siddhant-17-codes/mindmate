@@ -7,7 +7,7 @@ MindMate is a portfolio project. It should stay online for years at no cost,
 and must never produce a surprise bill.
 
 ## Decision
-Firebase Spark, Cloudflare free plan, GitHub free, Gemini free tier. No
+Firebase Spark, Cloudflare free plan, GitHub free, and free AI tiers. No
 billing account is attached where the platform allows that.
 
 ## Consequences that shaped the design

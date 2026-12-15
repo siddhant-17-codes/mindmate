@@ -13,3 +13,5 @@ what was given up. Each one is a real fork where another answer was possible.
 | [0006](0006-shared-json-contracts.md) | Safety and reply rules are shared JSON, not duplicated code |
 | [0007](0007-free-tier-by-design.md) | Everything runs on free tiers, by design |
 | [0008](0008-github-releases-distribution.md) | Distribute signed APKs through GitHub Releases |
+| [0009](0009-model-as-a-replaceable-part.md) | The language model is a replaceable part |
+| [0010](0010-retrieval-then-validated-action.md) | Suggestions: retrieve first, let the model point, validate after |

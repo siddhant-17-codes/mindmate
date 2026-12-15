@@ -3,7 +3,7 @@
 **Status:** accepted
 
 ## Context
-Calling Gemini from the phone would put the API key inside the APK, where
+Calling a model provider from the phone would put the API key inside the APK, where
 anyone can extract it. The AI also needs per-person limits.
 
 ## Decision

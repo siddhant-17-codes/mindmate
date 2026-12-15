@@ -54,7 +54,7 @@ flowchart LR
     W --- WAI
   end
 
-  GEM["Gemini API<br/>(Google AI Studio)"]
+  LLM["Hosted LLM API<br/>(tier 1, swappable)"]
   GH["GitHub Releases<br/>(APK downloads, update check)"]
 
   APP -- "sign in" --> AUTH
@@ -62,7 +62,7 @@ flowchart LR
   APP -- "crash reports<br/>(no personal data)" --> CRASH
   APP -- "HTTPS + Firebase ID token<br/>server-sent events" --> W
   W -- "verify token<br/>(Google public keys)" --> AUTH
-  W -- "streamed reply" --> GEM
+  W -- "streamed reply" --> LLM
   APP -- "is there a newer version?" --> GH
 ```
 
@@ -72,7 +72,7 @@ flowchart LR
 | --- | --- |
 | Logic lives in a pure-Dart package, not in widgets | It runs with no Flutter and no network, so 400+ tests run in seconds and the same code runs on the phone and in tests. |
 | The phone talks to Firestore directly; no custom CRUD API | Security rules do the authorisation. Less code to build, host and attack. See [ADR 0002](adr/0002-firestore-rules-not-an-api.md). |
-| A Worker only for AI | The Gemini key must never ship in an APK, and quotas need a trusted place to count. |
+| A Worker only for AI | The model provider's key must never ship in an APK, and quotas need a trusted place to count. |
 | Everything runs on free tiers | MindMate is a portfolio project that must cost nothing to keep alive. Design choices (quotas, fallback, small payloads) follow from that. |
 
 ---
@@ -257,7 +257,7 @@ flowchart TD
   NET -- "yes" --> W["Worker: verify token, count quota"]
   W --> L2{"Server safety:<br/>rules + Llama Guard 3"}
   L2 -- "crisis" --> CRISIS
-  L2 -- "ok" --> T1{"Tier 1: Gemini<br/>(model chain)"}
+  L2 -- "ok" --> T1{"Tier 1: hosted LLM<br/>(model chain)"}
   T1 -- "skipped or failed before first word" --> T2{"Tier 2: Workers AI<br/>Llama 3.1 8B"}
   T2 -- "skipped or failed" --> T3["Tier 3: Steady mode on the Worker<br/>no model"]
   T1 -- "streams reply" --> CHK
@@ -280,7 +280,7 @@ sequenceDiagram
   participant W as Worker /v1/chat
   participant Q as Quota (Durable Object)
   participant LG as Llama Guard 3
-  participant M as Model tier (Gemini, then Workers AI)
+  participant M as Model tier (hosted LLM, then open model)
 
   P->>App: sends a message
   App->>SR: check(text) on the phone
@@ -338,7 +338,9 @@ Key behaviours:
   plain sentences about the last 7 days and sends them. Free-text notes are
   never included, and chat history stays on the phone.
 
-Details and the full list of tiers: [`IRENE.md`](IRENE.md) and
+Irene is the flagship of the project; the full design, the suggestion protocol
+and every measurement are in [`IRENE.md`](IRENE.md), and the overall approach to
+AI is in [`AI_USAGE.md`](AI_USAGE.md). Details and the full list of tiers: [`IRENE.md`](IRENE.md) and
 [`../backend/README.md`](../backend/README.md).
 
 ---
@@ -604,7 +606,7 @@ Honest limits of the current design, and the next step for each:
 
 | Today | Limit | Next step |
 | --- | --- | --- |
-| Free-tier Gemini and Workers AI | Project-wide quota can run out | Paid tier with budgets; the reply ladder already isolates this |
+| Free-tier model quotas | Project-wide quota can run out | Paid tier with budgets; the reply ladder already isolates this |
 | Steady mode reviewed by the owner | Not yet reviewed by a clinician | Counsellor review before any public claim of clinical review |
 | Early Signal runs on the phone | Cannot learn across people | An opt-in, anonymised evaluation set to tune thresholds |
 | Android only | iOS needs a paid Apple account | The Flutter code already has iOS targets; release is the gap |

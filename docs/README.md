@@ -7,8 +7,9 @@ run it.
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What runs where; sequence diagrams for sign-in, check-in, Early Signal, Irene, export and erase, the journal, the update check; data model; deployment; the release pipeline |
 | [EARLY_SIGNAL.md](EARLY_SIGNAL.md) | The detector taught from first principles, with a worked example, how the numbers were tuned, and a glossary |
-| [IRENE.md](IRENE.md) | The companion: safety gate, reply ladder, steady mode, context pack, evals, conduct |
-| [adr/](adr/README.md) | Eight decision records: what was decided, why, and what it cost |
+| [IRENE.md](IRENE.md) | **The flagship.** Irene at a glance (the principle, the pipeline, the suggestion protocol, the measurements), then the detailed design |
+| [AI_USAGE.md](AI_USAGE.md) | How AI is used, where it is deliberately not, the controls around it, and how AI helped build the project |
+| [adr/](adr/README.md) | Ten decision records: what was decided, why, and what it cost |
 | [PRODUCT.md](PRODUCT.md) | The original product plan: who it is for, principles, what it will not do |
 | [SECURITY.md](SECURITY.md) | Threat model and controls (the reporting policy is in [../SECURITY.md](../SECURITY.md)) |
 | [PRIVACY.md](PRIVACY.md) | What is stored, where, who can read it, and your controls |
