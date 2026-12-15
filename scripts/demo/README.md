@@ -34,7 +34,7 @@ you want fewer mistakes.
 | 6 to 16 | Check-in | Tap a mood, pick energy and sleep, save: 15 seconds, the card updates |
 | 16 to 26 | Early Signal | The Early Signal card on Today, tap **See why** and read the numbers |
 | 26 to 38 | Pattern | Open Pattern: the thirty days, typical mood, what you tag most |
-| 38 to 56 | Irene | Type "I feel so lonely": the reply streams in. Then show the help card by typing a crisis phrase |
+| 38 to 56 | Irene | Type "I have an exam tomorrow and I'm so stressed": the reply streams in. Then show the help card by typing a crisis phrase |
 | 56 to 64 | Practices | Open one practice and start it |
 | 64 to 70 | Theme | Switch Night to Day on Me |
 

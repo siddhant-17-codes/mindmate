@@ -14,7 +14,9 @@ and pick a file yourself.
 | An older 32-bit phone | `MindMate-X.Y.Z-armeabi-v7a.apk` |
 | An Android emulator on a PC | `MindMate-X.Y.Z-x86_64.apk` |
 
-Requires Android 6.0 or newer.
+Requires Android 6.0 (API 23) or newer. MindMate is built and targeted for
+Android 15 (API 35); newer Android versions run it as they run any app built
+for an older target. Targeting Android 17 is planned for version 1.1.0.
 
 ## Steps
 
