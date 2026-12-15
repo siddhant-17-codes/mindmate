@@ -4,6 +4,14 @@ All notable changes to MindMate. The format follows
 [Keep a Changelog](https://keepachangelog.com), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+- The bottom bar labels now use the app's own font (they fell back to the
+  system font before).
+- New documentation: architecture with sequence diagrams, decision records,
+  security, privacy, testing, releasing and install guides, screenshots, and a
+  download page.
+
 ## [1.0.2]
 
 - Fits more screens. On a taller phone the Today cards spread out to fill the
