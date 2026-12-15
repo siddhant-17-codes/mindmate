@@ -125,13 +125,14 @@ class TodayPage extends ConsumerWidget {
     final tablet = size.width >= 600;
     double room(double small, double tall) =>
         MmLayout.scale(tablet ? 1000 : size.height, small, tall);
-    final gap = room(12, 14);
+    final gap = tablet ? 14.0 : 12.0;
     final wide = MmLayout.twoColumns(size.width);
 
-    // Space left over on a tall screen goes into these gaps, a little each.
+    // Space left over on a tall screen goes into the sky at the top, so the
+    // cards stay together instead of drifting apart.
     Widget grow() => Flexible(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: tablet ? 56 : 34),
+        constraints: BoxConstraints(maxHeight: tablet ? 220 : 140),
         child: const SizedBox.expand(),
       ),
     );
@@ -217,6 +218,7 @@ class TodayPage extends ConsumerWidget {
     final header = SkyHeader(
       padding: EdgeInsets.fromLTRB(20, room(8, 20), 12, room(48, 60)),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -244,6 +246,7 @@ class TodayPage extends ConsumerWidget {
               height: 1.12,
             ),
           ),
+          grow(),
           SizedBox(height: room(20, 28)),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
@@ -295,7 +298,6 @@ class TodayPage extends ConsumerWidget {
               checkinCard,
               ...signalCards,
               SizedBox(height: gap),
-              grow(),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -307,7 +309,6 @@ class TodayPage extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: gap),
-              grow(),
               screeningCard,
             ],
           );
@@ -322,20 +323,18 @@ class TodayPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  header,
-                  Expanded(
-                    child: Transform.translate(
-                      // The first card rises into the sky.
-                      offset: const Offset(0, -26),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          16,
-                          0,
-                          16,
-                          Dock.height - 12,
-                        ),
-                        child: cards,
+                  Flexible(child: header),
+                  Transform.translate(
+                    // The first card rises into the sky.
+                    offset: const Offset(0, -26),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        0,
+                        16,
+                        Dock.height - 12,
                       ),
+                      child: cards,
                     ),
                   ),
                 ],
