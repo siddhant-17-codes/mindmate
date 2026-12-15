@@ -633,3 +633,8 @@ Index: [docs/README.md](docs/README.md).
 Built by **Siddhant Thakur** as an MCA major project and then taken to
 production quality as a portfolio project. Feedback:
 [mindmateappsupport@gmail.com](mailto:mindmateappsupport@gmail.com).
+
+**History.** MindMate began as a college team project. Insha Sadaf wrote the
+first chatbot screen in May and June 2025 (you will see her commits in the
+history). The app was later rebuilt around Irene, and none of that original
+code remains in the current version.
