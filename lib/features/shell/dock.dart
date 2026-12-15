@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/mm_colors.dart';
+import '../../app/theme/mm_theme.dart';
 import '../../ui/irene_moon.dart';
 
 /// The tabs of the main screen, in dock order (Irene sits in the middle).
@@ -109,6 +110,7 @@ class Dock extends StatelessWidget {
                 AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 200),
                   style: TextStyle(
+                    fontFamily: MmTheme.sans,
                     fontSize: 10.5,
                     letterSpacing: 0.2,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
